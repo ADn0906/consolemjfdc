@@ -797,6 +797,29 @@ function fdcCampaignAction(label,action){
  button.onclick=action;
  return button;
 }
+function fdcHasVerdict(){
+ const eq=v=>String(v).trim().toUpperCase()==='VERDICT';
+ return Array.from($('campaign').options).some(o=>eq(o.value)||eq(o.textContent))||Object.keys(state.notes).some(eq)||(state.campaignPreferences||[]).some(p=>eq(p.name)||eq(p.title))||state.visuals.some(v=>eq(v.campaign))||state.tables.some(t=>eq(t.name))||localStorage.getItem(fdcCombatKey('VERDICT'))!==null;
+}
+async function fdcStartVerdict(button){
+ const list=$('fdcCampaignList');
+ if(fdcHasVerdict())return fdcShowCampaignStart('list');
+ const original=localStorage.getItem(key);
+ list.inert=true;button.textContent='VERDICT · Chargement…';
+ try{
+ const parts=await Promise.all(Array.from({length:12},async(_,i)=>{
+ const res=await fetch('assets/verdict/'+i+'.bin');
+ if(!res.ok)throw Error('Chargement incomplet. Vérifie la connexion et réessaie.');
+ return res.arrayBuffer();
+ }));
+ const p=await fdcDecodeArchive(new Blob(parts));
+ if(p.campaign!=='VERDICT'||p.library.length||fdcHasVerdict()||original!==localStorage.getItem(key))throw Error('La console a changé. Recharge la page.');
+ if(!button.isConnected||$('fdcCampaignBrowse').hidden||$('fdcCampaignStart').hidden)return;
+ await fdcApplyCampaignArchive(p);
+ fdcEnterCampaign('VERDICT');
+ }catch(e){alert('VERDICT — '+e.message)}
+ finally{list.inert=false;button.textContent='VERDICT'}
+}
 function fdcShowCampaignStart(view){
  const list=$('fdcCampaignList'),form=$('fdcCampaignCreate'),manage=$('fdcCampaignManage'),back=$('fdcCampaignBack');
  $('fdcCampaignStart').hidden=false;
@@ -818,6 +841,10 @@ function fdcShowCampaignStart(view){
   const visible=options.filter(option=>!option.hidden);
   if(view==='list'){
    const buttons=visible.map(option=>fdcCampaignAction(option.textContent,()=>fdcEnterCampaign(option.value)));
+   if(!fdcHasVerdict()){
+    const verdict=fdcCampaignAction('VERDICT',()=>fdcStartVerdict(verdict));
+    buttons.push(verdict);
+   }
    list.replaceChildren(...buttons);
    if(!buttons.length)list.textContent='Aucune campagne. Crée une campagne depuis le menu d’accueil.';
    (buttons[0]||$('fdcCampaignManageButton'))?.focus();
