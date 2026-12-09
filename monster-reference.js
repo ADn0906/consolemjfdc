@@ -18,11 +18,13 @@ function fdcMergeMonsterProfiles(library,bestiary,profiles){
  // Only replace recognized demo text; campaign-specific rules and running HP stay intact.
  const placeholder=t=>/^CRÉATURE PERSONNALISÉE|^Attaques, pouvoirs et règles : consulter/.test(t.abilities||'')||!t.abilities;
  for(const p of profiles){
+  const incompleteDragon=t=>p.id==='multi-dragon-d-amethyste-jeune'&&
+   !p.abilities.includes('non OGL')&&/Le bloc de stat complet de cette créature n['’]est pas disponible \(non OGL\)\.?\s*$/.test(t.abilities||'');
   let entry=library.find(t=>t.id===p.id||fdcMonsterKey(t.name)===fdcMonsterKey(p.name));
   if(!entry)library.push({...p});
-  else if(placeholder(entry)||(entry.id==='lib-b1'&&entry.abilities.includes('profil classique D&D 5e'))){Object.assign(entry,p,{id:entry.id});}
+  else if(incompleteDragon(entry)||placeholder(entry)||(entry.id==='lib-b1'&&entry.abilities.includes('profil classique D&D 5e'))){Object.assign(entry,p,{id:entry.id});}
   for(const t of bestiary){if(fdcMonsterKey(t.name)!==fdcMonsterKey(p.name))continue;
-   if(placeholder(t)||(t.id==='b1'&&t.abilities.includes('profil classique D&D 5e')))Object.assign(t,p,{id:t.id});
+   if(incompleteDragon(t)||placeholder(t)||(t.id==='b1'&&t.abilities.includes('profil classique D&D 5e')))Object.assign(t,p,{id:t.id});
   }
  }
 }
