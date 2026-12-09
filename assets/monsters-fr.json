@@ -4608,6 +4608,26 @@
       ],
       "sourceCatalog": "dd5-monstres-2017",
       "sourceRevision": 26
+    },
+    {
+      "id": "dd5-bete-eclipsante",
+      "name": "Bête éclipsante",
+      "ca": 13,
+      "hp": 85,
+      "description": "Créature monstrueuse de taille G, loyale mauvaise",
+      "abilities": "Bête éclipsante (Displacer Beast)\nFOR 18 (+4) • DEX 15 (+2) • CON 16 (+3) • INT 6 (−2) • SAG 12 (+1) • CHA 8 (−1)\n\nCA 13 (armure naturelle) • PV 85 (10d10 + 30) • Vitesse 12 m\nVision dans le noir 18 m • Perception passive 11 • Langues : aucune • FP 3 (700 PX) • Maîtrise +2\n\nDéplacement illusoire. Les jets d’attaque contre la bête ont le désavantage. Lorsqu’une attaque la touche, l’illusion est interrompue jusqu’à la fin de son prochain tour. Elle est aussi interrompue tant que la bête est incapable d’agir ou que sa vitesse est de 0.\n\nÉvitement. Lorsqu’une sauvegarde réussie lui permettrait de réduire les dégâts de moitié, elle ne subit aucun dégât en cas de réussite et seulement la moitié en cas d’échec.\n\nACTIONS\n\nAttaques multiples. La bête effectue deux attaques de tentacule.\n\nTentacule. Attaque de mêlée, +6 pour toucher, allonge 3 m, une cible. Si l’attaque touche, 7 (1d6 + 4) dégâts contondants et 3 (1d6) dégâts perforants.",
+      "scores": {
+        "FOR": 18,
+        "DEX": 15,
+        "CON": 16,
+        "INT": 6,
+        "SAG": 12,
+        "CHA": 8
+      },
+      "sourceTitle": "Monster Manual (D&D 5e, 2014)",
+      "sourcePages": [
+        81
+      ]
     }
   ]
 }
