@@ -1425,11 +1425,19 @@
       "ca": 18,
       "hp": 168,
       "description": "Dragon (diamantin) de taille G, typiquement neutre",
-      "abilities": "FOR 21 (+5), DEX 12 (+1), CON 21 (+5), INT 18 (+4), SAG 15 (+2), CHA 19 (+4).\n\nDragon (diamantin) de taille G, typiquement neutre\n\nClasse d'armure 18 (armure naturelle)\n\nPoints de vie 168 (16d10 + 80)\n\nVitesse 12 m, vol 24 m (stationnaire), nage 12 m\n\nJets de sauvegarde Dex +5, Con +9, Sag +6, Cha +8\n\nCompétences Arcanes +12, Perception +10, Persuasion +8, Discrétion +5\n\nRésistances aux dégâts force, psychique\n\nImmunités aux états effrayé, à terre\n\nSens vision aveugle 9 m, vision dans le noir 36 m, Perception passive 20\n\nLangues commun, draconique, télépathie 36 m\n\nPuissance 9 (5000 PX) Bonus de maîtrise +4\n\nAmphibien.\n\nACTIONS\n\nAttaques multiples.\n\nMorsure.\n\nGriffes.\n\nSouffle singulier (Recharge 5-6).\n\nIncantation (psioniques).\n\nLe bloc de stat complet de cette créature n'est pas disponible (non OGL).",
-      "sourceTitle": "Monster of Multivers(1).pdf",
+      "abilities": "FOR 21 (+5), DEX 12 (+1), CON 21 (+5), INT 18 (+4), SAG 15 (+2), CHA 19 (+4).\n\nDragon (diamantin) de taille G, typiquement neutre\n\nClasse d'armure 18 (armure naturelle)\n\nPoints de vie 168 (16d10 + 80)\n\nVitesse 12 m, vol 24 m (stationnaire), nage 12 m\n\nJets de sauvegarde Dex +5, Con +9, Sag +6, Cha +8\n\nCompétences Arcanes +12, Perception +10, Persuasion +8, Discrétion +5\n\nRésistances aux dégâts force, psychique\n\nImmunités aux états effrayé, à terre\n\nSens vision aveugle 9 m, vision dans le noir 36 m, Perception passive 20\n\nLangues commun, draconique, télépathie 36 m\n\nPuissance 9 (5000 PX) Bonus de maîtrise +4\n\nAmphibie. Le dragon respire aussi bien sous l’eau qu’à l’air libre.\n\nACTIONS\n\nAttaques multiples. Le dragon effectue une morsure et deux attaques de griffes.\n\nMorsure. Attaque de mêlée à +9, allonge 3 m, une cible. Touché : 16 (2d10 + 5) dégâts perforants et 4 (1d8) dégâts de force.\n\nGriffe. Attaque de mêlée à +9, allonge 1,50 m, une cible. Touché : 9 (1d8 + 5) dégâts tranchants.\n\nSouffle de singularité (recharge 5–6). Dans un cône de 9 m, chaque créature fait une sauvegarde de Force DD 17. En cas d’échec, elle subit 36 (8d8) dégâts de force et sa vitesse tombe à 0 jusqu’au début du prochain tour du dragon. En cas de réussite, elle subit la moitié des dégâts et conserve sa vitesse.\n\nIncantation psionique. Par une action, le dragon lance un de ces sorts, chacun une fois par jour et sans composantes : Clignotement (Blink), Dissipation de la magie (Dispel Magic), Protection contre le mal et le bien (Protection from Evil and Good), Communication à distance (Sending). L’Intelligence est sa caractéristique d’incantation (DD 16).",
+      "sourceTitle": "Fizban’s Treasury of Dragons",
       "sourcePages": [
-        46
-      ]
+        161
+      ],
+      "scores": {
+        "FOR": 21,
+        "DEX": 12,
+        "CON": 21,
+        "INT": 18,
+        "SAG": 15,
+        "CHA": 19
+      }
     },
     {
       "id": "multi-dragon-d-emeraude-adulte",
