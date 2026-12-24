@@ -533,7 +533,8 @@ function fdcShowHomebrewInfo(spellId=''){
   rules.append(p);
  }
  function render(){
-  const all=tab==='spells'?fdcHomeSpellLibrary():fdcHomeMonsterLibrary();
+  const frame=document.getElementById('combatFrame')?.contentWindow;
+  const all=tab==='spells'?fdcHomeSpellLibrary():(frame?.fdcGlobalMonsterSnapshot?.()||fdcHomeMonsterLibrary());
   const matches=all.filter(e=>{
    const searchable=tab==='spells'?[e.name,e.level,...(e.classes||[]),e.effect,e.rangeTargetsDuration].join(' '):JSON.stringify(e);
    return normalize(searchable).includes(normalize(search.value));
@@ -639,3 +640,4 @@ function fdcIsDriveVisualUrl(url){
 }
 
 FDC_HOME_MONSTERS.push(...EMERAUDE.combat.bestiary);
+
