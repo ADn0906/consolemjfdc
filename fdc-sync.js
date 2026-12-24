@@ -1,0 +1,125 @@
+/* Console MJ FDC - synchronisation privée. Aucun accès au dépôt public pour les données. */
+(() => {
+'use strict';
+const REPO='ADn0906/consolemjfdc-sauvegardes';
+const CONFIG='fdc-sync-private-v1', STATE='fdc-console-nuit-v12-restauree-v1';
+const MANIFEST='fdc/latest.json', CHUNK=4*1024*1024;
+const KEYS=new Set([STATE,'fdc-scenario-12-etapes-v1','fdc-global-monster-library-v1','fdc-homebrew-monster-library-v1','fdc-homebrew-spell-library-v1','fdc-homebrew-spell-library-schema','fdc-oneshot-dismissed-v1']);
+const eligible=k=>KEYS.has(k)||/^fdc-combat-(?:v12-demo-3|racines-v1|emeraude-v1|heritage-v1|spies-v1|custom-.+)$/.test(k);
+const utf8=new TextEncoder(), decoder=new TextDecoder();
+const hex=u=>Array.from(new Uint8Array(u),x=>x.toString(16).padStart(2,'0')).join('');
+const hash=async b=>hex(await crypto.subtle.digest('SHA-256',b));
+const from64=s=>Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0));
+function to64(a){let s='';for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode(...a.subarray(i,i+32768));return btoa(s);}
+function cleanKeys(storage){const o=Object.create(null);for(let i=0;i<storage.length;i++){let k=storage.key(i);if(eligible(k))o[k]=storage.getItem(k);}return Object.fromEntries(Object.entries(o).sort(([a],[b])=>a.localeCompare(b)));}
+function txDone(tx){return new Promise((ok,no)=>{tx.oncomplete=ok;tx.onabort=tx.onerror=()=>no(tx.error||Error('Stockage local indisponible'));});}
+async function filesRead(){const database=await db(), tx=database.transaction('files','readonly'), taken=txDone(tx), st=tx.objectStore('files');let rows=[];await new Promise((ok,no)=>{let r=st.openCursor();r.onerror=()=>no(r.error);r.onsuccess=()=>{let c=r.result;if(!c)return ok();if(typeof c.key!=='string'||!(c.value instanceof Blob)){no(Error('Fichier local non reconnu'));return;}rows.push([c.key,c.value]);c.continue();};});await taken;return rows.sort(([a],[b])=>a.localeCompare(b));}
+async function filesWrite(rows){const database=await db(),tx=database.transaction('files','readwrite'),done=txDone(tx),st=tx.objectStore('files');st.clear();for(const [k,v] of rows)st.put(v,k);await done;}
+async function pack(ls,rows){
+ const pieces=new Map();
+ async function chunks(blob){let list=[];for(let i=0;i<blob.size;i+=CHUNK){let a=new Uint8Array(await blob.slice(i,i+CHUNK).arrayBuffer()),h=await hash(a);list.push(h);pieces.set(h,a);}return list;}
+ const data=await chunks(new Blob([JSON.stringify(ls)]));
+ const files=[];for(const [id,b] of rows)files.push({id,name:typeof b.name==='string'?b.name:null,mime:b.type||'',lastModified:b.lastModified||0,size:b.size,chunks:await chunks(b)});
+ const manifest={format:'fdc-private-sync',version:1,data,files};
+ return {manifest,pieces,digest:await hash(utf8.encode(JSON.stringify(manifest)))};
+}
+async function capture(){const values=cleanKeys(localStorage);if(!Object.hasOwn(values,STATE))values[STATE]=JSON.stringify(state);return pack(Object.fromEntries(Object.entries(values).sort(([a],[b])=>a.localeCompare(b))),await filesRead());}
+function manifestCheck(m){const valid=h=>typeof h==='string'&&/^[a-f0-9]{64}$/.test(h);if(!m||m.format!=='fdc-private-sync'||m.version!==1||!Array.isArray(m.data)||!m.data.length||!m.data.every(valid)||!Array.isArray(m.files)||m.files.length>25000||new Set(m.files.map(f=>f.id)).size!==m.files.length||m.files.some(f=>!f||typeof f.id!=='string'||!Number.isSafeInteger(f.size)||f.size<0||typeof f.mime!=='string'||!Array.isArray(f.chunks)||!f.chunks.every(valid)||f.chunks.length!==Math.ceil(f.size/CHUNK)))throw Error('Sauvegarde distante invalide');return m;}
+async function unpack(m,get){
+ manifestCheck(m);
+ async function parts(ids){let out=[];for(let h of ids){let a=await get(h);if(!(a instanceof Uint8Array)||a.length>CHUNK||await hash(a)!==h)throw Error('Fichier de sauvegarde incomplet ou altéré');out.push(a);}return out;}
+ const ls=JSON.parse(await new Blob(await parts(m.data)).text());
+ if(!ls||!Object.hasOwn(ls,STATE)||Object.entries(ls).some(([k,v])=>!eligible(k)||typeof v!=='string'))throw Error('Données de console invalides');
+ let main=JSON.parse(ls[STATE]);if(!main||typeof main.notes!=='object'||!Array.isArray(main.visuals)||!Array.isArray(main.tables))throw Error('Données de console incomplètes');
+ const files=[];for(let f of m.files){let p=await parts(f.chunks),b=f.name===null?new Blob(p,{type:f.mime}):new File(p,f.name,{type:f.mime,lastModified:f.lastModified});if(b.size!==f.size)throw Error('Taille de fichier incorrecte');files.push([f.id,b]);}
+ return {ls,files};
+}
+function loadConfig(){try{return JSON.parse(localStorage.getItem(CONFIG)||'null');}catch{return null;}}
+function setConfig(c){localStorage.setItem(CONFIG,JSON.stringify(c));}
+function API(token,fetcher=fetch){
+ let base='https://api.github.com/repos/'+REPO;
+ const req=async(method,path,body)=>{
+  const r=await fetcher(base+path,{method,headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'},cache:'no-store',redirect:'error',...(body===undefined?{}:{body:JSON.stringify(body)})});
+  if(!r.ok){const e=Error(r.status===401?'Connexion GitHub expirée':r.status===403?'Accès GitHub refusé':r.status===409||r.status===422?'Une autre sauvegarde a été faite. Réessaie après vérification.':'GitHub : erreur '+r.status);e.status=r.status;throw e;}return r.json();
+ };
+ async function head(){const meta=await req('GET','');if(meta.private!==true||meta.visibility!=='private'||meta.full_name.toLowerCase()!==REPO.toLowerCase()||meta.archived)throw Error('Le dépôt doit être privé et réservé aux sauvegardes');const branch=meta.default_branch;const ref=await req('GET','/git/ref/heads/'+encodeURIComponent(branch));const commit=await req('GET','/git/commits/'+ref.object.sha);const tree=await req('GET','/git/trees/'+commit.tree.sha+'?recursive=1');if(tree.truncated)throw Error('Dépôt trop volumineux');const map=new Map(tree.tree.filter(x=>x.type==='blob').map(x=>[x.path,x.sha]));let manifest=null,digest=null;
+  if(map.has(MANIFEST)){const bytes=await readBlob(map.get(MANIFEST));manifest=manifestCheck(JSON.parse(decoder.decode(bytes)));digest=await hash(utf8.encode(JSON.stringify(manifest)));}
+  return {branch,commit:ref.object.sha,tree:commit.tree.sha,map,manifest,digest};}
+ async function readBlob(sha){const b=await req('GET','/git/blobs/'+sha);if(b.encoding!=='base64')throw Error('Fichier GitHub illisible');return from64(b.content);}
+ const putBlob=async a=>(await req('POST','/git/blobs',{content:to64(a),encoding:'base64'})).sha;
+ const path=h=>'fdc/blobs/'+h;
+ async function push(h,p,status){
+  if(h.digest===p.digest)return h;
+  const entries=[];let n=0;
+  for(let [digest,a] of p.pieces){if(!h.map.has(path(digest))){entries.push({path:path(digest),mode:'100644',type:'blob',sha:await putBlob(a)});}status?.(++n,p.pieces.size);}
+  const keep=new Set(p.pieces.keys());for(let old of h.map.keys())if(old.startsWith('fdc/blobs/')&&!keep.has(old.slice(10)))entries.push({path:old,mode:'100644',type:'blob',sha:null});
+  const ms=await putBlob(utf8.encode(JSON.stringify(p.manifest)));entries.push({path:MANIFEST,mode:'100644',type:'blob',sha:ms});
+  const tree=await req('POST','/git/trees',{base_tree:h.tree,tree:entries});const c=await req('POST','/git/commits',{message:'Sauvegarde Console MJ',tree:tree.sha,parents:[h.commit]});
+  await req('PATCH','/git/refs/heads/'+encodeURIComponent(h.branch),{sha:c.sha,force:false});
+  const verified=await head();if(verified.digest!==p.digest)throw Error('La sauvegarde n’a pas pu être confirmée');return verified;
+ }
+ async function pull(h){if(!h.manifest)throw Error('Aucune sauvegarde disponible');return unpack(h.manifest,async digest=>{let sha=h.map.get(path(digest));if(!sha)throw Error('Fichier absent de la sauvegarde');return readBlob(sha);});}
+ return {head,push,pull};
+}
+function decision(local,remote,base){if(!remote)return 'first';if(local===remote)return 'same';if(!base)return 'initial';if(local===base&&remote!==base)return 'pull';if(remote===base)return 'push';return 'conflict';}
+async function safetySave(ls,rows){
+ const d=await new Promise((ok,no)=>{let r=indexedDB.open('fdc-sync-recovery-v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('snapshots');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
+ try{const t=d.transaction('snapshots','readwrite'),done=txDone(t);t.objectStore('snapshots').put({ls,rows,createdAt:new Date().toISOString()},'before-restore');await done;}finally{d.close();}
+}
+function replaceKeys(next){for(let k of Object.keys(cleanKeys(localStorage)))if(!Object.hasOwn(next,k))localStorage.removeItem(k);for(let [k,v] of Object.entries(next))localStorage.setItem(k,v);}
+async function apply(next,expected){const before=cleanKeys(localStorage),rows=await filesRead();if((await capture()).digest!==expected)throw Error('La console a changé pendant le chargement. Rien n’a été remplacé.');
+ await safetySave(before,rows);
+ try{await filesWrite(next.files);replaceKeys(next.ls);}
+ catch(e){await filesWrite(rows);replaceKeys(before);throw e;}
+}
+let busy=false;let die,txt,button,gear,status;
+function show(mode,message){if(!button)return;button.dataset.sync=mode;die.classList.toggle('rolling',mode==='busy');die.querySelector('text').textContent=mode==='ok'?'20':mode==='error'?'!':'';txt.textContent=mode==='busy'?'Sauvegarde…':mode==='ok'?'Sauvegardé':mode==='error'?'Réessayer':'Sauvegarder';status.textContent=message||'';button.title=message||'Sauvegarder sur GitHub';}
+function finish(msg){show('ok',msg);setTimeout(()=>{if(!busy&&button.dataset.sync==='ok')show('idle',msg);},3500);}
+function setup(){dialog('Synchronisation privée', '<p>Connexion unique sur chaque appareil. Dépôt privé : <strong>'+REPO+'</strong>.</p><p>Le jeton GitHub doit être limité à ce dépôt (Contents : lecture et écriture). Il reste sur cet appareil, jamais dans la sauvegarde.</p><label for="fdcSyncToken">Jeton GitHub à permissions fines</label><input id="fdcSyncToken" type="password" autocomplete="off" placeholder="github_pat_…"><p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Créer un jeton GitHub</a></p><p>Une sauvegarde initiale doit être faite depuis la tablette, qui contient les dernières modifications.</p><button type="button" onclick="fdcTransferDialog()">Transfert manuel de secours</button>',async()=>{
+  let t=document.getElementById('fdcSyncToken').value.trim();if(!/^github_pat_[A-Za-z0-9_]+$/.test(t)){alert('Utilise un jeton à permissions fines.');return;}
+  try{const r=await API(t).head();setConfig({token:t,base:null});closeDialog();if(r.manifest)await run('startup');else show('idle','Connecté : sauvegarde d’abord la tablette.');}catch(e){alert(e.message);}
+ },'Connecter');}
+function conflictDialog(){dialog('Deux versions ont été modifiées','<p>Le PC et la tablette ont tous les deux des modifications non synchronisées. Choisis laquelle doit devenir la version principale. Une copie de secours sera conservée.</p><div class="actions"><button type="button" onclick="window.fdcSyncResolve(\'remote\')">Récupérer GitHub</button><button type="button" onclick="window.fdcSyncResolve(\'local\')">Envoyer cet appareil</button></div>',closeDialog,'Fermer');}
+function askInitial(c,api,h,p){if(!confirm('Une sauvegarde existe sur GitHub. Récupérer cette version sur cet appareil ? Une copie de secours de tes données actuelles sera conservée.'))throw Error('Récupération annulée : données locales conservées');return restore(c,api,h,p);}
+async function restore(c,api,h,p){const data=await api.pull(h);await apply(data,p.digest);setConfig({...c,base:h.digest});location.reload();}
+async function run(mode='save'){
+ if(busy)return;
+ const c=loadConfig();if(!c?.token){if(mode==='save')setup();return;}
+ busy=true;button.disabled=true;gear.disabled=true;if(mode==='save')show('busy','Préparation des modifications…');
+ let overlay=null, locked=[];
+ function lock(){if(overlay)return;overlay=document.createElement('div');overlay.className='fdc-sync-lock';overlay.textContent='Synchronisation en cours…';overlay.setAttribute('role','status');for(const el of document.body.children){if(!['SCRIPT','STYLE'].includes(el.tagName)&&!el.inert){el.inert=true;locked.push(el);}}document.body.append(overlay);}
+ function unlock(){overlay?.remove();overlay=null;for(const el of locked)el.inert=false;locked=[];}
+ try{
+  const api=API(c.token), h=await api.head();if(mode==='startup'&&(document.querySelector('#overlay.show')||document.querySelector('dialog[open]')))return;lock();const p=await capture(), d=decision(p.digest,h.digest,c.base);
+  if(mode==='force-remote'){await restore(c,api,h,p);return;}
+  if(mode==='force-local'){const verified=await api.push(h,p,(n,total)=>{overlay.textContent='Sauvegarde en cours · '+n+'/'+total;});setConfig({...c,base:verified.digest});if((await capture()).digest===verified.digest)finish('Sauvegarde confirmée sur GitHub');else show('idle','Sauvegarde effectuée ; de nouvelles modifications restent à sauvegarder.');return;}
+  if(d==='same'){setConfig({...c,base:p.digest});if(mode==='save')finish('Sauvegarde à jour sur GitHub');return;}
+  if(mode==='startup'){
+   if(d==='pull'){lock();await restore(c,api,h,p);}
+   else if(d==='initial'){lock();await askInitial(c,api,h,p);}
+   else if(d==='conflict')show('error','Modifications locales et distantes : sauvegarde non écrasée.');
+   return;
+  }
+  if(d==='initial'){lock();await askInitial(c,api,h,p);return;}
+  if(d==='pull'){lock();await restore(c,api,h,p);return;}
+  if(d==='conflict'){unlock();show('error','Deux versions différentes.');conflictDialog();return;}
+  if(d==='first'&&!confirm('Première sauvegarde : cet appareil contient-il bien les modifications les plus récentes ?'))throw Error('Première sauvegarde annulée');
+  lock();const verified=await api.push(h,p,(n,total)=>{overlay.textContent='Sauvegarde en cours · '+n+'/'+total;});
+  setConfig({...c,base:verified.digest});finish('Sauvegarde confirmée sur GitHub');
+ }catch(e){show('error',e.message);if(mode==='save')alert(e.message);}
+ finally{unlock();busy=false;button.disabled=false;gear.disabled=false;}
+}
+function install(){
+ button=document.getElementById('headerTransferButton');if(!button)return;
+ button.removeAttribute('onclick');button.innerHTML='<span class="fdc-sync-die" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none"><path d="M12 1.5 22 7.25v9.5L12 22.5 2 16.75v-9.5L12 1.5Z" stroke="currentColor" stroke-width="1.5"/><path d="M12 1.5 7 8.5 2 16.75M12 1.5 17 8.5 22 16.75M7 8.5h10L12 18 7 8.5ZM2 16.75 12 18l10-1.25M12 18v4.5" stroke="currentColor" stroke-width="1.1"/><text x="12" y="14.6" text-anchor="middle" fill="currentColor" font-size="6.4" font-weight="800"></text></svg></span><span class="fdc-sync-caption">Sauvegarder</span>';button.onclick=()=>run('save');die=button.querySelector('.fdc-sync-die');txt=button.querySelector('.fdc-sync-caption');
+ gear=document.createElement('button');gear.className='small fdc-sync-gear';gear.type='button';gear.textContent='⚙';gear.title='Paramètres de sauvegarde';gear.setAttribute('aria-label',gear.title);gear.onclick=setup;button.after(gear);window.fdcSyncResolve=kind=>{if(kind!=='local'&&kind!=='remote')return;if(!confirm(kind==='local'?'Confirmer la sauvegarde de cet appareil comme version principale ?':'Confirmer la récupération GitHub ? Une copie de secours de cet appareil sera conservée.'))return;closeDialog();run(kind==='local'?'force-local':'force-remote');};
+ status=document.createElement('span');status.className='fdc-sync-sr';status.setAttribute('role','status');status.setAttribute('aria-live','polite');button.after(status);
+ let style=document.createElement('style');style.textContent='.fdc-sync-die{display:inline-grid;place-items:center;width:23px;height:23px;margin-right:4px;color:inherit;vertical-align:middle}.fdc-sync-die.rolling{animation:fdc-sync-roll .66s cubic-bezier(.36,.1,.62,.9) infinite}.fdc-sync-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.fdc-sync-gear{padding-inline:7px}.fdc-sync-lock{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:rgba(15,10,14,.86);color:#fff;font-size:18px}.fdc-sync-caption{vertical-align:middle}#headerTransferButton[data-sync=ok] .fdc-sync-die{color:#8fdb9f;animation:fdc-sync-land .4s ease-out}#headerTransferButton[data-sync=error] .fdc-sync-die{color:#ff9292}@keyframes fdc-sync-land{0%{transform:translateY(-5px) rotate(-20deg)}50%{transform:translateY(1px) rotate(5deg)}100%{transform:translateY(0) rotate(0)}}@keyframes fdc-sync-roll{0%{transform:rotate(0) scale(.93)}50%{transform:rotate(180deg) scale(1.08)}100%{transform:rotate(360deg) scale(.93)}}@media(prefers-reduced-motion:reduce){.fdc-sync-die.rolling{animation-duration:1.6s}}';document.head.append(style);
+ // At startup wait until the existing application has initialized its storage.
+ window.addEventListener('load',()=>run('startup'),{once:true});
+ window.addEventListener('pageshow',e=>{if(e.persisted)run('startup');});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!document.querySelector('#overlay.show')&&!document.querySelector('dialog[open]'))run('startup');});
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={eligible,cleanKeys,pack,unpack,manifestCheck,decision,API,hash,REPO,STATE};
+else install();
+})();
