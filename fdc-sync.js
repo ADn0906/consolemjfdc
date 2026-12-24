@@ -15,8 +15,9 @@ function cleanKeys(storage){const o=Object.create(null);for(let i=0;i<storage.le
 function txDone(tx){return new Promise((ok,no)=>{tx.oncomplete=ok;tx.onabort=tx.onerror=()=>no(tx.error||Error('Stockage local indisponible'));});}
 async function filesRead(){const database=await db(), tx=database.transaction('files','readonly'), taken=txDone(tx), st=tx.objectStore('files');let rows=[];await new Promise((ok,no)=>{let r=st.openCursor();r.onerror=()=>no(r.error);r.onsuccess=()=>{let c=r.result;if(!c)return ok();if(typeof c.key!=='string'||!(c.value instanceof Blob)){no(Error('Fichier local non reconnu'));return;}rows.push([c.key,c.value]);c.continue();};});await taken;return rows.sort(([a],[b])=>a.localeCompare(b));}
 async function filesWrite(rows){const database=await db(),tx=database.transaction('files','readwrite'),done=txDone(tx),st=tx.objectStore('files');st.clear();for(const [k,v] of rows)st.put(v,k);await done;}
+function logicalState(ls){const out=Object.fromEntries(Object.entries(ls).sort(([a],[b])=>a.localeCompare(b)));if(Object.hasOwn(out,STATE)){const root=JSON.parse(out[STATE]);delete root.campaign;delete root.table;delete root.visualTab;out[STATE]=JSON.stringify(root);}return out;}
 async function pack(ls,rows){
- const pieces=new Map();
+ ls=logicalState(ls);const pieces=new Map();
  async function chunks(blob){let list=[];for(let i=0;i<blob.size;i+=CHUNK){let a=new Uint8Array(await blob.slice(i,i+CHUNK).arrayBuffer()),h=await hash(a);list.push(h);pieces.set(h,a);}return list;}
  const data=await chunks(new Blob([JSON.stringify(ls)]));
  const files=[];for(const [id,b] of rows)files.push({id,name:typeof b.name==='string'?b.name:null,mime:b.type||'',lastModified:b.lastModified||0,size:b.size,chunks:await chunks(b)});
@@ -69,7 +70,7 @@ async function safetySave(ls,rows){
 function replaceKeys(next){for(let k of Object.keys(cleanKeys(localStorage)))if(!Object.hasOwn(next,k))localStorage.removeItem(k);for(let [k,v] of Object.entries(next))localStorage.setItem(k,v);}
 async function apply(next,expected){const before=cleanKeys(localStorage),rows=await filesRead();if((await capture()).digest!==expected)throw Error('La console a changé pendant le chargement. Rien n’a été remplacé.');
  await safetySave(before,rows);
- try{await filesWrite(next.files);replaceKeys(next.ls);}
+ try{const root=JSON.parse(next.ls[STATE]),previous=JSON.parse(before[STATE]||'{}');const visible=Object.keys(root.notes).filter(n=>!(root.campaignPreferences||[]).some(p=>p.name===n&&p.deleted));root.campaign=visible.includes(previous.campaign)?previous.campaign:(visible[0]||Object.keys(root.notes)[0]||'La Nuit des Morts-Vivants');root.table=root.tables.find(t=>t.name===root.campaign)?.id||root.tables[0]?.id||'';root.visualTab=['PJ','PNJ','Lieux','Indices'].includes(previous.visualTab)?previous.visualTab:'PJ';next.ls[STATE]=JSON.stringify(root);await filesWrite(next.files);replaceKeys(next.ls);}
  catch(e){await filesWrite(rows);replaceKeys(before);throw e;}
 }
 let busy=false;let die,txt,button,gear,status;
@@ -81,7 +82,7 @@ function setup(){dialog('Synchronisation privée', '<p>Connexion unique sur chaq
  },'Connecter');}
 function conflictDialog(){dialog('Deux versions ont été modifiées','<p>Le PC et la tablette ont tous les deux des modifications non synchronisées. Choisis laquelle doit devenir la version principale. Une copie de secours sera conservée.</p><div class="actions"><button type="button" onclick="window.fdcSyncResolve(\'remote\')">Récupérer GitHub</button><button type="button" onclick="window.fdcSyncResolve(\'local\')">Envoyer cet appareil</button></div>',closeDialog,'Fermer');}
 function askInitial(c,api,h,p){if(!confirm('Une sauvegarde existe sur GitHub. Récupérer cette version sur cet appareil ? Une copie de secours de tes données actuelles sera conservée.'))throw Error('Récupération annulée : données locales conservées');return restore(c,api,h,p);}
-async function restore(c,api,h,p){const data=await api.pull(h);await apply(data,p.digest);setConfig({...c,base:h.digest});location.reload();}
+async function restore(c,api,h,p){const data=await api.pull(h);await apply(data,p.digest);setConfig({...c,base:h.digest});sessionStorage.setItem('fdc-sync-restored-v1','1');location.reload();}
 async function run(mode='save'){
  if(busy)return;
  const c=loadConfig();if(!c?.token){if(mode==='save')setup();return;}
@@ -116,10 +117,10 @@ function install(){
  status=document.createElement('span');status.className='fdc-sync-sr';status.setAttribute('role','status');status.setAttribute('aria-live','polite');button.after(status);
  let style=document.createElement('style');style.textContent='.fdc-sync-die{display:inline-grid;place-items:center;width:23px;height:23px;margin-right:4px;color:inherit;vertical-align:middle}.fdc-sync-die.rolling{animation:fdc-sync-roll .66s cubic-bezier(.36,.1,.62,.9) infinite}.fdc-sync-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.fdc-sync-gear{padding-inline:7px}.fdc-sync-lock{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:rgba(15,10,14,.86);color:#fff;font-size:18px}.fdc-sync-caption{vertical-align:middle}#headerTransferButton[data-sync=ok] .fdc-sync-die{color:#8fdb9f;animation:fdc-sync-land .4s ease-out}#headerTransferButton[data-sync=error] .fdc-sync-die{color:#ff9292}@keyframes fdc-sync-land{0%{transform:translateY(-5px) rotate(-20deg)}50%{transform:translateY(1px) rotate(5deg)}100%{transform:translateY(0) rotate(0)}}@keyframes fdc-sync-roll{0%{transform:rotate(0) scale(.93)}50%{transform:rotate(180deg) scale(1.08)}100%{transform:rotate(360deg) scale(.93)}}@media(prefers-reduced-motion:reduce){.fdc-sync-die.rolling{animation-duration:1.6s}}';document.head.append(style);
  // At startup wait until the existing application has initialized its storage.
- window.addEventListener('load',()=>run('startup'),{once:true});
+ window.addEventListener('load',()=>{if(sessionStorage.getItem('fdc-sync-restored-v1')==='1'){sessionStorage.removeItem('fdc-sync-restored-v1');finish('Version GitHub récupérée');}run('startup');},{once:true});
  window.addEventListener('pageshow',e=>{if(e.persisted)run('startup');});
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!document.querySelector('#overlay.show')&&!document.querySelector('dialog[open]'))run('startup');});
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={eligible,cleanKeys,pack,unpack,manifestCheck,decision,API,hash,REPO,STATE};
+if(typeof module!=='undefined'&&module.exports)module.exports={eligible,cleanKeys,logicalState,pack,unpack,manifestCheck,decision,API,hash,REPO,STATE};
 else install();
 })();
