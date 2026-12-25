@@ -509,8 +509,7 @@ function fdcSpiesCombat(){
   const player=state.pj.find(p=>p.id===portrait.id);
   if(player&&!player.photo)player.photo=portrait.photo;
  }
- const basePJCard=fdcPJCard;
- fdcPJCard=p=>basePJCard(p).replace('</div></div>', '<button class="small" onclick="fdcShowPJRules(this.dataset.id)" data-id="'+esc(p.id)+'">Fiche</button></div></div>');
+ // Les fiches MJ communes conservent et affichent les données historiques Nolrag.
  function fdcShowPJRules(id){const p=state.pj.find(x=>x.id===id);openModal('Fiche · '+p.name,'<p>'+esc(p.description||'')+'</p><p style="white-space:pre-wrap">'+esc(p.abilities||'')+'</p>',()=>closeModal());}
 
  render();
