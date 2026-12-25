@@ -113,69 +113,44 @@ body.fdc-focused .shell > .grid{grid-template-columns:minmax(0,1fr);grid-templat
 [hidden]{display:none!important}.combat-info-dialog [role="tab"]{display:grid;place-items:center;width:60px;height:60px;padding:15px;border-radius:14px;background:#171c24;border:1px solid #3b4552;color:#e9edf4}.combat-info-dialog [role="tab"] svg{width:28px;height:28px}.combat-info-dialog [role="tab"][aria-selected="true"]{background:#51252d;border-color:#ad3847;color:#ffb4a4}.combat-info-dialog.info-full-module{position:relative;inset:auto;margin:0;width:100%;max-width:none;height:var(--fdc-info-height,75dvh);max-height:none;box-sizing:border-box}.combat-info-dialog.info-full-module:not([open]){display:none}body[data-active-module="info"] #fdcManageBtn{display:inline-flex}.combat-info-dialog .spell-rules{min-height:120px}
 .scenario-visual-link,.monster-spell-link{font:inherit;display:inline;padding:0;margin:0;border:0;border-radius:0;background:transparent;color:#a9d4ff;text-decoration:underline;text-underline-offset:3px;cursor:pointer;touch-action:manipulation}.scenario-visual-link:hover,.monster-spell-link:hover{background:transparent;color:#d4e9ff}.scenario-visual-dialog{width:min(860px,calc(100vw - 24px));height:min(900px,90dvh);max-height:90dvh;box-sizing:border-box;background:#202833;color:#e9edf4;border:1px solid #46515f;border-radius:12px;padding:16px}.scenario-visual-dialog[open]{display:flex;flex-direction:column;gap:12px}.scenario-visual-dialog::backdrop{background:#000b}.scenario-preview-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.scenario-preview-head h3{margin:0}.scenario-preview-head button{min-height:44px;flex-shrink:0}.scenario-preview-content{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}.scenario-preview-content img{display:block;width:100%;height:100%;object-fit:contain}.scenario-preview-content iframe{width:100%;height:100%;border:0}
 </style><style id="fdc-dashboard-visual-tabs">.fdc-visual-tab-icon{display:none}body:not(.fdc-focused) #visualTabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;flex:0 0 auto;margin:6px 0 9px}body:not(.fdc-focused) #visualTabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:58px;border-radius:9px;padding:7px 3px!important;font-size:13px;font-weight:650;min-width:0;touch-action:manipulation}body:not(.fdc-focused) #visualTabs button .fdc-visual-tab-icon{display:block;width:24px;height:24px;color:#d4be90}body:not(.fdc-focused) #visualTabs button.on{background:#324759;border-color:#c3a56c;color:#fff}body:not(.fdc-focused) #visualTabs button.on .fdc-visual-tab-icon{color:#f5dcaa}@media(max-width:350px){body:not(.fdc-focused) #visualTabs{gap:4px}body:not(.fdc-focused) #visualTabs button{font-size:11px;min-height:54px}}</style><style id="fdc-approved-icons-f">header .nav button{background:transparent;border-color:#485361;--cut:#13161c}header .nav button.active{background:#832c37;border-color:#bc5966;--cut:#832c37}header .nav button:active{background:#a12530;border-color:#ff6871;--cut:#a12530}header .nav button:focus-visible{outline:2px solid #aebacc;outline-offset:2px}.fdc-nav-glyph,.fdc-module-icon{fill:#e2e8f0;stroke:none}.fdc-nav-glyph .negative,.fdc-module-icon .negative{fill:none;stroke:var(--cut);stroke-width:1.8;stroke-linecap:round}.fdc-nav-glyph .negfill,.fdc-module-icon .negfill{fill:var(--cut)}.module-heading{display:inline-flex;align-items:center;gap:6px;--cut:#202733}.module-heading .fdc-module-icon{width:18px;height:18px;flex-shrink:0;pointer-events:none}</style><style id="fdc-centered-nav">body>header>.nav{justify-content:center;justify-content:safe center;min-width:0} @media(min-width:1151px){body>header{display:grid;grid-template-columns:minmax(0,1fr) max-content minmax(0,1fr);align-items:center}body>header>.brand{min-width:0;justify-self:start}body>header>.brand>div{min-width:0}body>header>.nav{justify-self:center;width:auto}body>header>.header-tools{justify-self:end;min-width:0}} @media(max-width:1150px){body>header>.nav{width:100%;margin-inline:auto;justify-content:center;justify-content:safe center}} @media(max-width:430px){body>header>.nav{overflow-x:auto;gap:6px}body>header>.nav button{width:clamp(36px,calc((100vw - 64px)/6),48px);min-width:clamp(36px,calc((100vw - 64px)/6),48px);flex-basis:clamp(36px,calc((100vw - 64px)/6),48px);padding:7px}}</style></head><body>
-<style>#fdcIntroVideo::-webkit-media-controls,#fdcIntroVideo::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}#fdcIntroVideo{pointer-events:none}</style><div id="fdcIntro" role="dialog" aria-modal="true" aria-label="Introduction Fumble Dice Club" style="position:fixed;inset:0;z-index:10000;background:#000;display:grid;place-items:center;width:100vw;height:100dvh">
- <video id="fdcIntroVideo" autoplay muted playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="auto" aria-label="Intro officielle FDC" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" src="assets/fdc-intro.mp4"></video>
- <canvas id="fdcIntroCanvas" aria-label="Intro officielle FDC" style="display:block;width:100%;height:100%;background:#000"></canvas>
- <button id="fdcIntroStart" hidden style="position:absolute;left:50%;bottom:max(10%,env(safe-area-inset-bottom));transform:translateX(-50%);min-height:48px;padding:12px 20px;background:#251d21;color:white;border:1px solid #b64652;border-radius:10px">Activer le son</button>
+<style>#fdcIntroVideo::-webkit-media-controls,#fdcIntroVideo::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}#fdcIntroVideo,#fdcIntroCanvas{pointer-events:none}</style><div id="fdcIntro" role="dialog" aria-modal="true" aria-label="Introduction Fumble Dice Club" tabindex="0" style="position:fixed;inset:0;z-index:10000;background:#000;display:grid;place-items:center;width:100vw;height:100dvh;cursor:pointer;touch-action:manipulation">
+ <video id="fdcIntroVideo" playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="auto" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" src="assets/fdc-intro.mp4"></video>
+ <canvas id="fdcIntroCanvas" aria-hidden="true" style="display:block;width:100%;height:100%;background:#000"></canvas>
 </div>
 <script>
 (function(){
- const overlay=document.getElementById('fdcIntro');
- const video=document.getElementById('fdcIntroVideo');
- const start=document.getElementById('fdcIntroStart');
- const canvas=document.getElementById('fdcIntroCanvas');
- const context=canvas.getContext('2d');
- let animationFrame=0;
+ const overlay=document.getElementById('fdcIntro'), video=document.getElementById('fdcIntroVideo'), canvas=document.getElementById('fdcIntroCanvas'), context=canvas.getContext('2d');
+ let animationFrame=0,closed=false;
+ const previousOverflow=document.documentElement.style.overflow;
+ document.documentElement.style.overflow='hidden';
  function drawFrame(){
   if(closed)return;
-  const ratio=Math.min(window.devicePixelRatio||1,2);
-  const width=Math.round(overlay.clientWidth*ratio);
-  const height=Math.round(overlay.clientHeight*ratio);
+  const ratio=Math.min(window.devicePixelRatio||1,2),width=Math.round(overlay.clientWidth*ratio),height=Math.round(overlay.clientHeight*ratio);
   if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
-  context.fillStyle='#000';
-  context.fillRect(0,0,width,height);
+  context.fillStyle='#000';context.fillRect(0,0,width,height);
   if(video.readyState>=2&&video.videoWidth){
-   const scale=Math.min(width/video.videoWidth,height/video.videoHeight)*0.9;
-   const w=video.videoWidth*scale,h=video.videoHeight*scale;
-   context.drawImage(video,(width-w)/2,(height-h)/2,w,h);
+   // Anchor on the final logo, not the midpoint of the source frame.
+   // Fixed framing: keep the complete source visible for the falling die.
+   const cx=video.videoWidth*.5,cy=video.videoHeight*(519.5/720);
+   const scale=Math.min(width/(2*Math.max(cx,video.videoWidth-cx)),height/(2*Math.max(cy,video.videoHeight-cy)))*.98;
+   context.drawImage(video,width/2-cx*scale,height/2-cy*scale,video.videoWidth*scale,video.videoHeight*scale);
   }
   animationFrame=requestAnimationFrame(drawFrame);
  }
- video.addEventListener('playing',()=>{
-  cancelAnimationFrame(animationFrame);
-  drawFrame();
- });
- let closed=false;
- const previousOverflow=document.documentElement.style.overflow;
- document.documentElement.style.overflow='hidden';
  function finish(){
-  if(closed)return;
-  closed=true;
-  clearTimeout(loadTimeout);
-  cancelAnimationFrame(animationFrame);
-  video.pause();
-  overlay.remove();
-  document.documentElement.style.overflow=previousOverflow;
+  if(closed)return;closed=true;clearTimeout(loadTimeout);cancelAnimationFrame(animationFrame);video.pause();overlay.remove();document.documentElement.style.overflow=previousOverflow;document.removeEventListener('keydown',onKey);
  }
- async function play(){
-  start.hidden=true;
-  video.controls=false;
-  video.volume=1;
-  video.muted=false;
-  try{await video.play();}
-  catch(error){
-   if(closed)return;
-   video.muted=true;
-   try{
-    await video.play();
-    if(!closed)start.hidden=false;
-   }catch(error){finish();}
-  }
- }
+ function onKey(e){if(e.key==='Escape'||e.key==='Enter'||e.key===' '){e.preventDefault();finish();}}
  const loadTimeout=setTimeout(finish,20000);
+ overlay.addEventListener('click',finish,{once:true});
+ document.addEventListener('keydown',onKey);
  video.addEventListener('ended',finish,{once:true});
  video.addEventListener('error',finish,{once:true});
- start.addEventListener('click',()=>{video.muted=false;start.hidden=true;});
+ video.addEventListener('playing',()=>{cancelAnimationFrame(animationFrame);drawFrame();});
+ async function play(){
+  video.controls=false;video.volume=1;video.muted=false;
+  try{await video.play();}catch(error){if(closed)return;video.muted=true;try{await video.play();}catch(error){finish();}}
+ }
  play();
 })();
 </script><header><div class="brand"><button type="button" class="logo fdc-menu-return" title="Retour au menu des campagnes" aria-label="Retour au menu des campagnes" onclick="fdcShowCampaignStart('home')">⬡</button><div><div class="fdc-brand-row"><strong>FDC · CONSOLE MJ</strong><select id="campaign" onchange="changeCampaign()"><option>La Nuit des Morts-Vivants</option><option>Les Racines du Soleil</option><option>Totally Spies & Dices</option><option>L’Héritage des Silences</option><option>Le Souffle d’Émeraude</option></select></div></div></div><div class="nav"><button data-module="dashboard" onclick="goModule('dashboard')" title="Accueil global" aria-label="Accueil global"><svg viewBox="0 0 24 24" class="fdc-nav-glyph" aria-hidden="true"><path class="solid" d="M11 3a1.5 1.5 0 0 1 2 0l9 7a1 1 0 0 1-1 2h-1v8a1 1 0 0 1-1 1h-5v-6a1 1 0 0 0-1-1h-2a1 1 0 0 0-1 1v6H5a1 1 0 0 1-1-1v-8H3a1 1 0 0 1-1-2Z"/></svg></button><button data-module="scenario" onclick="goModule('scenario')" title="Scénario" aria-label="Scénario"><svg viewBox="0 0 24 24" class="fdc-nav-glyph" aria-hidden="true"><path class="solid" d="M5 3h7v5h5v13H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2m9 0 3 3h-3Z"/><path class="negative" d="M7 11h6m-6 4h6"/></svg></button><button data-module="combat" onclick="goModule('combat')" title="Combat" aria-label="Combat"><svg viewBox="0 0 24 24" class="fdc-nav-glyph" aria-hidden="true"><g transform="rotate(42 12 12)"><path d="M12 1 15 4v11h3v2h-4v4h1v2H9v-2h1v-4H6v-2h3V4Z"/></g></svg></button><button data-module="sound" onclick="goModule('sound')" title="Ambiance sonore" aria-label="Ambiance sonore"><svg viewBox="0 0 24 24" class="fdc-nav-glyph" aria-hidden="true"><path class="solid" d="M9 4 21 2v13a4 4 0 1 1-4-4h1V7L12 8v10a4 4 0 1 1-4-4h1Z"/></svg></button><button data-module="visual" onclick="goModule('visual')" title="Visuels" aria-label="Visuels"><svg viewBox="0 0 24 24" class="fdc-nav-glyph" aria-hidden="true"><rect class="solid" x="2" y="3" width="20" height="18" rx="3"/><circle class="negfill" cx="7.5" cy="8" r="2"/><path class="negfill" d="m4 18 5-6 4 4 3-5 4 7Z"/></svg></button><button id="combatInfoButton" type="button" title="Informations et sorts D&D" aria-label="Informations et sorts D&D" aria-haspopup="dialog" onclick="showCombatInfo()"><svg viewBox="0 0 24 24" class="fdc-nav-glyph" aria-hidden="true"><circle class="solid" cx="12" cy="12" r="10"/><path class="negative" d="M12 11v6M12 7h.01"/></svg></button></div><div class="header-tools"><span class="muted" id="navigationVersion">● Navigation 74</span><button id="headerTransferButton" type="button" class="small" onclick="fdcTransferDialog()">💾 Sauvegarder</button></div></header>
