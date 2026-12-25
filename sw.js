@@ -5,6 +5,14 @@ self.addEventListener("install",e=>e.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
  await cache.addAll(['assets/fdc-campaign-wallpaper.webp','assets/fdc-intro.mp4','spies-campaign.js','scenario-links.js','sceau-mj.js','assets/sceau/index.html','monster-reference.js','assets/monsters-fr.json','assets/monsters-multivers-fr.json','assets/monsters-source-notice.txt','index.html','manifest.webmanifest','campaign-transfer.js','fdc-sync.js','spell-reference.js','assets/spells-fr.json','assets/spells-source-notice.txt'].map(url=>new Request(url,{cache:'reload'})));
  // Activer le code sans attendre tous les médias.
+ // Précharger uniquement les quatre MP3 intégrés, sans toucher aux sons importés.
+ await Promise.allSettled(["intro","manoir","enquete","combat-amazonia"].map(async name=>{
+  const url="assets/racines/"+name+".mp3";
+  const request=new Request(url,{cache:"reload",...(typeof AbortSignal?.timeout==="function"?{signal:AbortSignal.timeout(25000)}:{})});
+  const response=await fetch(request);
+  if(!response.ok||!/^audio\//i.test(response.headers.get("content-type")||""))throw Error("MP3 indisponible");
+  await cache.put(url,response);
+ }));
  await self.skipWaiting();
 })()));
 self.addEventListener("activate",e=>e.waitUntil((async()=>{

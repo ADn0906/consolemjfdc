@@ -607,7 +607,19 @@ playSound=async function(sid){
  const file=await getFile(sid);
  let url, revoke=false;
  if(file){url=URL.createObjectURL(file);revoke=true}
- else if(FDC_AUDIO[sid])url=FDC_AUDIO[sid];
+ else if(FDC_AUDIO[sid]){
+  url=FDC_AUDIO[sid];
+  if(url.startsWith('assets/racines/')){
+   // Lire le MP3 entier plutôt que laisser le navigateur demander un flux par plages.
+   try{
+    const response=await fetch(url);
+    if(!response.ok)throw Error('HTTP '+response.status);
+    const bytes=await response.blob();
+    if(!bytes.size||!/^audio\//i.test(bytes.type))throw Error('Le fichier reçu n’est pas un son');
+    url=URL.createObjectURL(bytes.type==='audio/mpeg'?bytes:new Blob([bytes],{type:'audio/mpeg'}));revoke=true;
+   }catch(error){alert('Son indisponible : vérifie la connexion puis réessaie.');return;}
+  }
+ }
  else {alert('Aucun son disponible pour cette case.');return}
  const a=new Audio(url);a.loop=state.loop;a.volume=state.master/100;
  a.onended=()=>{playing.delete(sid);if(revoke)URL.revokeObjectURL(url);renderPads()};
