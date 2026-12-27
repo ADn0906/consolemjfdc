@@ -374,6 +374,7 @@ async function resolveVisualMedia(v){
 function installVisualSharing(){
  if(typeof window.showVisual!=='function'||window.showVisual.fdcMjShare)return;
  const original=window.showVisual;
+ for(const name of ['dialog','closeDialog']){const fn=window[name];if(typeof fn==='function')window[name]=function(){ $('overlay')?.querySelector('.fdc-mj-visual-share')?.remove();return fn.apply(this,arguments);};}
  async function shareVisual(vid){
   const before=current();let v;
   try{const item=typeof state!=='undefined'&&Array.isArray(state.visuals)?state.visuals.find(x=>x.id===vid):null;if(item&&before&&(item.campaign||'La Nuit des Morts-Vivants')===before.name)v={id:item.id,name:String(item.name||'Document'),fileName:String(item.fileName||''),mime:String(item.mime||''),url:String(item.url||''),bundledFile:item.bundledFile,campaign:before.key};}catch{}
@@ -381,17 +382,17 @@ function installVisualSharing(){
   if(!v||current()?.key!==v.campaign)return result;
   const viewer=$('fdc-image-viewer'),overlay=$('overlay');
   const bar=viewer?.firstElementChild, pdfBody=overlay?.classList.contains('show')&&$('dialogTitle')?.textContent===v.name&&$('dialogBody')?.querySelector('iframe')?$('dialogBody'):null;
-  const target=bar||pdfBody;if(!target)return result;
+  const close=bar?.lastElementChild|| (pdfBody?$('dialogOk'):null),target=close?.parentElement;if(!target)return result;
   target.querySelector('.fdc-mj-visual-share')?.remove();
-  const share=button('Partager au carnet',async()=>{
+  const share=button('Partager',async()=>{
    if(share.disabled)return;
    if(current()?.key!==v.campaign)return alert('La campagne a changé. Rouvre le document.');
    share.disabled=true;share.textContent='Préparation…';
    try{const f=await resolveVisualMedia(v);if(current()?.key!==v.campaign)throw Error('La campagne a changé. Rouvre le document.');await open({initialView:'delivery',file:f,source:v.name});}
    catch(e){alert(e.message);}
-   finally{share.disabled=false;share.textContent='Partager au carnet';}
+   finally{share.disabled=false;share.textContent='Partager';}
   },'small fdc-mj-visual-share');
-  if(bar)bar.insertBefore(share,bar.lastElementChild);else target.prepend(share);
+  if(bar&&bar.firstElementChild)bar.firstElementChild.style.marginRight='auto';target.insertBefore(share,close);
   return result;
  }
  shareVisual.fdcMjShare=true;window.showVisual=shareVisual;
