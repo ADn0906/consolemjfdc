@@ -11,7 +11,7 @@ const $=(id)=>document.getElementById(id);
 const pair=(owner,id)=>JSON.stringify([String(owner),String(id)]);
 const validId=v=>typeof v==='string' && /^[A-Za-z0-9_-]{1,160}$/.test(v);
 let token=null, owner=null, username='', expires=0, directory=[];
-let live=new Map(), refreshing=false, dialog=null, uploading=false, showAll=false, view='links', errorText='', requestSeq=0;
+let live=new Map(), refreshing=false, dialog=null, uploading=false, showAll=false, view='links', shareOnly=false, errorText='', requestSeq=0;
 let badgeObserver=null, observedFrame=null, badgeQueued=false, sheetView=null;
 let deliveryFile=null,deliverySource='';
 const el=(tag,attrs={},content='')=>{
@@ -306,35 +306,30 @@ function mediaFile(blob,name,hint=''){
 function fileSize(bytes){return bytes>=1024*1024?(bytes/(1024*1024)).toFixed(1).replace('.',',')+' Mo':Math.max(1,Math.round(bytes/1024))+' Ko';}
 function deliveryArea(ctx){
  const section=el('section',{class:'fdc-mj-delivery'});
- section.append(el('h3',{},'Partager au carnet'),el('p',{class:'fdc-mj-dim'},'Image ou PDF, 10 Mo maximum. Les destinataires le recevront automatiquement dans leur carnet.'));
+ 
  const rows=mappings(ctx);
- if(!rows.length){section.append(el('p',{class:'fdc-mj-dim'},'Rattache d’abord au moins une fiche.'),button('Rattacher un personnage',()=>{view='links';render();},'small'));return section;}
+ if(!rows.length){section.append(el('p',{class:'fdc-mj-dim'},'Rattache d’abord au moins une fiche.'),button('Rattacher un personnage',()=>{view='links';shareOnly=false;render();},'small'));return section;}
  const checks=el('div',{class:'fdc-mj-recipients'}), selections=[];
  rows.forEach(m=>{
   const p=ctx.pjs.find(x=>x.id===m.pjId),remote=live.get(pair(m.ownerId,m.id))?.data||directory.find(d=>pair(d.ownerId,d.id)===pair(m.ownerId,m.id));
-  const cb=el('input',{type:'checkbox'}), label=el('label');label.append(cb,el('span',{},p.name+(remote&&remote.name!==p.name?' · '+remote.name:'')+(remote?' ('+remote.username+')':' · fiche indisponible')));
+  const cb=el('input',{type:'checkbox'}), label=el('label');label.append(cb,el('span',{},p.name+(remote?'':' · indisponible')));
   cb.disabled=!remote;checks.append(label);selections.push({cb,m,p,remote});
  });
- const available=selections.filter(x=>x.remote),missing=Math.max(0,ctx.pjs.length-available.length);let mode='';
- const modeBar=el('div',{class:'fdc-mj-share-modes',role:'group','aria-label':'Choisir les destinataires'});
- const group=button('Tout le groupe ('+available.length+')',()=>chooseMode('group'),'small');
- const one=button('Par personnage',()=>chooseMode('individual'),'small');
- group.disabled=!available.length;one.disabled=!available.length;modeBar.append(group,one);
- const notice=el('p',{class:'fdc-mj-dim','aria-live':'polite'});
+ const available=selections.filter(x=>x.remote),missing=Math.max(0,ctx.pjs.length-available.length);
+ const group=el('input',{type:'checkbox'}),groupLabel=el('label',{class:'fdc-mj-group-choice'});groupLabel.append(group,el('strong',{},'Tout le groupe'));group.disabled=!available.length;
+ const notice=el('p',{class:'fdc-mj-dim','aria-live':'polite'});notice.textContent=missing?missing+' PJ sans fiche liée disponible.':'';
  const selectedFile=el('div',{class:'fdc-mj-file-choice','aria-live':'polite'});
  const file=el('input',{type:'file',accept:'image/jpeg,image/png,image/webp,image/gif,application/pdf','aria-label':'Image ou PDF à envoyer'});
- const fileLabel=el('label',{class:'fdc-mj-file-picker'},'Choisir ou changer de document');fileLabel.append(file);
- function targets(){return mode==='group'?available:mode==='individual'?available.filter(x=>x.cb.checked):[];}
+ const fileLabel=el('label',{class:'fdc-mj-file-picker'},'Choisir une image ou un PDF (10 Mo max.)');fileLabel.append(file);
+ function targets(){return available.filter(x=>x.cb.checked);}
  function update(){
-  group.setAttribute('aria-pressed',String(mode==='group'));one.setAttribute('aria-pressed',String(mode==='individual'));
-  checks.hidden=mode==='';selections.forEach(x=>{x.cb.disabled=!x.remote||mode!=='individual';if(mode==='group')x.cb.checked=!!x.remote;});
-  notice.textContent=mode?(targets().length+' destinataire'+(targets().length>1?'s':'')+' sélectionné'+(targets().length>1?'s':'')+(missing?' · '+missing+' PJ sans fiche liée disponible (non destinataire)':'')):'Choisis le groupe entier ou des personnages précis.'+(missing?' '+missing+' PJ sans fiche liée disponible.':'');
+  const n=targets().length;group.checked=!!available.length&&n===available.length;group.indeterminate=n>0&&n<available.length;
   selectedFile.replaceChildren();
-  if(deliveryFile){selectedFile.append(el('strong',{},deliverySource||deliveryFile.name),el('small',{class:'fdc-mj-dim'},(deliverySource&&deliverySource!==deliveryFile.name?deliveryFile.name+' · ':'')+fileSize(deliveryFile.size)),button('Retirer',()=>{deliveryFile=null;deliverySource='';file.value='';update();},'small'));}
-  else selectedFile.append(el('span',{class:'fdc-mj-dim'},'Aucun document sélectionné.'));
-  send.disabled=!deliveryFile||!targets().length||targets().length>30||uploading;
+  if(deliveryFile){selectedFile.append(el('strong',{},deliverySource||deliveryFile.name));if(!deliverySource)selectedFile.append(button('Retirer',()=>{deliveryFile=null;deliverySource='';file.value='';update();},'small'));}
+  selectedFile.hidden=!deliveryFile;fileLabel.hidden=!!deliveryFile;
+  send.disabled=!deliveryFile||!n||n>30||uploading;
  }
- function chooseMode(next){mode=next;if(mode==='individual')selections.forEach(x=>{x.cb.checked=false;});update();}
+ group.addEventListener('change',()=>{available.forEach(x=>{x.cb.checked=group.checked;});update();});
  selections.forEach(x=>x.cb.addEventListener('change',update));
  file.addEventListener('change',()=>{if(!file.files[0])return;try{deliveryFile=mediaFile(file.files[0],file.files[0].name);deliverySource='';setMessage('');}catch(e){deliveryFile=null;deliverySource='';file.value='';setMessage(e.message);}update();});
  const send=button('Envoyer au carnet',async()=>{
@@ -346,7 +341,7 @@ function deliveryArea(ctx){
    if(!f)throw Error('Choisis d’abord un document.');
    const now=current();if(now?.key!==ctx.key)throw Error('La campagne a changé ; rouvre la liaison.');
    const still=mappings(now);if(chosen.some(x=>!still.some(m=>m.pjId===x.p.id&&pair(m.ownerId,m.id)===pair(x.m.ownerId,x.m.id))))throw Error('Une liaison a changé. Actualise les destinataires.');
-   if(!confirm('Envoyer « '+f.name+' » uniquement à :\n'+chosen.map(x=>x.p.name+' ('+x.remote.username+')').join('\n')+' ?'))return;
+   if(!confirm('Envoyer « '+(deliverySource||f.name)+' » à :\n'+chosen.map(x=>x.p.name+' ('+x.remote.username+')').join('\n')+' ?'))return;
    uploading=true;started=true;send.disabled=true;const controls=dialog.querySelectorAll('button,input,select');controls.forEach(n=>n.disabled=true);
    await upload(f,chosen.map(x=>({ownerId:x.m.ownerId,id:x.m.id})));
    deliveryFile=null;deliverySource='';
@@ -354,12 +349,13 @@ function deliveryArea(ctx){
   }catch(e){errorText=e.message;}
   finally{if(started){uploading=false;const close=dialog?.querySelector('.fdc-mj-link-head button');if(close)close.disabled=false;render();}else setMessage(errorText);}
  },'blue');
- section.append(modeBar,notice,checks,selectedFile,fileLabel,send);update();return section;
+ section.append(selectedFile,fileLabel,groupLabel,checks);if(missing)section.append(notice);section.append(send);update();return section;
 }
 /* Sharing an existing campaign visual uses the already-associated file, read only. */
+function visualTransferName(title,type){const name=String(title||'Document').trim()||'Document';return (typeFromName(name)===type?name.replace(/\.[^.]+$/,''):name)+(MEDIA_EXT[type]||'');}
 async function resolveVisualMedia(v){
  const local=typeof window.getFile==='function'?await window.getFile(v.id):null;
- if(local)return mediaFile(local,local.name||v.fileName||v.name,v.mime);
+ if(local){const type=mediaType(local.type,local.name||v.fileName,v.mime);return mediaFile(local,visualTransferName(v.name,type),type);}
  let source=v.url||(typeof FDC_IMAGES!=='undefined'&&FDC_IMAGES[v.bundledFile]);
  if(!source)throw Error('Aucun fichier associé à ce visuel.');
  let url;try{url=new URL(source,location.href);}catch{throw Error('Adresse du document invalide.');}
@@ -373,7 +369,7 @@ async function resolveVisualMedia(v){
  const size=Number(res.headers.get('Content-Length')||0);if(size>MAX)throw Error('Document trop volumineux (10 Mo maximum).');
  const reader=res.body?.getReader();if(!reader)throw Error('Document indisponible.');
  let total=0,parts=[];while(true){const {done,value}=await reader.read();if(done)break;total+=value.length;if(total>MAX){await reader.cancel();throw Error('Document trop volumineux (10 Mo maximum).');}parts.push(value);}
- return mediaFile(new Blob(parts,{type:contentType}),name,contentType);
+ return mediaFile(new Blob(parts,{type:contentType}),visualTransferName(v.name,contentType),contentType);
 }
 function installVisualSharing(){
  if(typeof window.showVisual!=='function'||window.showVisual.fdcMjShare)return;
@@ -424,6 +420,8 @@ function render(){
  if(!ctx){body.append(el('p',{},'Ouvre une campagne et attends le chargement des PJ.'));return;}
  dialog.querySelector('#fdcMjLinkCampaign').textContent=ctx.title;
  if(!connected()){showAuth(body);return;}
+ dialog.querySelector('#fdcMjLinkTitle').textContent=shareOnly?'Partager au carnet':'Fiches joueurs';
+ if(shareOnly&&view==='delivery'){body.append(deliveryArea(ctx));return;}
  const top=el('div',{class:'fdc-mj-actions'});
  top.append(el('span',{class:'fdc-mj-dim'},'Administrateur : '+username),button('Actualiser',async()=>{errorText='';setMessage('Actualisation…');try{await fetchDirectory();await refreshLinked({force:true});}catch(e){errorText=e.message;}render();}),button('Déconnexion',signOut));
  const tabs=el('div',{class:'fdc-mj-tabs',role:'group','aria-label':'Liaison joueurs'});for(const [id,label] of [['links','Rattachements'],['delivery','Envoyer au carnet']]){const tab=button(label,()=>{view=id;errorText='';render();},'small');tab.setAttribute('aria-pressed',String(view===id));tabs.append(tab);}body.append(top,tabs);
@@ -436,9 +434,9 @@ function render(){
 }
 async function open({initialView='links',file=null,source=''}={}){
  if(dialog?.open)return;
- errorText='';showAll=false;view=initialView==='delivery'?'delivery':'links';deliveryFile=file;deliverySource=source;
+ errorText='';showAll=false;view=initialView==='delivery'?'delivery':'links';shareOnly=view==='delivery';deliveryFile=file;deliverySource=source;
  dialog=el('dialog',{class:'fdc-mj-link-dialog','aria-labelledby':'fdcMjLinkTitle'});
- const head=el('header',{class:'fdc-mj-link-head'}), titles=el('div');titles.append(el('h2',{id:'fdcMjLinkTitle'},'Fiches joueurs'),el('p',{id:'fdcMjLinkCampaign',class:'fdc-mj-dim'}));
+ const head=el('header',{class:'fdc-mj-link-head'}), titles=el('div');titles.append(el('h2',{id:'fdcMjLinkTitle'},shareOnly?'Partager au carnet':'Fiches joueurs'),el('p',{id:'fdcMjLinkCampaign',class:'fdc-mj-dim'}));
  const close=button('Fermer',()=>{if(!uploading)dialog.close();});head.append(titles,close);
  const body=el('div',{id:'fdcMjLinkBody',class:'fdc-mj-link-body'}), status=el('div',{id:'fdcMjLinkStatus',role:'status','aria-live':'polite',class:'fdc-mj-link-status'});
  dialog.append(head,body,status);document.body.append(dialog);dialog.addEventListener('cancel',e=>{if(uploading)e.preventDefault();});const created=dialog;dialog.addEventListener('close',()=>{created.remove();if(dialog===created){dialog=null;deliveryFile=null;deliverySource='';}});

@@ -46,3 +46,4 @@ dialog.fdc-mj-link-dialog::backdrop{background:#070a10c4}
 
 /* Only a shared-document preview must sit above the fixed main header. */
 #overlay.show:has(.fdc-mj-visual-share){z-index:65!important}
+.fdc-mj-delivery .fdc-mj-group-choice{display:flex;align-items:center;gap:12px;padding:12px 9px;border-bottom:1px solid #344451;cursor:pointer;font-size:15px}.fdc-mj-delivery input[type=checkbox]{width:22px;height:22px;accent-color:#52a58c;flex:none;cursor:pointer}.fdc-mj-delivery .fdc-mj-recipients{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:4px}.fdc-mj-delivery .fdc-mj-recipients label{min-height:44px;background:#1a222b;border-radius:8px;padding:8px 10px}.fdc-mj-delivery .fdc-mj-recipients label:has(input:checked){background:#285145;color:#e8fff5}.fdc-mj-delivery .fdc-mj-file-choice[hidden],.fdc-mj-delivery .fdc-mj-file-picker[hidden]{display:none!important}.fdc-mj-delivery>button.blue{justify-self:stretch;min-height:46px;margin-top:8px}
