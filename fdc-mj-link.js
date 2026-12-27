@@ -12,7 +12,7 @@ const pair=(owner,id)=>JSON.stringify([String(owner),String(id)]);
 const validId=v=>typeof v==='string' && /^[A-Za-z0-9_-]{1,160}$/.test(v);
 let token=null, owner=null, username='', expires=0, directory=[];
 let live=new Map(), refreshing=false, dialog=null, uploading=false, showAll=false, view='links', errorText='', requestSeq=0;
-let badgeObserver=null, observedFrame=null, badgeQueued=false;
+let badgeObserver=null, observedFrame=null, badgeQueued=false, sheetView=null;
 const el=(tag,attrs={},content='')=>{
  const n=document.createElement(tag);
  for(const [k,v] of Object.entries(attrs)){if(k==='class')n.className=v;else if(k==='text')n.textContent=v;else if(v!==false&&v!=null)n.setAttribute(k,v===true?'':String(v));}
@@ -46,6 +46,7 @@ function record(r){
  if(!r||!validId(String(r.ownerId||''))||!validId(String(r.id||'')))return null;
  const n=v=>typeof v==='number'&&Number.isFinite(v)?v:null;
  const clean={ownerId:String(r.ownerId),id:String(r.id),username:String(r.username||'').slice(0,100),name:String(r.name||'Sans nom').slice(0,150),campaign:String(r.campaign||'').slice(0,200),mode:String(r.mode||'').slice(0,80),level:n(r.level),hp:n(r.hp),maxHp:n(r.maxHp),ac:n(r.ac),stats:{},updatedAt:r.updatedAt};
+ for(const k of ['species','speciesVariant','background','className','subclass'])clean[k]=typeof r[k]==='string'?r[k].trim().slice(0,200):'';
  clean.derived=r.derived===true; const keys=new Set(['str','strength','force','dex','dexterity','dexterite','adresse','con','constitution','int','intelligence','wis','wisdom','sagesse','cha','charisma','charisme','esprit','for','sag']);
  if(r.stats&&typeof r.stats==='object')for(const [k,v] of Object.entries(r.stats))if(keys.has(norm(k))&&n(v)!==null)clean.stats[k]=v;
  return clean;
@@ -135,20 +136,20 @@ function statNode(link,{compact=false}={}){
  const n=el('div',{class:'fdc-mj-live'+(compact?' compact':'')});
  if(!link){n.textContent='Non rattaché';n.dataset.state='unlinked';return n;}
  const cache=live.get(pair(link.ownerId,link.id));
- if(!connected()){n.textContent='FDC · Connexion admin requise';n.dataset.state='offline';return n;}
- if(!cache?.data){n.textContent='FDC · Fiche indisponible';n.dataset.state='offline';return n;}
+ if(!connected()){n.textContent=(compact?'':'FDC · ')+'Connexion admin requise';n.dataset.state='offline';return n;}
+ if(!cache?.data){n.textContent=(compact?'':'FDC · ')+'Fiche indisponible';n.dataset.state='offline';return n;}
  const d=cache.data, stale=cache.offline||Date.now()-cache.checked>INTERVAL*3;
  n.dataset.state=stale?'offline':'live';
  if(!compact)n.append(el('strong',{},d.name+' · '+d.username),el('span',{class:'fdc-mj-dim'},(d.campaign||'Sans campagne')+(d.mode?' · '+(({nt:'Nolrag Tales',nrt:'Nolrag Tales',dnd:'D&D',dnd2014:'D&D 2014',dnd2024:'D&D 2024'})[d.mode]||d.mode):'')+' · Niv. '+fmt(d.level)));
- const line=el('span',{class:'fdc-mj-live-line'},'FDC · PV '+fmt(d.hp)+'/'+fmt(d.maxHp)+' · CA '+fmt(d.ac));
+ const line=el('span',{class:'fdc-mj-live-line'},(compact?'':'FDC · ')+'PV '+fmt(d.hp)+'/'+fmt(d.maxHp)+' · CA '+fmt(d.ac));
  n.append(line);
  if(d.maxHp>0&&typeof d.hp==='number'){
   const bar=el('div',{class:'fdc-mj-bar',role:'progressbar','aria-label':'PV synchronisés','aria-valuemin':'0','aria-valuemax':d.maxHp,'aria-valuenow':Math.max(0,Math.min(d.maxHp,d.hp))});
   const fill=el('span');const pct=Math.max(0,Math.min(100,d.hp/d.maxHp*100));fill.style.width=pct+'%';fill.style.background=pct<30?'#de7075':pct<65?'#e7ac65':'#65cbb1';bar.append(fill);n.append(bar);
  }
- if(!compact){const stats=Object.entries(d.stats).map(([k,v])=>statName(k)+' '+fmt(v));if(stats.length)n.append(el('span',{class:'fdc-mj-live-stats'},stats.join(' · ')));}
+ if(compact&&['nolrag tales','nt','nrt'].includes(norm(d.mode))){const small=[['FOR','Force'],['ADR','Adresse'],['ESP','Esprit']].map(([short,label])=>{const val=remoteStat(d,label);return val===null?'':short+' '+fmt(val)}).filter(Boolean);if(small.length)n.append(el('span',{class:'fdc-mj-mini-stats'},small.join(' · ')));}else if(!compact){const stats=Object.entries(d.stats).map(([k,v])=>statName(k)+' '+fmt(v));if(stats.length)n.append(el('span',{class:'fdc-mj-live-stats'},stats.join(' · ')));}
  const status=stale?'Hors ligne · dernière lecture '+time(cache.checked):'Lecture '+time(cache.checked);
- n.append(el('small',{class:'fdc-mj-dim'},status+(d.derived?'':' · valeurs de base, en attente de synchro')));if(!compact)n.append(el('small',{class:'fdc-mj-dim'},'Dernière sauvegarde joueur : '+stamp(d.updatedAt)));n.title='Fiche joueur en lecture seule. Ne remplace pas les données locales du MJ.';
+ n.append(el('small',{class:'fdc-mj-dim'},status+(compact||d.derived?'':' · valeurs de base, en attente de synchro')));if(!compact)n.append(el('small',{class:'fdc-mj-dim'},'Dernière sauvegarde joueur : '+stamp(d.updatedAt)));n.title='Fiche joueur en lecture seule. Ne remplace pas les données locales du MJ.';
  return n;
 }
 function updateDialogStats(){
@@ -156,14 +157,74 @@ function updateDialogStats(){
  const ctx=current();if(!ctx)return;
  dialog.querySelectorAll('[data-fdc-mj-pj-live]').forEach(n=>{n.replaceChildren(statNode(linkFor(ctx,n.dataset.fdcMjPjLive)));});
 }
+/* Populate the original, read-only PJ modal, never the editable campaign object. */
+const STAT_ALIASES={force:['force','for','str','strength'],adresse:['adresse'],esprit:['esprit'],dexterite:['dexterite','dex','dexterity'],constitution:['constitution','con'],intelligence:['intelligence','int'],sagesse:['sagesse','sag','wis','wisdom'],charisme:['charisme','cha','charisma']};
+function remoteStat(d,label){const aliases=STAT_ALIASES[norm(label)]||[norm(label)];for(const [k,v] of Object.entries(d.stats||{}))if(aliases.includes(norm(k))&&typeof v==='number'&&Number.isFinite(v))return v;return null;}
+function identityParts(a,b,c,word){const primary=[a,b].filter(Boolean).join(' · ');return [primary,c?(word+' : '+c):''].filter(Boolean).join(' · ');}
+function installSheetHook(frame){
+ const w=frame.contentWindow,doc=frame.contentDocument;
+ if(typeof w.fdcPJSheet!=='function'||w.fdcPJSheet.fdcLinkedReadOnly)return;
+ const original=w.fdcPJSheet;
+ function linkedSheet(pid){
+  // The existing UI builds its normal sheet and handlers first.
+  const result=original.apply(this,arguments),ctx=current();
+  const modal=doc.getElementById('modal'),body=doc.getElementById('modalBody');
+  sheetView=null;
+  if(!ctx||ctx.frame!==frame||!ctx.pjs.some(p=>p.id===pid)||!modal?.open||!modal.classList.contains('pj-sheet-reading')||!body?.firstElementChild)return result;
+  const fields=new Map(),attrs=[];
+  body.querySelectorAll('.pj-sheet-grid .pj-read-stat').forEach(row=>{const label=row.querySelector('span')?.textContent,node=row.querySelector('strong');if(label&&node)fields.set(norm(label),{node,base:node.textContent});});
+  body.querySelectorAll('.pj-ability-grid .pj-ability').forEach(row=>{const label=[...row.childNodes].filter(x=>x.nodeType===3).map(x=>x.textContent).join('').trim(),score=row.querySelector('strong'),modifier=row.querySelector('small');if(label&&score&&modifier)attrs.push({label,score,modifier,scoreBase:score.textContent,modifierBase:modifier.textContent});});
+  const edit=body.querySelector('#fdcEditReadPJ');
+  sheetView={frame,doc,modal,body,anchor:body.firstElementChild,pid,key:ctx.key,fields,attrs,edit,editBase:edit?.textContent||'',status:null};
+  updateSheetView();
+  if(linkFor(ctx,pid)&&connected())refreshLinked({force:true});
+  return result;
+ }
+ linkedSheet.fdcLinkedReadOnly=true;w.fdcPJSheet=linkedSheet;
+}
+function updateSheetView(){
+ const v=sheetView;if(!v)return;
+ const ctx=current();
+ if(!ctx||ctx.key!==v.key||ctx.frame!==v.frame||v.frame.contentDocument!==v.doc||!v.modal.open||!v.modal.classList.contains('pj-sheet-reading')||v.body.firstElementChild!==v.anchor){sheetView=null;return;}
+ const link=linkFor(ctx,v.pid),cache=link&&live.get(pair(link.ownerId,link.id)),online=connected(),d=online&&cache?.data;
+ // Always restore original read-only local labels before applying the live projection;
+ // a missing player field must never retain an old linked value.
+ for(const f of v.fields.values()){f.node.textContent=f.base;f.node.classList.remove('fdc-mj-sheet-value');}
+ for(const a of v.attrs){a.score.textContent=a.scoreBase;a.modifier.textContent=a.modifierBase;a.score.classList.remove('fdc-mj-sheet-value');}
+ if(v.edit)v.edit.textContent=v.editBase;
+ if(!link){v.status?.remove();v.status=null;return;}
+ if(!v.status){v.status=v.doc.createElement('small');v.status.className='fdc-mj-sheet-status';v.status.setAttribute('role','status');v.body.querySelector('.pj-sheet-identity > div:last-child')?.append(v.status);}
+ if(v.edit)v.edit.textContent='✎ Modifier la fiche MJ locale';
+ if(!d){v.status.textContent=online?'Fiche liée · indisponible · valeurs locales':'Fiche liée · connexion admin requise · valeurs locales';v.status.dataset.state='offline';return;}
+ const set=(label,value)=>{const f=v.fields.get(norm(label));if(f&&(typeof value==='number'&&Number.isFinite(value)||typeof value==='string'&&value.trim())){f.node.textContent=String(value);f.node.classList.add('fdc-mj-sheet-value');}};
+ set('CA',d.ac);set('PV actuels',d.hp);set('PV maximum',d.maxHp);set('Niveau',d.level);
+ set('Espèce / origine',identityParts(d.species,d.speciesVariant,d.background,'Origine'));
+ set('Classe / rôle',identityParts(d.className,'',d.subclass,'Sous-classe'));
+ const mode=norm(d.mode),home=v.attrs.length===3,isNrt=['nolrag tales','nt','nrt'].includes(mode),isDnd=['2014','2024','dnd','dnd2014','dnd2024','d&d','d&d 2014','d&d 2024'].includes(mode),same=home?isNrt:isDnd;
+ if(same)for(const a of v.attrs){const n=remoteStat(d,a.label);if(n===null)continue;const mod=home?n:Math.floor((n-10)/2);a.score.textContent=String(n);a.score.classList.add('fdc-mj-sheet-value');a.modifier.textContent=typeof v.frame.contentWindow.fdcStatModifier==='function'?v.frame.contentWindow.fdcStatModifier(mod):(mod>=0?'+'+mod:String(mod));}
+ const stale=cache.offline||Date.now()-cache.checked>INTERVAL*3;
+ v.status.dataset.state=stale?'offline':'live';v.status.textContent=(stale?'Fiche liée · hors ligne · dernière lecture ':'Fiche liée · lecture ')+time(cache.checked)+(d.derived?'':' · valeurs de base')+(!same?' · système différent : caractéristiques locales':'');
+ v.status.title='Les valeurs du joueur sont en lecture seule. La modification de la fiche concerne uniquement les données locales du MJ.';
+}
+function setCardLocalCA(info,hide){
+ const ca=info.querySelector(':scope > .ca');if(!ca)return;
+ const badges=ca.querySelector('.pj-npc-badge');
+ if(badges&&hide){
+  // Keep the existing status badge, even when the duplicated CA disappears.
+  const doc=ca.ownerDocument;
+  for(const node of [...ca.childNodes])if(node.nodeType===3&&node.textContent.trim()){const span=doc.createElement('span');span.className='fdc-mj-local-ca-text';node.replaceWith(span);span.append(node);}
+  ca.classList.remove('fdc-mj-ca-hidden');ca.classList.toggle('fdc-mj-ca-text-hidden',hide);
+ }else{ca.classList.remove('fdc-mj-ca-text-hidden');for(const span of ca.querySelectorAll(':scope > .fdc-mj-local-ca-text'))span.replaceWith(...span.childNodes);ca.classList.toggle('fdc-mj-ca-hidden',hide);}
+}
 function attachBadgeObserver(frame){
  if(observedFrame===frame.contentDocument&&badgeObserver)return;
  badgeObserver?.disconnect();badgeObserver=null;observedFrame=frame.contentDocument;
  try{
   const doc=frame.contentDocument, target=doc.querySelector('#pjCards');if(!target)return;
+  installSheetHook(frame);
   if(!doc.getElementById('fdc-mj-link-badge-style')){
    const style=doc.createElement('style');style.id='fdc-mj-link-badge-style';
-   style.textContent='.fdc-mj-live.compact{font-size:10px;display:grid;gap:3px;margin-top:5px;padding:4px 5px;background:#102b2b;border:1px solid #34796f;border-radius:6px;white-space:normal;overflow-wrap:anywhere;line-height:1.2;color:#dbf9ef}.fdc-mj-live.compact[data-state=offline]{background:#302b24;border-color:#85704d;color:#f6dfa7}.fdc-mj-live.compact .fdc-mj-bar{height:4px;background:#17242b;border-radius:5px;overflow:hidden}.fdc-mj-live.compact .fdc-mj-bar span{display:block;height:100%}.fdc-mj-live.compact small{font-size:9px;color:#b1c3ba}';
+   style.textContent='.pj.fdc-mj-linked-card{border-color:#498b7e}.pj.fdc-mj-linked-card[data-fdc-mj-state=offline]{border-color:#85704d}.pj.fdc-mj-linked-card>.fdc-mj-live.compact{grid-column:1/-1;align-self:start;font-size:12px;display:grid;gap:4px;margin:0;padding:1px 2px 2px;background:none;border:0;border-radius:0;white-space:normal;overflow-wrap:anywhere;line-height:1.25;color:#dbf9ef;width:100%;box-sizing:border-box;text-align:center}.pj.fdc-mj-linked-card>.fdc-mj-live.compact[data-state=offline]{background:none;border:0;color:#f6dfa7}.fdc-mj-live.compact .fdc-mj-live-line{font-weight:750}.fdc-mj-mini-stats{font-size:10px;font-weight:650;color:#d4ede6;line-height:1.25}.fdc-mj-live.compact .fdc-mj-bar{height:5px;background:#17242b;border-radius:5px;overflow:hidden}.fdc-mj-live.compact .fdc-mj-bar span{display:block;height:100%}.fdc-mj-live.compact small{font-size:10px;color:#b1c3ba}.fdc-mj-ca-hidden{display:none!important}.fdc-mj-ca-text-hidden .fdc-mj-local-ca-text{display:none!important}.fdc-mj-sheet-status{display:block;margin-top:5px;font-size:12px;color:#90d2bd;overflow-wrap:anywhere}.fdc-mj-sheet-status[data-state=offline]{color:#e7c68c}.fdc-mj-sheet-value{color:#d8f6e8}';
    doc.head.append(style);
   }
   badgeObserver=new MutationObserver(records=>{if(records.some(r=>r.target===target))scheduleBadges();});
@@ -178,12 +239,13 @@ function renderBadges(){
   doc.querySelectorAll('#pjCards .pj').forEach(card=>{
    const match=card.querySelector('.pj-open-sheet[onclick]')?.getAttribute('onclick')?.match(/^fdcPJSheet\('([A-Za-z0-9_-]+)'\)$/);
    const id=match?.[1], info=card.querySelector('.pj-info');if(!info)return;
-   const prev=info.querySelector(':scope > .fdc-mj-live.compact'), link=id&&rows.find(x=>x.pjId===id);
-   if(prev)prev.remove();if(link)info.append(statNode(link,{compact:true}));
+   const prev=card.querySelector('.fdc-mj-live.compact'), link=id&&rows.find(x=>x.pjId===id);
+   if(prev)prev.remove();card.classList.toggle('fdc-mj-linked-card',!!link);if(link){const mini=statNode(link,{compact:true});card.dataset.fdcMjState=mini.dataset.state;card.append(mini);}else delete card.dataset.fdcMjState;
+   const cached=link&&connected()&&live.get(pair(link.ownerId,link.id))?.data;setCardLocalCA(info,!!cached&&typeof cached.ac==='number'&&Number.isFinite(cached.ac));
   });
  }catch{}
 }
-function scheduleBadges(){if(badgeQueued)return;badgeQueued=true;requestAnimationFrame(()=>{badgeQueued=false;renderBadges();});}
+function scheduleBadges(){if(badgeQueued)return;badgeQueued=true;requestAnimationFrame(()=>{badgeQueued=false;renderBadges();updateSheetView();});}
 async function refreshLinked({force=false}={}){
  if(refreshing||!connected()||(!force&&document.hidden))return;
  const ctx=current();if(!ctx)return;
@@ -203,7 +265,7 @@ async function refreshLinked({force=false}={}){
     if(e.status===404)live.delete(key);else if(old)live.set(key,{...old,offline:true});
    }
   }));
- }finally{refreshing=false;scheduleBadges();updateDialogStats();}
+ }finally{refreshing=false;scheduleBadges();updateDialogStats();updateSheetView();}
 }
 function showAuth(body){
  body.append(el('p',{class:'fdc-mj-dim'},'Connecte ton compte administrateur Mes personnages FDC une seule fois sur cet appareil. La connexion est mémorisée (pas ton mot de passe).'));
@@ -301,8 +363,8 @@ async function open(){
  const close=button('Fermer',()=>{if(!uploading)dialog.close();});head.append(titles,close);
  const body=el('div',{id:'fdcMjLinkBody',class:'fdc-mj-link-body'}), status=el('div',{id:'fdcMjLinkStatus',role:'status','aria-live':'polite',class:'fdc-mj-link-status'});
  dialog.append(head,body,status);document.body.append(dialog);dialog.addEventListener('cancel',e=>{if(uploading)e.preventDefault();});const created=dialog;dialog.addEventListener('close',()=>{created.remove();if(dialog===created)dialog=null;});
- dialog.showModal();render();
- if(connected()){setMessage('Actualisation…');try{await fetchDirectory();await refreshLinked({force:true});}catch(e){errorText=e.message;}if(dialog?.open)render();}
+ dialog.showModal();
+ if(connected()){const ctx=current();if(ctx)dialog.querySelector('#fdcMjLinkCampaign').textContent=ctx.title;setMessage('Actualisation…');try{await fetchDirectory();await refreshLinked({force:true});}catch(e){errorText=e.message;}if(dialog===created&&dialog.open)render();}else render();
 }
 function install(){
  restoreAuth();
