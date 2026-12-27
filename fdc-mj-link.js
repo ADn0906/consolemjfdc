@@ -13,6 +13,7 @@ const validId=v=>typeof v==='string' && /^[A-Za-z0-9_-]{1,160}$/.test(v);
 let token=null, owner=null, username='', expires=0, directory=[];
 let live=new Map(), refreshing=false, dialog=null, uploading=false, showAll=false, view='links', errorText='', requestSeq=0;
 let badgeObserver=null, observedFrame=null, badgeQueued=false, sheetView=null;
+let deliveryFile=null,deliverySource='';
 const el=(tag,attrs={},content='')=>{
  const n=document.createElement(tag);
  for(const [k,v] of Object.entries(attrs)){if(k==='class')n.className=v;else if(k==='text')n.textContent=v;else if(v!==false&&v!=null)n.setAttribute(k,v===true?'':String(v));}
@@ -224,7 +225,7 @@ function attachBadgeObserver(frame){
   installSheetHook(frame);
   if(!doc.getElementById('fdc-mj-link-badge-style')){
    const style=doc.createElement('style');style.id='fdc-mj-link-badge-style';
-   style.textContent='.pj.fdc-mj-linked-card{border-color:#498b7e}.pj.fdc-mj-linked-card[data-fdc-mj-state=offline]{border-color:#85704d}.pj.fdc-mj-linked-card>.fdc-mj-live.compact{grid-column:1/-1;align-self:start;font-size:12px;display:grid;gap:4px;margin:0;padding:1px 2px 2px;background:none;border:0;border-radius:0;white-space:normal;overflow-wrap:anywhere;line-height:1.25;color:#dbf9ef;width:100%;box-sizing:border-box;text-align:center}.pj.fdc-mj-linked-card>.fdc-mj-live.compact[data-state=offline]{background:none;border:0;color:#f6dfa7}.fdc-mj-live.compact .fdc-mj-live-line{font-weight:750}.fdc-mj-mini-stats{font-size:10px;font-weight:650;color:#d4ede6;line-height:1.25}.fdc-mj-live.compact .fdc-mj-bar{height:5px;background:#17242b;border-radius:5px;overflow:hidden}.fdc-mj-live.compact .fdc-mj-bar span{display:block;height:100%}.fdc-mj-live.compact small{font-size:10px;color:#b1c3ba}.fdc-mj-ca-hidden{display:none!important}.fdc-mj-ca-text-hidden .fdc-mj-local-ca-text{display:none!important}.fdc-mj-sheet-status{display:block;margin-top:5px;font-size:12px;color:#90d2bd;overflow-wrap:anywhere}.fdc-mj-sheet-status[data-state=offline]{color:#e7c68c}.fdc-mj-sheet-value{color:#d8f6e8}';
+   style.textContent='.pj-strip .pj.fdc-mj-linked-card{border-color:#498b7e;display:grid!important;grid-template-columns:minmax(44px,min(40%,104px)) minmax(0,1fr)!important;grid-template-rows:auto 1fr;column-gap:7px;row-gap:2px;align-items:start;justify-items:stretch;text-align:left;padding:7px 6px;min-height:0}.pj.fdc-mj-linked-card[data-fdc-mj-state=offline]{border-color:#85704d}.pj-strip .pj.fdc-mj-linked-card>.pj-edit-photo{grid-column:1;grid-row:1/3;align-self:center;justify-self:center;width:100%!important;height:auto!important;min-width:0!important;min-height:0!important;max-width:104px;max-height:104px;aspect-ratio:1/1;flex-shrink:0;border-radius:10px}.pj.fdc-mj-linked-card>.pj-info{grid-column:2;grid-row:1;min-width:0;text-align:left;align-self:start;width:100%}.pj.fdc-mj-linked-card .pj-card-name{justify-content:flex-start;gap:3px}.pj.fdc-mj-linked-card .pj-pencil{width:24px;height:24px;min-width:24px;padding:1px}.pj.fdc-mj-linked-card>.fdc-mj-live.compact{grid-column:2;grid-row:2;align-self:start;font-size:11px;display:grid;gap:3px;margin:0;padding:0 1px 1px;background:none;border:0;border-radius:0;white-space:normal;overflow-wrap:anywhere;line-height:1.18;color:#dbf9ef;width:100%;box-sizing:border-box;text-align:left}.pj.fdc-mj-linked-card>.fdc-mj-live.compact[data-state=offline]{background:none;border:0;color:#f6dfa7}.fdc-mj-live.compact .fdc-mj-live-line{font-weight:750}.fdc-mj-mini-stats{font-size:9px;font-weight:650;color:#d4ede6;line-height:1.2}.fdc-mj-live.compact .fdc-mj-bar{height:5px;background:#17242b;border-radius:5px;overflow:hidden}.fdc-mj-live.compact .fdc-mj-bar span{display:block;height:100%}.fdc-mj-live.compact small{font-size:9px;color:#b1c3ba}.fdc-mj-ca-hidden{display:none!important}.fdc-mj-ca-text-hidden .fdc-mj-local-ca-text{display:none!important}.fdc-mj-sheet-status{display:block;margin-top:5px;font-size:12px;color:#90d2bd;overflow-wrap:anywhere}.fdc-mj-sheet-status[data-state=offline]{color:#e7c68c}.fdc-mj-sheet-value{color:#d8f6e8}';
    doc.head.append(style);
   }
   badgeObserver=new MutationObserver(records=>{if(records.some(r=>r.target===target))scheduleBadges();});
@@ -291,35 +292,113 @@ function rowFor(ctx,p){
  if(linked)actions.append(button('Délier',()=>{try{unlink(ctx,p);render();scheduleBadges();}catch(e){setMessage(e.message);}},'small'));
  row.append(actions);return row;
 }
+const MEDIA_EXT={'image/jpeg':'.jpg','image/png':'.png','image/webp':'.webp','image/gif':'.gif','application/pdf':'.pdf'};
+function typeFromName(name){return ({jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',pdf:'application/pdf'})[String(name||'').split('.').pop().toLowerCase()]||'';}
+function mediaType(raw,name,hint=''){const type=String(raw||'').split(';',1)[0].toLowerCase().trim();if(MIME.has(type))return type;if(type&&type!=='application/octet-stream')return '';return MIME.has(hint)?hint:typeFromName(name);}
+function mediaFile(blob,name,hint=''){
+ const label=String(name||blob?.name||'Document').trim().replace(/[\x00-\x1f/\\]/g,'_')||'Document',type=mediaType(blob?.type,label,hint);
+ if(!blob||!type)throw Error('Choisis une image JPEG, PNG, WebP, GIF ou un PDF.');
+ if(blob.size<8||blob.size>MAX)throw Error('Le fichier doit faire entre 8 octets et 10 Mo.');
+ const ext=MEDIA_EXT[type],base=typeFromName(label)?label.replace(/\.[^.]+$/,''):label;
+ const safeName=base.slice(0,180-ext.length)+ext;
+ return new File([blob],safeName,{type});
+}
+function fileSize(bytes){return bytes>=1024*1024?(bytes/(1024*1024)).toFixed(1).replace('.',',')+' Mo':Math.max(1,Math.round(bytes/1024))+' Ko';}
 function deliveryArea(ctx){
  const section=el('section',{class:'fdc-mj-delivery'});
- section.append(el('h3',{},'Envoyer au carnet'),el('p',{class:'fdc-mj-dim'},'Image ou PDF, 10 Mo maximum. Les destinataires le recevront automatiquement dans leur carnet, sans action de leur part.'));
+ section.append(el('h3',{},'Partager au carnet'),el('p',{class:'fdc-mj-dim'},'Image ou PDF, 10 Mo maximum. Les destinataires le recevront automatiquement dans leur carnet.'));
  const rows=mappings(ctx);
- if(!rows.length){section.append(el('p',{class:'fdc-mj-dim'},'Rattache d’abord au moins une fiche.'));return section;}
+ if(!rows.length){section.append(el('p',{class:'fdc-mj-dim'},'Rattache d’abord au moins une fiche.'),button('Rattacher un personnage',()=>{view='links';render();},'small'));return section;}
  const checks=el('div',{class:'fdc-mj-recipients'}), selections=[];
  rows.forEach(m=>{
   const p=ctx.pjs.find(x=>x.id===m.pjId),remote=live.get(pair(m.ownerId,m.id))?.data||directory.find(d=>pair(d.ownerId,d.id)===pair(m.ownerId,m.id));
-  const cb=el('input',{type:'checkbox'}), label=el('label');label.append(cb,el('span',{},p.name+(remote?' · '+remote.name+' ('+remote.username+')':' · fiche indisponible')));
+  const cb=el('input',{type:'checkbox'}), label=el('label');label.append(cb,el('span',{},p.name+(remote&&remote.name!==p.name?' · '+remote.name:'')+(remote?' ('+remote.username+')':' · fiche indisponible')));
   cb.disabled=!remote;checks.append(label);selections.push({cb,m,p,remote});
  });
- const all=button('Sélectionner tous les rattachés',()=>{selections.forEach(x=>{if(!x.cb.disabled)x.cb.checked=true;});});
+ const available=selections.filter(x=>x.remote),missing=Math.max(0,ctx.pjs.length-available.length);let mode='';
+ const modeBar=el('div',{class:'fdc-mj-share-modes',role:'group','aria-label':'Choisir les destinataires'});
+ const group=button('Tout le groupe ('+available.length+')',()=>chooseMode('group'),'small');
+ const one=button('Par personnage',()=>chooseMode('individual'),'small');
+ group.disabled=!available.length;one.disabled=!available.length;modeBar.append(group,one);
+ const notice=el('p',{class:'fdc-mj-dim','aria-live':'polite'});
+ const selectedFile=el('div',{class:'fdc-mj-file-choice','aria-live':'polite'});
  const file=el('input',{type:'file',accept:'image/jpeg,image/png,image/webp,image/gif,application/pdf','aria-label':'Image ou PDF à envoyer'});
+ const fileLabel=el('label',{class:'fdc-mj-file-picker'},'Choisir ou changer de document');fileLabel.append(file);
+ function targets(){return mode==='group'?available:mode==='individual'?available.filter(x=>x.cb.checked):[];}
+ function update(){
+  group.setAttribute('aria-pressed',String(mode==='group'));one.setAttribute('aria-pressed',String(mode==='individual'));
+  checks.hidden=mode==='';selections.forEach(x=>{x.cb.disabled=!x.remote||mode!=='individual';if(mode==='group')x.cb.checked=!!x.remote;});
+  notice.textContent=mode?(targets().length+' destinataire'+(targets().length>1?'s':'')+' sélectionné'+(targets().length>1?'s':'')+(missing?' · '+missing+' PJ sans fiche liée disponible (non destinataire)':'')):'Choisis le groupe entier ou des personnages précis.'+(missing?' '+missing+' PJ sans fiche liée disponible.':'');
+  selectedFile.replaceChildren();
+  if(deliveryFile){selectedFile.append(el('strong',{},deliverySource||deliveryFile.name),el('small',{class:'fdc-mj-dim'},(deliverySource&&deliverySource!==deliveryFile.name?deliveryFile.name+' · ':'')+fileSize(deliveryFile.size)),button('Retirer',()=>{deliveryFile=null;deliverySource='';file.value='';update();},'small'));}
+  else selectedFile.append(el('span',{class:'fdc-mj-dim'},'Aucun document sélectionné.'));
+  send.disabled=!deliveryFile||!targets().length||targets().length>30||uploading;
+ }
+ function chooseMode(next){mode=next;if(mode==='individual')selections.forEach(x=>{x.cb.checked=false;});update();}
+ selections.forEach(x=>x.cb.addEventListener('change',update));
+ file.addEventListener('change',()=>{if(!file.files[0])return;try{deliveryFile=mediaFile(file.files[0],file.files[0].name);deliverySource='';setMessage('');}catch(e){deliveryFile=null;deliverySource='';file.value='';setMessage(e.message);}update();});
  const send=button('Envoyer au carnet',async()=>{
+  let started=false;
   try{
    if(uploading)return;
-   const targets=selections.filter(x=>x.cb.checked&&!x.cb.disabled), f=file.files[0];
-   if(!targets.length)throw Error('Sélectionne les destinataires.');
-   if(!f||!MIME.has(f.type))throw Error('Choisis une image JPEG, PNG, WebP, GIF ou un PDF.');
-   if(!f.size||f.size>MAX)throw Error('Le fichier doit faire entre 1 octet et 10 Mo.');
-   if(current()?.key!==ctx.key)throw Error('La campagne a changé ; rouvre la liaison.');
-   if(!confirm('Envoyer « '+f.name+' » uniquement à :\n'+targets.map(x=>x.p.name+' ('+x.remote.username+')').join('\n')+' ?'))return;
-   uploading=true;send.disabled=true;const controls=dialog.querySelectorAll('button,input,select');controls.forEach(n=>n.disabled=true);
-   await upload(f,targets.map(x=>({ownerId:x.m.ownerId,id:x.m.id})));
-   errorText='Envoi terminé vers '+targets.length+' carnet'+(targets.length>1?'s':'')+'.';
+   const chosen=targets(),f=deliveryFile;
+   if(!chosen.length||chosen.length>30)throw Error('Sélectionne 1 à 30 destinataires.');
+   if(!f)throw Error('Choisis d’abord un document.');
+   const now=current();if(now?.key!==ctx.key)throw Error('La campagne a changé ; rouvre la liaison.');
+   const still=mappings(now);if(chosen.some(x=>!still.some(m=>m.pjId===x.p.id&&pair(m.ownerId,m.id)===pair(x.m.ownerId,x.m.id))))throw Error('Une liaison a changé. Actualise les destinataires.');
+   if(!confirm('Envoyer « '+f.name+' » uniquement à :\n'+chosen.map(x=>x.p.name+' ('+x.remote.username+')').join('\n')+' ?'))return;
+   uploading=true;started=true;send.disabled=true;const controls=dialog.querySelectorAll('button,input,select');controls.forEach(n=>n.disabled=true);
+   await upload(f,chosen.map(x=>({ownerId:x.m.ownerId,id:x.m.id})));
+   deliveryFile=null;deliverySource='';
+   errorText='Envoi terminé vers '+chosen.length+' carnet'+(chosen.length>1?'s':'')+'.';
   }catch(e){errorText=e.message;}
-  finally{if(uploading){uploading=false;render();}else setMessage(errorText);}
+  finally{if(started){uploading=false;const close=dialog?.querySelector('.fdc-mj-link-head button');if(close)close.disabled=false;render();}else setMessage(errorText);}
  },'blue');
- section.append(all,checks,file,send);return section;
+ section.append(modeBar,notice,checks,selectedFile,fileLabel,send);update();return section;
+}
+/* Sharing an existing campaign visual uses the already-associated file, read only. */
+async function resolveVisualMedia(v){
+ const local=typeof window.getFile==='function'?await window.getFile(v.id):null;
+ if(local)return mediaFile(local,local.name||v.fileName||v.name,v.mime);
+ let source=v.url||(typeof FDC_IMAGES!=='undefined'&&FDC_IMAGES[v.bundledFile]);
+ if(!source)throw Error('Aucun fichier associé à ce visuel.');
+ let url;try{url=new URL(source,location.href);}catch{throw Error('Adresse du document invalide.');}
+ if(url.protocol!=='https:'||url.username||url.password)throw Error('Seuls les documents HTTPS téléchargeables peuvent être partagés.');
+ const pathName=decodeURIComponent(url.pathname.split('/').pop()||'Document');
+ const name=v.fileName||pathName||v.name;
+ let res;try{res=await fetch(url.href,{credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});}catch{throw Error('Ce document externe n’est pas téléchargeable directement. Importe le fichier dans la console puis partage-le.');}
+ if(!res.ok)throw Error('Impossible de télécharger ce document. Importe le fichier localement.');
+ const contentType=mediaType(res.headers.get('Content-Type'),name,v.mime);
+ if(!contentType)throw Error('Cette adresse ne renvoie pas une image ou un PDF téléchargeable.');
+ const size=Number(res.headers.get('Content-Length')||0);if(size>MAX)throw Error('Document trop volumineux (10 Mo maximum).');
+ const reader=res.body?.getReader();if(!reader)throw Error('Document indisponible.');
+ let total=0,parts=[];while(true){const {done,value}=await reader.read();if(done)break;total+=value.length;if(total>MAX){await reader.cancel();throw Error('Document trop volumineux (10 Mo maximum).');}parts.push(value);}
+ return mediaFile(new Blob(parts,{type:contentType}),name,contentType);
+}
+function installVisualSharing(){
+ if(typeof window.showVisual!=='function'||window.showVisual.fdcMjShare)return;
+ const original=window.showVisual;
+ async function shareVisual(vid){
+  const before=current();let v;
+  try{const item=typeof state!=='undefined'&&Array.isArray(state.visuals)?state.visuals.find(x=>x.id===vid):null;if(item&&before&&(item.campaign||'La Nuit des Morts-Vivants')===before.name)v={id:item.id,name:String(item.name||'Document'),fileName:String(item.fileName||''),mime:String(item.mime||''),url:String(item.url||''),bundledFile:item.bundledFile,campaign:before.key};}catch{}
+  const result=await original.apply(this,arguments);
+  if(!v||current()?.key!==v.campaign)return result;
+  const viewer=$('fdc-image-viewer'),overlay=$('overlay');
+  const bar=viewer?.firstElementChild, pdfBody=overlay?.classList.contains('show')&&$('dialogTitle')?.textContent===v.name&&$('dialogBody')?.querySelector('iframe')?$('dialogBody'):null;
+  const target=bar||pdfBody;if(!target)return result;
+  target.querySelector('.fdc-mj-visual-share')?.remove();
+  const share=button('Partager au carnet',async()=>{
+   if(share.disabled)return;
+   if(current()?.key!==v.campaign)return alert('La campagne a changé. Rouvre le document.');
+   share.disabled=true;share.textContent='Préparation…';
+   try{const f=await resolveVisualMedia(v);if(current()?.key!==v.campaign)throw Error('La campagne a changé. Rouvre le document.');await open({initialView:'delivery',file:f,source:v.name});}
+   catch(e){alert(e.message);}
+   finally{share.disabled=false;share.textContent='Partager au carnet';}
+  },'small fdc-mj-visual-share');
+  if(bar)bar.insertBefore(share,bar.lastElementChild);else target.prepend(share);
+  return result;
+ }
+ shareVisual.fdcMjShare=true;window.showVisual=shareVisual;
 }
 async function upload(file,targets){
  let uploadId=null;
@@ -355,21 +434,23 @@ function render(){
  else ctx.pjs.forEach(p=>body.append(rowFor(ctx,p)));
  if(!directory.some(d=>showAll||campaignMatches(ctx,d)))body.append(el('p',{class:'fdc-mj-dim'},'Aucune fiche correspondante. Tu peux afficher toutes les fiches et choisir manuellement.'));
 }
-async function open(){
+async function open({initialView='links',file=null,source=''}={}){
  if(dialog?.open)return;
- errorText='';showAll=false;view='links';
+ errorText='';showAll=false;view=initialView==='delivery'?'delivery':'links';deliveryFile=file;deliverySource=source;
  dialog=el('dialog',{class:'fdc-mj-link-dialog','aria-labelledby':'fdcMjLinkTitle'});
  const head=el('header',{class:'fdc-mj-link-head'}), titles=el('div');titles.append(el('h2',{id:'fdcMjLinkTitle'},'Fiches joueurs'),el('p',{id:'fdcMjLinkCampaign',class:'fdc-mj-dim'}));
  const close=button('Fermer',()=>{if(!uploading)dialog.close();});head.append(titles,close);
  const body=el('div',{id:'fdcMjLinkBody',class:'fdc-mj-link-body'}), status=el('div',{id:'fdcMjLinkStatus',role:'status','aria-live':'polite',class:'fdc-mj-link-status'});
- dialog.append(head,body,status);document.body.append(dialog);dialog.addEventListener('cancel',e=>{if(uploading)e.preventDefault();});const created=dialog;dialog.addEventListener('close',()=>{created.remove();if(dialog===created)dialog=null;});
+ dialog.append(head,body,status);document.body.append(dialog);dialog.addEventListener('cancel',e=>{if(uploading)e.preventDefault();});const created=dialog;dialog.addEventListener('close',()=>{created.remove();if(dialog===created){dialog=null;deliveryFile=null;deliverySource='';}});
  dialog.showModal();
  if(connected()){const ctx=current();if(ctx)dialog.querySelector('#fdcMjLinkCampaign').textContent=ctx.title;setMessage('Actualisation…');try{await fetchDirectory();await refreshLinked({force:true});}catch(e){errorText=e.message;}if(dialog===created&&dialog.open)render();}else render();
 }
 function install(){
  restoreAuth();
  const host=document.querySelector('#combat > .head .actions');if(!host||$('fdcMjLinkButton'))return;
- const b=button('Fiches joueurs',open,'small fdc-mj-link-button');b.id='fdcMjLinkButton';b.title='Rattacher les fiches Mes personnages FDC et envoyer au carnet';host.prepend(b);
+ const b=button('Fiches joueurs',()=>open(),'small fdc-mj-link-button');b.id='fdcMjLinkButton';b.title='Rattacher les fiches Mes personnages FDC et envoyer au carnet';host.prepend(b);
+ const visualHost=document.querySelector('#visual > .head .actions');if(visualHost&&!$('fdcMjShareButton')){const share=button('Partager',()=>open({initialView:'delivery'}),'small fdc-mj-link-button');share.id='fdcMjShareButton';share.title='Envoyer une image ou un PDF au carnet des PJ';visualHost.prepend(share);}
+ installVisualSharing();
  const frame=$('combatFrame');frame?.addEventListener('load',()=>{scheduleBadges();if(connected())refreshLinked({force:true});});
  const select=$('campaign');select?.addEventListener('change',()=>{if(dialog?.open&&!uploading)dialog.close();scheduleBadges();});
  scheduleBadges();
