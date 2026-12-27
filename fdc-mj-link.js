@@ -1,0 +1,309 @@
+/* Console MJ FDC — liaison indépendante, en lecture seule. */
+(() => {
+'use strict';
+const API='https://fdcpersonnage.axel-parra06.workers.dev/api/fdc';
+const KEY='fdc-mj-link-associations-v1';
+const MAX=10*1024*1024, CHUNK=524288, INTERVAL=20000;
+const MIME=new Set(['image/jpeg','image/png','image/webp','image/gif','application/pdf']);
+const $=(id)=>document.getElementById(id);
+const pair=(owner,id)=>JSON.stringify([String(owner),String(id)]);
+const validId=v=>typeof v==='string' && /^[A-Za-z0-9_-]{1,160}$/.test(v);
+let token=null, owner=null, username='', expires=0, directory=[];
+let live=new Map(), refreshing=false, dialog=null, uploading=false, showAll=false, errorText='', requestSeq=0;
+let badgeObserver=null, observedFrame=null, badgeQueued=false;
+const el=(tag,attrs={},content='')=>{
+ const n=document.createElement(tag);
+ for(const [k,v] of Object.entries(attrs)){if(k==='class')n.className=v;else if(k==='text')n.textContent=v;else if(v!==false&&v!=null)n.setAttribute(k,v===true?'':String(v));}
+ if(content)n.textContent=content;
+ return n;
+};
+const button=(txt,fn,cls='small')=>{const b=el('button',{type:'button',class:cls},txt);b.addEventListener('click',fn);return b;};
+function allMappings(){
+ try{
+  const a=JSON.parse(localStorage.getItem(KEY)||'[]');
+  return Array.isArray(a)?a.filter(x=>x&&typeof x.campaignKey==='string'&&validId(x.pjId)&&validId(x.ownerId)&&validId(x.id)):[]; 
+ }catch{return [];}
+}
+function current(){
+ const frame=$('combatFrame'), select=$('campaign');
+ if(!frame||!select||frame.dataset.loaded!=='1')return null;
+ try{
+  const w=frame.contentWindow,key=w.fdcSnapshotStorageKey;
+  if(typeof w.fdcExportSnapshot!=='function'||typeof key!=='string'||typeof window.fdcCombatKey!=='function'||key!==window.fdcCombatKey(select.value))return null;
+  const snapshot=w.fdcExportSnapshot();
+  if(!Array.isArray(snapshot?.pj))return null;
+  const pjs=snapshot.pj.filter(p=>p&&validId(p.id)&&!p.isPNJ).map(p=>({id:p.id,name:String(p.name||'PJ'),nickname:String(p.nickname||'')}));
+  return {key,title:select.selectedOptions[0]?.textContent?.trim()||select.value,name:select.value,pjs,frame};
+ }catch{return null;}
+}
+function mappings(ctx){return allMappings().filter(m=>m.campaignKey===ctx.key&&ctx.pjs.some(p=>p.id===m.pjId));}
+function linkFor(ctx,pjId){return mappings(ctx).find(m=>m.pjId===pjId);}
+function norm(v){return String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘]/g,"'").trim().replace(/\s+/g,' ').toLocaleLowerCase('fr');}
+function campaignMatches(ctx,r){const v=norm(r.campaign);return !!v&&(v===norm(ctx.name)||v===norm(ctx.title));}
+function record(r){
+ if(!r||!validId(String(r.ownerId||''))||!validId(String(r.id||'')))return null;
+ const n=v=>typeof v==='number'&&Number.isFinite(v)?v:null;
+ const clean={ownerId:String(r.ownerId),id:String(r.id),username:String(r.username||'').slice(0,100),name:String(r.name||'Sans nom').slice(0,150),campaign:String(r.campaign||'').slice(0,200),mode:String(r.mode||'').slice(0,80),level:n(r.level),hp:n(r.hp),maxHp:n(r.maxHp),ac:n(r.ac),stats:{},updatedAt:r.updatedAt};
+ clean.derived=r.derived===true; const keys=new Set(['str','strength','force','dex','dexterity','dexterite','adresse','con','constitution','int','intelligence','wis','wisdom','sagesse','cha','charisma','charisme','esprit','for','sag']);
+ if(r.stats&&typeof r.stats==='object')for(const [k,v] of Object.entries(r.stats))if(keys.has(norm(k))&&n(v)!==null)clean.stats[k]=v;
+ return clean;
+}
+function clearAuth(){
+ requestSeq++; token=null;owner=null;username='';expires=0;directory=[];live.clear();scheduleBadges();
+}
+function connected(){if(token&&expires&&expires<=Date.now()){clearAuth();}return !!token;}
+async function req(path,method='GET',body=null,{auth=true,binary=false}={}){
+ const headers={Accept:'application/json'};
+ if(auth){if(!connected())throw Error('Connecte-toi avec ton compte administrateur.');headers.Authorization='Bearer '+token;headers['X-FDC-Account']=owner;}
+ if(body!==null)headers['Content-Type']=binary?'application/octet-stream':'application/json';
+ let res;
+ try{res=await fetch(API+path,{method,headers,body:body===null?undefined:binary?body:JSON.stringify(body),credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});}
+ catch{throw Error('Connexion au service FDC indisponible.');}
+ let data;try{data=await res.json();}catch{data={};}
+ if(!res.ok){
+  if(auth&&res.status===401){clearAuth();errorText='Session expirée. Reconnecte-toi.';if(dialog?.open&&!uploading)render();}
+  const e=Error(res.status===401?'Identifiant ou mot de passe incorrect.':res.status===403?'Accès réservé à l’administrateur.':res.status===404?'Fiche ou service introuvable.':String(data.error||data.message||'Service temporairement indisponible.').slice(0,220));e.status=res.status;throw e;
+ }
+ return data;
+}
+async function proof(password,salt){
+ if(typeof password!=='string'||password.length<8||password.length>128||!crypto?.subtle||!/^([0-9a-f]{2}){16}$/i.test(salt))throw Error('Connexion sécurisée indisponible ou mot de passe invalide.');
+ const secret=new TextEncoder().encode(password);
+ try{const base=await crypto.subtle.importKey('raw',secret,{name:'PBKDF2'},false,['deriveBits']);const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:Uint8Array.from(salt.match(/../g),b=>parseInt(b,16)),iterations:600000},base,256));try{return Array.from(bits,b=>b.toString(16).padStart(2,'0')).join('');}finally{bits.fill(0);}}finally{secret.fill(0);}
+}
+async function signIn(e){
+ e.preventDefault();const f=e.currentTarget,submit=f.querySelector('button[type=submit]');submit.disabled=true;
+ const pseudo=f.elements.username.value.trim();
+ let password=f.elements.password.value;
+ f.elements.password.value='';
+ errorText='';setMessage('Connexion sécurisée…');
+ try{
+  const k=await req('/auth/kdf','POST',{username:pseudo},{auth:false});
+  if(k.scheme!=='client-pbkdf2-hmac-v1'||k.iterations!==600000)throw Error('Version de connexion incompatible.');
+  const derived=await proof(password,k.salt);password='';
+  const a=await req('/auth/login','POST',{username:pseudo,proof:derived,remember:false},{auth:false});
+  if(typeof a.token!=='string'||!/^[a-f0-9]{64}$/.test(a.token)||!validId(a.user?.id))throw Error('Réponse de connexion invalide.');
+  token=a.token;owner=a.user.id;username=String(a.user.username||pseudo);expires=Number(a.expiresAt)||0;requestSeq++;
+  if(a.user.role!=='admin'){try{await req('/auth/logout','POST',{});}catch{}clearAuth();throw Error('Seul le compte administrateur FDC est autorisé.');}
+  await fetchDirectory();
+ }catch(e){errorText=e.message;password='';}
+ finally{if(dialog?.open)render();scheduleBadges();}
+}
+async function signOut(){
+ try{if(connected())await req('/auth/logout','POST',{});}catch{}
+ clearAuth();errorText='';render();
+}
+function updateLive(r,seq){
+ if(seq!==requestSeq||!r)return;live.set(pair(r.ownerId,r.id),{data:r,checked:Date.now(),offline:false});
+}
+async function fetchDirectory(){
+ const seq=requestSeq;
+ const a=await req('/admin/mj/characters'); 
+ if(seq!==requestSeq)return;
+ directory=Array.isArray(a.characters)?a.characters.map(record).filter(Boolean):[];
+ directory.forEach(r=>updateLive(r,seq));
+}
+function setMessage(s){const n=dialog?.querySelector('#fdcMjLinkStatus');if(n)n.textContent=s||'';}
+function putLink(ctx,p,remote){
+ if(current()?.key!==ctx.key||!current()?.pjs.some(x=>x.id===p.id))throw Error('La campagne a changé. Rouvre la liaison.');
+ if(!connected())throw Error('Session expirée.');
+ const rows=allMappings(), already=rows.find(x=>x.campaignKey===ctx.key&&x.pjId!==p.id&&pair(x.ownerId,x.id)===pair(remote.ownerId,remote.id)&&ctx.pjs.some(p=>p.id===x.pjId));
+ if(already)throw Error('Cette fiche est déjà rattachée à un autre PJ de cette campagne.');
+ if(!campaignMatches(ctx,remote)&&!confirm('La fiche « '+remote.name+' » ('+(remote.campaign||'sans campagne')+') ne porte pas le nom de la campagne « '+ctx.title+' ». Confirmer le rattachement manuel ?'))return false;
+ const old=rows.find(x=>x.campaignKey===ctx.key&&x.pjId===p.id);
+ if(old&&pair(old.ownerId,old.id)!==pair(remote.ownerId,remote.id)&&!confirm('Remplacer uniquement la liaison de « '+p.name+' » ? Les fiches et les données de campagne restent intactes.'))return false;
+ rows.splice(0,rows.length,...rows.filter(x=>!(x.campaignKey===ctx.key&&x.pjId===p.id)),{campaignKey:ctx.key,pjId:p.id,ownerId:remote.ownerId,id:remote.id});
+ localStorage.setItem(KEY,JSON.stringify(rows));return true;
+}
+function unlink(ctx,p){
+ if(current()?.key!==ctx.key)return;
+ if(!confirm('Retirer la liaison de « '+p.name+' », sans supprimer aucune fiche ?'))return;
+ localStorage.setItem(KEY,JSON.stringify(allMappings().filter(x=>!(x.campaignKey===ctx.key&&x.pjId===p.id))));
+}
+function fmt(v){return typeof v==='number'&&Number.isFinite(v)?String(v):'—';}
+function time(v){const d=new Date(v);return Number.isFinite(+d)?d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'—';}
+function stamp(v){if(v===null||v===undefined||v==='')return '—';const d=new Date(typeof v==='string'&&/^\d+$/.test(v)?Number(v):v);return Number.isFinite(+d)?d.toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';}
+function statName(k){return ({str:'FOR',strength:'FOR',force:'Force',for:'FOR',dex:'DEX',dexterity:'DEX',dexterite:'DEX',adresse:'Adresse',con:'CON',constitution:'CON',int:'INT',intelligence:'INT',wis:'SAG',wisdom:'SAG',sagesse:'SAG',sag:'SAG',cha:'CHA',charisma:'CHA',charisme:'CHA',esprit:'Esprit'})[norm(k)]||k;}
+function statNode(link,{compact=false}={}){
+ const n=el('div',{class:'fdc-mj-live'+(compact?' compact':'')});
+ if(!link){n.textContent='Non rattaché';return n;}
+ const cache=live.get(pair(link.ownerId,link.id));
+ if(!connected()){n.textContent='FDC · Connexion admin requise';n.dataset.state='offline';return n;}
+ if(!cache?.data){n.textContent='FDC · Fiche indisponible';n.dataset.state='offline';return n;}
+ const d=cache.data, stale=cache.offline||Date.now()-cache.checked>INTERVAL*3;
+ n.dataset.state=stale?'offline':'live';
+ if(!compact)n.append(el('strong',{},d.name+' · '+d.username),el('span',{class:'fdc-mj-dim'},(d.campaign||'Sans campagne')+(d.mode?' · '+d.mode:'')+' · Niv. '+fmt(d.level)));
+ const line=el('span',{class:'fdc-mj-live-line'},'FDC · PV '+fmt(d.hp)+'/'+fmt(d.maxHp)+' · CA '+fmt(d.ac));
+ n.append(line);
+ if(d.maxHp>0&&typeof d.hp==='number'){
+  const bar=el('div',{class:'fdc-mj-bar',role:'progressbar','aria-label':'PV synchronisés','aria-valuemin':'0','aria-valuemax':d.maxHp,'aria-valuenow':Math.max(0,Math.min(d.maxHp,d.hp))});
+  const fill=el('span');const pct=Math.max(0,Math.min(100,d.hp/d.maxHp*100));fill.style.width=pct+'%';fill.style.background=pct<30?'#de7075':pct<65?'#e7ac65':'#65cbb1';bar.append(fill);n.append(bar);
+ }
+ if(!compact){const stats=Object.entries(d.stats).map(([k,v])=>statName(k)+' '+fmt(v));if(stats.length)n.append(el('span',{class:'fdc-mj-live-stats'},stats.join(' · ')));}
+ const status=stale?'Hors ligne · dernière lecture '+time(cache.checked):'Lecture '+time(cache.checked);
+ n.append(el('small',{class:'fdc-mj-dim'},status+(d.derived?'':' · valeurs de base, en attente de synchro, en attente de synchro')));n.title='Fiche joueur en lecture seule. Ne remplace pas les données locales du MJ.';
+ return n;
+}
+function updateDialogStats(){
+ if(!dialog?.open)return;
+ const ctx=current();if(!ctx)return;
+ dialog.querySelectorAll('[data-fdc-mj-pj-live]').forEach(n=>{n.replaceChildren(statNode(linkFor(ctx,n.dataset.fdcMjPjLive)));});
+}
+function attachBadgeObserver(frame){
+ if(observedFrame===frame.contentDocument&&badgeObserver)return;
+ badgeObserver?.disconnect();badgeObserver=null;observedFrame=frame.contentDocument;
+ try{
+  const doc=frame.contentDocument, target=doc.querySelector('#pjCards');if(!target)return;
+  if(!doc.getElementById('fdc-mj-link-badge-style')){
+   const style=doc.createElement('style');style.id='fdc-mj-link-badge-style';
+   style.textContent='.fdc-mj-live.compact{font-size:10px;display:grid;gap:3px;margin-top:5px;padding:4px 5px;background:#102b2b;border:1px solid #34796f;border-radius:6px;white-space:normal;overflow-wrap:anywhere;line-height:1.2;color:#dbf9ef}.fdc-mj-live.compact[data-state=offline]{background:#302b24;border-color:#85704d;color:#f6dfa7}.fdc-mj-live.compact .fdc-mj-bar{height:4px;background:#17242b;border-radius:5px;overflow:hidden}.fdc-mj-live.compact .fdc-mj-bar span{display:block;height:100%}.fdc-mj-live.compact small{font-size:9px;color:#b1c3ba}';
+   doc.head.append(style);
+  }
+  badgeObserver=new MutationObserver(records=>{if(records.some(r=>r.target===target))scheduleBadges();});
+  badgeObserver.observe(target,{childList:true});
+ }catch{}
+}
+function renderBadges(){
+ const ctx=current();if(!ctx)return;
+ try{
+  attachBadgeObserver(ctx.frame);
+  const doc=ctx.frame.contentDocument, rows=mappings(ctx);
+  doc.querySelectorAll('#pjCards .pj').forEach(card=>{
+   const match=card.querySelector('.pj-open-sheet[onclick]')?.getAttribute('onclick')?.match(/^fdcPJSheet\('([A-Za-z0-9_-]+)'\)$/);
+   const id=match?.[1], info=card.querySelector('.pj-info');if(!info)return;
+   const prev=info.querySelector(':scope > .fdc-mj-live.compact'), link=id&&rows.find(x=>x.pjId===id);
+   if(prev)prev.remove();if(link)info.append(statNode(link,{compact:true}));
+  });
+ }catch{}
+}
+function scheduleBadges(){if(badgeQueued)return;badgeQueued=true;requestAnimationFrame(()=>{badgeQueued=false;renderBadges();});}
+async function refreshLinked({force=false}={}){
+ if(refreshing||!connected()||(!force&&document.hidden))return;
+ const ctx=current();if(!ctx)return;
+ const list=mappings(ctx);if(!list.length){scheduleBadges();return;}
+ refreshing=true;const seq=requestSeq;
+ try{
+  await Promise.all(list.map(async l=>{
+   try{
+    const data=await req('/admin/mj/characters/'+encodeURIComponent(l.ownerId)+'/'+encodeURIComponent(l.id));
+    if(seq!==requestSeq)return;
+    const r=record(data.character);
+    if(!r||pair(r.ownerId,r.id)!==pair(l.ownerId,l.id))throw Error('Fiche inattendue.');
+    updateLive(r,seq);
+   }catch(e){
+    if(seq!==requestSeq)return;const key=pair(l.ownerId,l.id),old=live.get(key);
+    if(e.status===404)live.delete(key);else if(old)live.set(key,{...old,offline:true});
+   }
+  }));
+ }finally{refreshing=false;scheduleBadges();updateDialogStats();}
+}
+function showAuth(body){
+ body.append(el('p',{class:'fdc-mj-dim'},'Connecte ton compte administrateur Mes personnages FDC. Les joueurs n’ont aucune manipulation à faire.'));
+ const form=el('form',{class:'fdc-mj-auth'});
+ const u=el('input',{name:'username',autocomplete:'username',placeholder:'Identifiant administrateur',required:true,autocapitalize:'none'});
+ const pw=el('input',{name:'password',type:'password',autocomplete:'current-password',placeholder:'Mot de passe',required:true});
+ const lab1=el('label',{},'Identifiant');lab1.append(u);
+ const lab2=el('label',{},'Mot de passe');const wrap=el('div',{class:'fdc-mj-secret-row'});wrap.append(pw,button('Afficher',e=>{pw.type=pw.type==='password'?'text':'password';e.currentTarget.textContent=pw.type==='password'?'Afficher':'Masquer';}));lab2.append(wrap);
+ const submit=el('button',{type:'submit',class:'blue'},'Se connecter');
+ form.append(lab1,lab2,submit);form.addEventListener('submit',signIn);body.append(form);
+}
+function rowFor(ctx,p){
+ const row=el('section',{class:'fdc-mj-pj-row'});
+ const title=el('div',{class:'fdc-mj-pj-title'});title.append(el('strong',{},p.name));if(p.nickname)title.append(el('small',{class:'fdc-mj-dim'},p.nickname));row.append(title);
+ const linked=linkFor(ctx,p.id), info=el('div',{'data-fdc-mj-pj-live':p.id});info.append(statNode(linked));row.append(info);
+ const options=directory.filter(d=>showAll||campaignMatches(ctx,d));
+ const choose=el('select',{'aria-label':'Choisir la fiche de '+p.name});
+ choose.append(el('option',{value:''},linked?'Changer la fiche…':'Choisir la fiche…'));
+ options.forEach((d,i)=>choose.append(el('option',{value:String(i)},d.name+' — '+d.username+' · '+(d.campaign||'Sans campagne'))));
+ const actions=el('div',{class:'fdc-mj-actions'});
+ const attach=button('Rattacher',()=>{try{const selected=choose.value;if(selected==='')return;const r=options[Number(selected)];if(!r)return;if(putLink(ctx,p,r)){errorText='Liaison enregistrée pour '+p.name+'.';render();scheduleBadges();}}catch(e){setMessage(e.message);}},'green small');
+ attach.disabled=!options.length;actions.append(choose,attach);
+ if(linked)actions.append(button('Délier',()=>{try{unlink(ctx,p);render();scheduleBadges();}catch(e){setMessage(e.message);}},'small'));
+ row.append(actions);return row;
+}
+function deliveryArea(ctx){
+ const section=el('section',{class:'fdc-mj-delivery'});
+ section.append(el('h3',{},'Envoyer au carnet'),el('p',{class:'fdc-mj-dim'},'Image ou PDF, 10 Mo maximum. Les destinataires le recevront automatiquement dans leur carnet, sans action de leur part.'));
+ const rows=mappings(ctx);
+ if(!rows.length){section.append(el('p',{class:'fdc-mj-dim'},'Rattache d’abord au moins une fiche.'));return section;}
+ const checks=el('div',{class:'fdc-mj-recipients'}), selections=[];
+ rows.forEach(m=>{
+  const p=ctx.pjs.find(x=>x.id===m.pjId),remote=live.get(pair(m.ownerId,m.id))?.data||directory.find(d=>pair(d.ownerId,d.id)===pair(m.ownerId,m.id));
+  const cb=el('input',{type:'checkbox'}), label=el('label');label.append(cb,el('span',{},p.name+(remote?' · '+remote.name+' ('+remote.username+')':' · fiche indisponible')));
+  cb.disabled=!remote;checks.append(label);selections.push({cb,m,p,remote});
+ });
+ const all=button('Sélectionner tous les rattachés',()=>{selections.forEach(x=>{if(!x.cb.disabled)x.cb.checked=true;});});
+ const file=el('input',{type:'file',accept:'image/jpeg,image/png,image/webp,image/gif,application/pdf','aria-label':'Image ou PDF à envoyer'});
+ const send=button('Envoyer au carnet',async()=>{
+  try{
+   if(uploading)return;
+   const targets=selections.filter(x=>x.cb.checked&&!x.cb.disabled), f=file.files[0];
+   if(!targets.length)throw Error('Sélectionne les destinataires.');
+   if(!f||!MIME.has(f.type))throw Error('Choisis une image JPEG, PNG, WebP, GIF ou un PDF.');
+   if(!f.size||f.size>MAX)throw Error('Le fichier doit faire entre 1 octet et 10 Mo.');
+   if(current()?.key!==ctx.key)throw Error('La campagne a changé ; rouvre la liaison.');
+   if(!confirm('Envoyer « '+f.name+' » uniquement à :\n'+targets.map(x=>x.p.name+' ('+x.remote.username+')').join('\n')+' ?'))return;
+   uploading=true;send.disabled=true;const controls=dialog.querySelectorAll('button,input,select');controls.forEach(n=>n.disabled=true);
+   await upload(f,targets.map(x=>({ownerId:x.m.ownerId,id:x.m.id})));
+   errorText='Envoi terminé vers '+targets.length+' carnet'+(targets.length>1?'s':'')+'.';
+  }catch(e){errorText=e.message;}
+  finally{if(uploading){uploading=false;render();}else setMessage(errorText);}
+ },'blue');
+ section.append(all,checks,file,send);return section;
+}
+async function upload(file,targets){
+ let uploadId=null;
+ try{
+  setMessage('Préparation de l’envoi…');
+  const args={targets,name:file.name,mime:file.type,bytes:file.size,requestId:crypto.randomUUID()}; let a; try{a=await req('/admin/mj/deliveries/init','POST',args);}catch(e){if(e.status&&e.status<500)throw e;a=await req('/admin/mj/deliveries/init','POST',args);}
+  if(!validId(a.uploadId)||a.chunkSize!==CHUNK||a.chunks!==Math.ceil(file.size/CHUNK))throw Error('Paramètres d’envoi invalides.');
+  uploadId=a.uploadId;const path='/admin/mj/deliveries/'+encodeURIComponent(uploadId);
+  for(let i=0;a.status!=='complete'&&i<a.chunks;i++){
+   const blob=file.slice(i*CHUNK,Math.min(file.size,(i+1)*CHUNK));
+   setMessage('Envoi : '+Math.round(i/a.chunks*100)+' %');
+   try{await req(path+'/chunks/'+i,'PUT',blob,{binary:true});}
+   catch(e){if(e.status&&e.status<500)throw e;await req(path+'/chunks/'+i,'PUT',blob,{binary:true});}
+  }
+  let done;try{done=await req(path+'/complete','POST',{});}catch(e){if(e.status&&e.status<500)throw e;done=await req(path+'/complete','POST',{});}
+  if(done.ok!==true||done.recipientCount!==targets.length)throw Error('Envoi non confirmé.');
+  uploadId=null;
+ }catch(e){if(uploadId&&connected())try{await req('/admin/mj/deliveries/'+encodeURIComponent(uploadId),'DELETE',{});}catch{}throw e;}
+}
+function render(){
+ if(!dialog?.open||uploading)return;
+ const body=dialog.querySelector('#fdcMjLinkBody'),ctx=current();body.replaceChildren();setMessage(errorText);
+ if(!ctx){body.append(el('p',{},'Ouvre une campagne et attends le chargement des PJ.'));return;}
+ dialog.querySelector('#fdcMjLinkCampaign').textContent=ctx.title;
+ if(!connected()){showAuth(body);return;}
+ const top=el('div',{class:'fdc-mj-actions'});
+ top.append(el('span',{class:'fdc-mj-dim'},'Administrateur : '+username),button('Actualiser',async()=>{errorText='';setMessage('Actualisation…');try{await fetchDirectory();await refreshLinked({force:true});}catch(e){errorText=e.message;}render();}),button('Déconnexion',signOut));
+ body.append(top,el('p',{class:'fdc-mj-dim'},'Rattache manuellement les fiches des joueurs. Les valeurs en ligne sont affichées séparément de tes fiches MJ. Tes campagnes ne sont pas modifiées. Les liaisons sont conservées sur cet appareil.'));
+ const filters=el('label',{class:'fdc-mj-filter'});const toggle=el('input',{type:'checkbox'});toggle.checked=showAll;toggle.addEventListener('change',()=>{showAll=toggle.checked;render();});filters.append(toggle,el('span',{},'Voir toutes les fiches (autres campagnes comprises)'));body.append(filters);
+ if(!ctx.pjs.length)body.append(el('p',{},'Aucun PJ dans cette campagne.'));
+ else ctx.pjs.forEach(p=>body.append(rowFor(ctx,p)));
+ if(!directory.some(d=>showAll||campaignMatches(ctx,d)))body.append(el('p',{class:'fdc-mj-dim'},'Aucune fiche correspondante. Tu peux afficher toutes les fiches et choisir manuellement.'));
+ body.append(deliveryArea(ctx));
+}
+async function open(){
+ if(dialog?.open)return;
+ errorText='';showAll=false;
+ dialog=el('dialog',{class:'fdc-mj-link-dialog','aria-labelledby':'fdcMjLinkTitle'});
+ const head=el('header',{class:'fdc-mj-link-head'}), titles=el('div');titles.append(el('h2',{id:'fdcMjLinkTitle'},'Fiches joueurs'),el('p',{id:'fdcMjLinkCampaign',class:'fdc-mj-dim'}));
+ const close=button('Fermer',()=>{if(!uploading)dialog.close();});head.append(titles,close);
+ const body=el('div',{id:'fdcMjLinkBody',class:'fdc-mj-link-body'}), status=el('div',{id:'fdcMjLinkStatus',role:'status','aria-live':'polite',class:'fdc-mj-link-status'});
+ dialog.append(head,body,status);document.body.append(dialog);dialog.addEventListener('cancel',e=>{if(uploading)e.preventDefault();});const created=dialog;dialog.addEventListener('close',()=>{created.remove();if(dialog===created)dialog=null;});
+ dialog.showModal();render();
+ if(connected()){setMessage('Actualisation…');try{await fetchDirectory();await refreshLinked({force:true});}catch(e){errorText=e.message;}if(dialog?.open)render();}
+}
+function install(){
+ const host=document.querySelector('#combat > .head .actions');if(!host||$('fdcMjLinkButton'))return;
+ const b=button('Fiches joueurs',open,'small fdc-mj-link-button');b.id='fdcMjLinkButton';b.title='Rattacher les fiches Mes personnages FDC et envoyer au carnet';host.prepend(b);
+ const frame=$('combatFrame');frame?.addEventListener('load',()=>{scheduleBadges();if(connected())refreshLinked({force:true});});
+ const select=$('campaign');select?.addEventListener('change',()=>{if(dialog?.open&&!uploading)dialog.close();scheduleBadges();});
+ scheduleBadges();
+ setInterval(()=>{if(!document.hidden){scheduleBadges();refreshLinked();}},INTERVAL);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshLinked({force:true});});
+ window.addEventListener('online',()=>refreshLinked({force:true}));
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
+})();
