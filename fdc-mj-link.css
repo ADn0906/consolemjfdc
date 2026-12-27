@@ -1,0 +1,43 @@
+/* Liaison joueur facultative — le reste de la console est inchangé. */
+.fdc-mj-link-button{min-height:40px!important;font-weight:650;white-space:nowrap;touch-action:manipulation}
+dialog.fdc-mj-link-dialog{box-sizing:border-box;width:min(760px,94vw);max-width:94vw;max-height:calc(100dvh - 28px);padding:0!important;border-radius:16px;border:1px solid #49545f;background:#171c24;color:#eef2f5;overflow:hidden;position:fixed;inset:auto;margin:auto;box-shadow:0 18px 70px #000b}
+dialog.fdc-mj-link-dialog[open]{inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+dialog.fdc-mj-link-dialog::backdrop{background:#070a10c4}
+.fdc-mj-link-dialog .fdc-mj-link-head{height:auto;min-height:0;display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;background:#1f2933;border-bottom:1px solid #36434e;position:static;color:#edf2f5}
+.fdc-mj-link-head h2{margin:0;font-size:19px;letter-spacing:-.02em}
+.fdc-mj-link-head p{margin:4px 0 0}
+.fdc-mj-link-dialog button{min-height:40px;touch-action:manipulation}
+.fdc-mj-link-dialog input,.fdc-mj-link-dialog select{min-height:44px;background:#111720;color:#eef2f5;border:1px solid #495662;border-radius:8px;max-width:100%;width:100%;padding:8px}
+.fdc-mj-link-dialog input[type=checkbox]{width:20px;min-height:20px;height:20px;accent-color:#70c8ac;flex:0 0 auto}
+.fdc-mj-link-body{padding:14px 16px;min-height:0;overflow:auto;overscroll-behavior:contain}
+.fdc-mj-link-body p{margin:8px 0 12px;line-height:1.45}
+.fdc-mj-link-status{padding:8px 16px;min-height:36px;font-size:13px;border-top:1px solid #35414c;color:#cdeee4}
+.fdc-mj-dim{color:#a7b6c4;font-size:12px}
+.fdc-mj-auth{display:grid;gap:12px;width:min(400px,100%);margin:14px auto}
+.fdc-mj-auth label{display:grid;gap:5px;font-size:13px;color:#c5d1dc}
+.fdc-mj-secret-row{display:flex;align-items:center;gap:6px}
+.fdc-mj-auth button[type=submit]{margin-top:5px;min-height:46px}
+.fdc-mj-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.fdc-mj-actions select{width:auto;flex:1 1 200px;min-width:0}
+.fdc-mj-actions button{white-space:nowrap}
+.fdc-mj-filter,.fdc-mj-recipients label{display:flex!important;gap:9px;align-items:center;font-size:13px;line-height:1.4;padding:8px 0;cursor:pointer}
+.fdc-mj-pj-row{border:1px solid #344451;border-radius:12px;margin:9px 0;padding:12px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;background:#1c2530}
+.fdc-mj-pj-title{display:flex;gap:8px;align-items:baseline;overflow-wrap:anywhere}
+.fdc-mj-pj-title strong{font-size:15px}
+.fdc-mj-live{display:grid;gap:5px;font-size:13px;color:#dfede9;background:#152727;border:1px solid #356c65;border-radius:9px;padding:10px;overflow-wrap:anywhere}
+.fdc-mj-live[data-state=offline]{background:#2c2823;border-color:#796953;color:#f0dba9}
+.fdc-mj-live-line{color:inherit;font-weight:750}
+.fdc-mj-live-stats{color:#c9e8e2;font-size:12px}
+.fdc-mj-bar{height:6px;background:#101b22;border-radius:10px;overflow:hidden}
+.fdc-mj-bar span{height:100%;display:block}
+.fdc-mj-delivery{border-top:1px solid #344451;padding-top:12px;margin-top:18px;display:grid;gap:7px}
+.fdc-mj-delivery h3{margin:0;font-size:16px}
+.fdc-mj-delivery p{margin:0}
+.fdc-mj-recipients{display:grid;gap:2px}
+.fdc-mj-recipients label{padding:6px}
+.fdc-mj-delivery>button{justify-self:start}
+@media(min-width:650px){.fdc-mj-pj-row{grid-template-columns:minmax(120px,0.65fr) minmax(0,1.35fr)}.fdc-mj-pj-row>.fdc-mj-actions{grid-column:1/-1}.fdc-mj-recipients{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:500px){.fdc-mj-link-body{padding:10px}.fdc-mj-link-dialog .fdc-mj-link-head{padding:11px 12px}.fdc-mj-link-button{padding:6px 8px;font-size:11px}}
+
+.fdc-mj-tabs{display:flex;gap:8px;margin:12px 0}.fdc-mj-tabs button{flex:1;font-weight:650}.fdc-mj-tabs button[aria-pressed=true]{background:#713840;border-color:#ab5961;color:#fff}.fdc-mj-live[data-state=unlinked]{background:#1b222a;border-color:#394653;color:#a8b7c3}.fdc-mj-link-dialog .fdc-mj-delivery{border-top:0;margin-top:8px;padding-top:0}
+
