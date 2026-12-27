@@ -3,6 +3,8 @@
 'use strict';
 const API='https://fdcpersonnage.axel-parra06.workers.dev/api/fdc';
 const KEY='fdc-mj-link-associations-v1';
+const SESSION_KEY='fdc-mj-console-session-v1';
+const scopedToken=v=>typeof v==='string'&&/^mj-[a-f0-9]{64}$/.test(v);
 const MAX=10*1024*1024, CHUNK=524288, INTERVAL=20000;
 const MIME=new Set(['image/jpeg','image/png','image/webp','image/gif','application/pdf']);
 const $=(id)=>document.getElementById(id);
@@ -48,12 +50,15 @@ function record(r){
  if(r.stats&&typeof r.stats==='object')for(const [k,v] of Object.entries(r.stats))if(keys.has(norm(k))&&n(v)!==null)clean.stats[k]=v;
  return clean;
 }
+function saveAuth(){if(!scopedToken(token)||!validId(owner)||expires<=Date.now())return;try{localStorage.setItem(SESSION_KEY,JSON.stringify({token,owner,username,expires}));}catch{}}
+function restoreAuth(){try{const a=JSON.parse(localStorage.getItem(SESSION_KEY)||'null');if(a&&scopedToken(a.token)&&validId(a.owner)&&Number.isFinite(a.expires)&&a.expires>Date.now()){token=a.token;owner=a.owner;username=String(a.username||'').slice(0,100);expires=a.expires;requestSeq++;}else localStorage.removeItem(SESSION_KEY);}catch{}}
 function clearAuth(){
+ try{localStorage.removeItem(SESSION_KEY);}catch{}
  requestSeq++; token=null;owner=null;username='';expires=0;directory=[];live.clear();scheduleBadges();
 }
 function connected(){if(token&&expires&&expires<=Date.now()){clearAuth();}return !!token;}
 async function req(path,method='GET',body=null,{auth=true,binary=false}={}){
- const headers={Accept:'application/json'};
+ const headers={Accept:'application/json'};const usedToken=token;
  if(auth){if(!connected())throw Error('Connecte-toi avec ton compte administrateur.');headers.Authorization='Bearer '+token;headers['X-FDC-Account']=owner;}
  if(body!==null)headers['Content-Type']=binary?'application/octet-stream':'application/json';
  let res;
@@ -61,7 +66,7 @@ async function req(path,method='GET',body=null,{auth=true,binary=false}={}){
  catch{throw Error('Connexion au service FDC indisponible.');}
  let data;try{data=await res.json();}catch{data={};}
  if(!res.ok){
-  if(auth&&res.status===401){clearAuth();errorText='Session expirée. Reconnecte-toi.';if(dialog?.open&&!uploading)render();}
+  if(auth&&res.status===401&&token===usedToken){clearAuth();errorText='Session expirée. Reconnecte-toi.';if(dialog?.open&&!uploading)render();}
   const e=Error(res.status===401?'Identifiant ou mot de passe incorrect.':res.status===403?'Accès réservé à l’administrateur.':res.status===404?'Fiche ou service introuvable.':String(data.error||data.message||'Service temporairement indisponible.').slice(0,220));e.status=res.status;throw e;
  }
  return data;
@@ -81,23 +86,25 @@ async function signIn(e){
   const k=await req('/auth/kdf','POST',{username:pseudo},{auth:false});
   if(k.scheme!=='client-pbkdf2-hmac-v1'||k.iterations!==600000)throw Error('Version de connexion incompatible.');
   const derived=await proof(password,k.salt);password='';
-  const a=await req('/auth/login','POST',{username:pseudo,proof:derived,remember:false},{auth:false});
-  if(typeof a.token!=='string'||!/^[a-f0-9]{64}$/.test(a.token)||!validId(a.user?.id))throw Error('Réponse de connexion invalide.');
+  const a=await req('/auth/login','POST',{username:pseudo,proof:derived,remember:true,mjConsole:true},{auth:false});
+  if(!scopedToken(a.token)||!validId(a.user?.id)||a.user.role!=='admin')throw Error('Réponse de connexion invalide.');
   token=a.token;owner=a.user.id;username=String(a.user.username||pseudo);expires=Number(a.expiresAt)||0;requestSeq++;
-  if(a.user.role!=='admin'){try{await req('/auth/logout','POST',{});}catch{}clearAuth();throw Error('Seul le compte administrateur FDC est autorisé.');}
+  saveAuth();
   await fetchDirectory();
  }catch(e){errorText=e.message;password='';}
  finally{if(dialog?.open)render();scheduleBadges();}
 }
 async function signOut(){
- try{if(connected())await req('/auth/logout','POST',{});}catch{}
+ try{if(connected())await req('/admin/mj/logout','POST',{});}catch{}
  clearAuth();errorText='';render();
 }
 function updateLive(r,seq){
  if(seq!==requestSeq||!r)return;live.set(pair(r.ownerId,r.id),{data:r,checked:Date.now(),offline:false});
 }
+async function renewSession(){const seq=requestSeq,session=await req('/admin/mj/session');if(seq!==requestSeq)return;if(session.user?.id!==owner||session.user?.role!=='admin'||!Number.isFinite(session.expiresAt)){clearAuth();throw Error('Session non valide.');}expires=session.expiresAt;username=String(session.user.username||username);saveAuth();}
 async function fetchDirectory(){
  const seq=requestSeq;
+ await renewSession();if(seq!==requestSeq)return;
  const a=await req('/admin/mj/characters'); 
  if(seq!==requestSeq)return;
  directory=Array.isArray(a.characters)?a.characters.map(record).filter(Boolean):[];
@@ -183,6 +190,7 @@ async function refreshLinked({force=false}={}){
  const list=mappings(ctx);if(!list.length){scheduleBadges();return;}
  refreshing=true;const seq=requestSeq;
  try{
+  if(expires-Date.now()<29*86400000){try{await renewSession();}catch{}if(seq!==requestSeq)return;}
   await Promise.all(list.map(async l=>{
    try{
     const data=await req('/admin/mj/characters/'+encodeURIComponent(l.ownerId)+'/'+encodeURIComponent(l.id));
@@ -198,7 +206,7 @@ async function refreshLinked({force=false}={}){
  }finally{refreshing=false;scheduleBadges();updateDialogStats();}
 }
 function showAuth(body){
- body.append(el('p',{class:'fdc-mj-dim'},'Connecte ton compte administrateur Mes personnages FDC. Les joueurs n’ont aucune manipulation à faire.'));
+ body.append(el('p',{class:'fdc-mj-dim'},'Connecte ton compte administrateur Mes personnages FDC une seule fois sur cet appareil. La connexion est mémorisée (pas ton mot de passe).'));
  const form=el('form',{class:'fdc-mj-auth'});
  const u=el('input',{name:'username',autocomplete:'username',placeholder:'Identifiant administrateur',required:true,autocapitalize:'none'});
  const pw=el('input',{name:'password',type:'password',autocomplete:'current-password',placeholder:'Mot de passe',required:true});
@@ -297,6 +305,7 @@ async function open(){
  if(connected()){setMessage('Actualisation…');try{await fetchDirectory();await refreshLinked({force:true});}catch(e){errorText=e.message;}if(dialog?.open)render();}
 }
 function install(){
+ restoreAuth();
  const host=document.querySelector('#combat > .head .actions');if(!host||$('fdcMjLinkButton'))return;
  const b=button('Fiches joueurs',open,'small fdc-mj-link-button');b.id='fdcMjLinkButton';b.title='Rattacher les fiches Mes personnages FDC et envoyer au carnet';host.prepend(b);
  const frame=$('combatFrame');frame?.addEventListener('load',()=>{scheduleBadges();if(connected())refreshLinked({force:true});});
