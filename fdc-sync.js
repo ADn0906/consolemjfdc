@@ -84,9 +84,20 @@ function setup(){dialog('Synchronisation privée', '<p>Connexion unique sur chaq
  },'Connecter');}
 function conflictDialog(){dialog('Deux versions ont été modifiées','<p>Le PC et la tablette ont tous les deux des modifications non synchronisées. Choisis laquelle doit devenir la version principale. Une copie de secours sera conservée.</p><div class="actions"><button type="button" onclick="window.fdcSyncResolve(\'remote\')">Récupérer GitHub</button><button type="button" onclick="window.fdcSyncResolve(\'local\')">Envoyer cet appareil</button></div>',closeDialog,'Fermer');}
 function askInitial(c,api,h,p){if(!confirm('Une sauvegarde existe sur GitHub. Récupérer cette version sur cet appareil ? Une copie de secours de tes données actuelles sera conservée.'))throw Error('Récupération annulée : données locales conservées');return restore(c,api,h,p);}
-async function restore(c,api,h,p){const data=await api.pull(h);await apply(data,p.digest);setConfig({...c,base:h.digest});sessionStorage.setItem('fdc-sync-restored-v1','1');location.reload();}
+// Une récupération automatique ne doit pas interrompre une campagne ou une saisie.
+// Autorisée uniquement avant que le MJ quitte le menu principal des campagnes.
+function startupSafe(){const menu=document.getElementById('fdcCampaignStart'),home=document.getElementById('fdcCampaignChoices');return !!menu&&!menu.hidden&&!!home&&!home.hidden&&!document.querySelector('#overlay.show,dialog[open]');}
+function deferredRestore(){show('idle','Nouvelle sauvegarde disponible. Retourne au menu des campagnes pour la récupérer.');}
+async function restore(c,api,h,p,automatic=false,lock=()=>{}){
+ if(automatic&&!startupSafe()){deferredRestore();return;}
+ const data=await api.pull(h);
+ // Le MJ a pu ouvrir une campagne pendant le téléchargement. Ne rien appliquer.
+ if(automatic&&!startupSafe()){deferredRestore();return;}
+ lock();
+ await apply(data,p.digest);setConfig({...c,base:h.digest});sessionStorage.setItem('fdc-sync-restored-v1','1');location.reload();
+}
 async function run(mode='save'){
- if(busy)return;
+ if(busy||(mode==='startup'&&!startupSafe()))return;
  const c=loadConfig();if(!c?.token){if(mode==='save')setup();return;}
  busy=true;button.disabled=true;gear.disabled=true;show('busy',mode==='startup'?'Vérification de la synchronisation…':'Préparation des modifications…');
  let captureLocked=false, locked=[];
@@ -96,13 +107,13 @@ async function run(mode='save'){
  const progress=(n,total)=>show('busy','Sauvegarde en cours · '+n+'/'+total);
  async function pushSnapshot(api,h,p){unlock();const verified=await api.push(h,p,progress);setConfig({...c,base:verified.digest});lock();if((await capture()).digest===verified.digest)finish('Sauvegarde confirmée sur GitHub');else show('idle','Sauvegarde effectuée ; de nouvelles modifications restent à sauvegarder.');}
  try{
-  const api=API(c.token), h=await api.head();if(mode==='startup'&&(document.querySelector('#overlay.show')||document.querySelector('dialog[open]')))return;lock();const p=await capture(), d=decision(p.digest,h.digest,c.base);
+  const api=API(c.token), h=await api.head();if(mode==='startup'&&!startupSafe())return;lock();const p=await capture(), d=decision(p.digest,h.digest,c.base);
   if(mode==='force-remote'){await restore(c,api,h,p);return;}
   if(mode==='force-local'){await pushSnapshot(api,h,p);return;}
   if(d==='same'){setConfig({...c,base:p.digest});if(mode==='save')finish('Sauvegarde à jour sur GitHub');return;}
   if(mode==='startup'){
-   if(d==='pull'){lock();await restore(c,api,h,p);}
-   else if(d==='initial'){lock();await askInitial(c,api,h,p);}
+   if(d==='pull'){unlock();await restore(c,api,h,p,true,lock);}
+   else if(d==='initial'){unlock();if(startupSafe()&&confirm('Une sauvegarde existe sur GitHub. Récupérer cette version sur cet appareil ? Une copie de secours de tes données actuelles sera conservée.'))await restore(c,api,h,p,true,lock);}
    else if(d==='conflict')show('error','Modifications locales et distantes : sauvegarde non écrasée.');
    return;
   }
@@ -123,6 +134,7 @@ function install(){
  // At startup wait until the existing application has initialized its storage.
  window.addEventListener('load',()=>{if(sessionStorage.getItem('fdc-sync-restored-v1')==='1'){sessionStorage.removeItem('fdc-sync-restored-v1');finish('Version GitHub récupérée');}run('startup');},{once:true});
  window.addEventListener('pageshow',e=>{if(e.persisted)run('startup');});
+ window.addEventListener('fdc-campaign-home',()=>run('startup'));
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!document.querySelector('#overlay.show')&&!document.querySelector('dialog[open]'))run('startup');});
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={eligible,cleanKeys,logicalState,pack,unpack,manifestCheck,decision,API,hash,REPO,STATE};
