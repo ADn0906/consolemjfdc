@@ -35,7 +35,7 @@ function current(){
   if(typeof w.fdcExportSnapshot!=='function'||typeof key!=='string'||typeof window.fdcCombatKey!=='function'||key!==window.fdcCombatKey(select.value))return null;
   const snapshot=w.fdcExportSnapshot();
   if(!Array.isArray(snapshot?.pj))return null;
-  const pjs=snapshot.pj.filter(p=>p&&validId(p.id)&&!p.isPNJ).map(p=>({id:p.id,name:String(p.name||'PJ'),nickname:String(p.nickname||'')}));
+  const pjs=snapshot.pj.filter(p=>p&&validId(p.id)).map(p=>({id:p.id,isPNJ:!!p.isPNJ,name:String(p.name||(p.isPNJ?'PNJ':'PJ')),nickname:String(p.nickname||'')}));
   return {key,title:select.selectedOptions[0]?.textContent?.trim()||select.value,name:select.value,pjs,frame};
  }catch{return null;}
 }
@@ -46,7 +46,7 @@ function campaignMatches(ctx,r){const v=norm(r.campaign);return !!v&&(v===norm(c
 function record(r){
  if(!r||!validId(String(r.ownerId||''))||!validId(String(r.id||'')))return null;
  const n=v=>typeof v==='number'&&Number.isFinite(v)?v:null;
- const clean={ownerId:String(r.ownerId),id:String(r.id),username:String(r.username||'').slice(0,100),name:String(r.name||'Sans nom').slice(0,150),campaign:String(r.campaign||'').slice(0,200),mode:String(r.mode||'').slice(0,80),level:n(r.level),hp:n(r.hp),maxHp:n(r.maxHp),ac:n(r.ac),stats:{},updatedAt:r.updatedAt};
+ const clean={ownerId:String(r.ownerId),id:String(r.id),username:String(r.username||'').slice(0,100),name:String(r.name||'Sans nom').slice(0,150),campaign:String(r.campaign||'').slice(0,200),mode:String(r.mode||'').slice(0,80),kind:r.kind==='PNJ'?'PNJ':'PJ',level:n(r.level),hp:n(r.hp),maxHp:n(r.maxHp),ac:n(r.ac),stats:{},updatedAt:r.updatedAt};
  for(const k of ['species','speciesVariant','background','className','subclass'])clean[k]=typeof r[k]==='string'?r[k].trim().slice(0,200):'';
  clean.derived=r.derived===true; const keys=new Set(['str','strength','force','dex','dexterity','dexterite','adresse','con','constitution','int','intelligence','wis','wisdom','sagesse','cha','charisma','charisme','esprit','for','sag']);
  if(r.stats&&typeof r.stats==='object')for(const [k,v] of Object.entries(r.stats))if(keys.has(norm(k))&&n(v)!==null)clean.stats[k]=v;
@@ -116,6 +116,7 @@ function setMessage(s){const n=dialog?.querySelector('#fdcMjLinkStatus');if(n)n.
 function putLink(ctx,p,remote){
  if(current()?.key!==ctx.key||!current()?.pjs.some(x=>x.id===p.id))throw Error('La campagne a changé. Rouvre la liaison.');
  if(!connected())throw Error('Session expirée.');
+ if((remote.kind==='PNJ')!==p.isPNJ)throw Error('Choisis une fiche du même type (PJ ou PNJ).');
  const rows=allMappings(), already=rows.find(x=>x.campaignKey===ctx.key&&x.pjId!==p.id&&pair(x.ownerId,x.id)===pair(remote.ownerId,remote.id)&&ctx.pjs.some(p=>p.id===x.pjId));
  if(already)throw Error('Cette fiche est déjà rattachée à un autre PJ de cette campagne.');
  if(!campaignMatches(ctx,remote)&&!confirm('La fiche « '+remote.name+' » ('+(remote.campaign||'sans campagne')+') ne porte pas le nom de la campagne « '+ctx.title+' ». Confirmer le rattachement manuel ?'))return false;
@@ -280,9 +281,9 @@ function showAuth(body){
 }
 function rowFor(ctx,p){
  const row=el('section',{class:'fdc-mj-pj-row'});
- const title=el('div',{class:'fdc-mj-pj-title'});title.append(el('strong',{},p.name));if(p.nickname)title.append(el('small',{class:'fdc-mj-dim'},p.nickname));row.append(title);
+ const title=el('div',{class:'fdc-mj-pj-title'});title.append(el('strong',{},(p.isPNJ?'PNJ · ':'PJ · ')+p.name));if(p.nickname)title.append(el('small',{class:'fdc-mj-dim'},p.nickname));row.append(title);
  const linked=linkFor(ctx,p.id), info=el('div',{'data-fdc-mj-pj-live':p.id});info.append(statNode(linked));row.append(info);
- const options=directory.filter(d=>showAll||campaignMatches(ctx,d));
+ const options=directory.filter(d=>(d.kind==='PNJ')===p.isPNJ&&(showAll||campaignMatches(ctx,d)));
  const choose=el('select',{'aria-label':'Choisir la fiche de '+p.name});
  choose.append(el('option',{value:''},linked?'Changer la fiche…':'Choisir la fiche…'));
  options.forEach((d,i)=>choose.append(el('option',{value:String(i)},d.name+' — '+d.username+' · '+(d.campaign||'Sans campagne'))));
@@ -290,7 +291,22 @@ function rowFor(ctx,p){
  const attach=button('Rattacher',()=>{try{const selected=choose.value;if(selected==='')return;const r=options[Number(selected)];if(!r)return;if(putLink(ctx,p,r)){errorText='Liaison enregistrée pour '+p.name+'.';render();scheduleBadges();}}catch(e){setMessage(e.message);}},'green small');
  attach.disabled=!options.length;actions.append(choose,attach);
  if(linked)actions.append(button('Délier',()=>{try{unlink(ctx,p);render();scheduleBadges();}catch(e){setMessage(e.message);}},'small'));
+ if(p.isPNJ&&linked){actions.append(button('Partager l’aperçu PNJ',async()=>{try{const remote=live.get(pair(linked.ownerId,linked.id))?.data;if(!remote||remote.kind!=='PNJ'||remote.ownerId!==owner)throw Error('Actualise d’abord la fiche PNJ.');const f=await pnjPreview(remote);if(current()?.key!==ctx.key||!connected()||owner!==remote.ownerId)throw Error('La campagne ou le compte a changé.');deliveryFile=f;deliverySource=remote.name+' — fiche PNJ (aperçu)';view='delivery';render();}catch(e){setMessage(e.message);}},'small'));}
  row.append(actions);return row;
+}
+async function pnjPreview(d){
+ const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1200;const c=canvas.getContext('2d');if(!c)throw Error('Aperçu indisponible.');
+ c.fillStyle='#18191e';c.fillRect(0,0,1080,1200);c.strokeStyle='#b68754';c.lineWidth=5;c.strokeRect(26,26,1028,1148);
+ c.textBaseline='top';c.fillStyle='#cfae7c';c.font='bold 34px serif';c.fillText('FUMBLE DICE CLUB • PNJ',66,65);
+ let y=135;function line(text,size=36,bold=false){c.fillStyle='#f4ecde';c.font=(bold?'bold ':'')+size+'px system-ui';let textLine='';for(const word of String(text).split(/\s+/)){const next=textLine?textLine+' '+word:word;if(c.measureText(next).width>948&&textLine){c.fillText(textLine,66,y,948);y+=size+12;textLine=word;}else textLine=next;}if(textLine){c.fillText(textLine,66,y,948);y+=size+12;}}
+ line(d.name,54,true);line([d.campaign,d.mode].filter(Boolean).join(' • '),31);
+ line([d.species,d.speciesVariant,d.background].filter(Boolean).join(' · '),34);
+ line([d.className,d.subclass].filter(Boolean).join(' · '),34);
+ y+=24;line('Niveau '+fmt(d.level),36,true);line('PV '+fmt(d.hp)+' / '+fmt(d.maxHp)+'     CA '+fmt(d.ac),43,true);
+ y+=22;for(const [k,v] of Object.entries(d.stats||{}))line(statName(k)+' : '+fmt(v),35);
+ c.fillStyle='#cfae7c';c.font='26px system-ui';c.fillText('Aperçu partagé par le MJ • Lecture seule',66,1114,948);
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('Création de l’aperçu impossible.');
+ return mediaFile(blob,d.name+' — PNJ.png','image/png');
 }
 const MEDIA_EXT={'image/jpeg':'.jpg','image/png':'.png','image/webp':'.webp','image/gif':'.gif','application/pdf':'.pdf'};
 function typeFromName(name){return ({jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',pdf:'application/pdf'})[String(name||'').split('.').pop().toLowerCase()]||'';}
@@ -307,7 +323,7 @@ function fileSize(bytes){return bytes>=1024*1024?(bytes/(1024*1024)).toFixed(1).
 function deliveryArea(ctx){
  const section=el('section',{class:'fdc-mj-delivery'});
  
- const rows=mappings(ctx);
+ const rows=mappings(ctx).filter(m=>ctx.pjs.some(p=>p.id===m.pjId&&!p.isPNJ));
  if(!rows.length){section.append(el('p',{class:'fdc-mj-dim'},'Rattache d’abord au moins une fiche.'),button('Rattacher un personnage',()=>{view='links';shareOnly=false;render();},'small'));return section;}
  const checks=el('div',{class:'fdc-mj-recipients'}), selections=[];
  rows.forEach(m=>{
@@ -315,7 +331,7 @@ function deliveryArea(ctx){
   const cb=el('input',{type:'checkbox'}), label=el('label');label.append(cb,el('span',{},p.name+(remote?'':' · indisponible')));
   cb.disabled=!remote;checks.append(label);selections.push({cb,m,p,remote});
  });
- const available=selections.filter(x=>x.remote),missing=Math.max(0,ctx.pjs.length-available.length);
+ const available=selections.filter(x=>x.remote),missing=Math.max(0,ctx.pjs.filter(p=>!p.isPNJ).length-available.length);
  const group=el('input',{type:'checkbox'}),groupLabel=el('label',{class:'fdc-mj-group-choice'});groupLabel.append(group,el('strong',{},'Tout le groupe'));group.disabled=!available.length;
  const notice=el('p',{class:'fdc-mj-dim','aria-live':'polite'});notice.textContent=missing?missing+' PJ sans fiche liée disponible.':'';
  const selectedFile=el('div',{class:'fdc-mj-file-choice','aria-live':'polite'});
@@ -421,15 +437,15 @@ function render(){
  if(!ctx){body.append(el('p',{},'Ouvre une campagne et attends le chargement des PJ.'));return;}
  dialog.querySelector('#fdcMjLinkCampaign').textContent=ctx.title;
  if(!connected()){showAuth(body);return;}
- dialog.querySelector('#fdcMjLinkTitle').textContent=shareOnly?'Partager au carnet':'Fiches joueurs';
+ dialog.querySelector('#fdcMjLinkTitle').textContent=shareOnly?'Partager au carnet':'Fiches PJ et PNJ';
  if(shareOnly&&view==='delivery'){body.append(deliveryArea(ctx));return;}
  const top=el('div',{class:'fdc-mj-actions'});
  top.append(el('span',{class:'fdc-mj-dim'},'Administrateur : '+username),button('Actualiser',async()=>{errorText='';setMessage('Actualisation…');try{await fetchDirectory();await refreshLinked({force:true});}catch(e){errorText=e.message;}render();}),button('Déconnexion',signOut));
  const tabs=el('div',{class:'fdc-mj-tabs',role:'group','aria-label':'Liaison joueurs'});for(const [id,label] of [['links','Rattachements'],['delivery','Envoyer au carnet']]){const tab=button(label,()=>{view=id;errorText='';render();},'small');tab.setAttribute('aria-pressed',String(view===id));tabs.append(tab);}body.append(top,tabs);
  if(view==='delivery'){body.append(deliveryArea(ctx));return;}
- body.append(el('p',{class:'fdc-mj-dim'},'Rattache manuellement les fiches des joueurs. Les valeurs en ligne sont affichées séparément de tes fiches MJ. Tes campagnes ne sont pas modifiées. Les liaisons sont conservées sur cet appareil.'));
+ body.append(el('p',{class:'fdc-mj-dim'},'Rattache manuellement les fiches des joueurs (PJ) et tes fiches administrateur (PNJ). Les valeurs en ligne sont affichées séparément de tes fiches MJ. Tes campagnes ne sont pas modifiées. Les liaisons sont conservées sur cet appareil.'));
  const filters=el('label',{class:'fdc-mj-filter'});const toggle=el('input',{type:'checkbox'});toggle.checked=showAll;toggle.addEventListener('change',()=>{showAll=toggle.checked;render();});filters.append(toggle,el('span',{},'Voir toutes les fiches (autres campagnes comprises)'));body.append(filters);
- if(!ctx.pjs.length)body.append(el('p',{},'Aucun PJ dans cette campagne.'));
+ if(!ctx.pjs.length)body.append(el('p',{},'Aucun PJ ni PNJ dans cette campagne.'));
  else ctx.pjs.forEach(p=>body.append(rowFor(ctx,p)));
  if(!directory.some(d=>showAll||campaignMatches(ctx,d)))body.append(el('p',{class:'fdc-mj-dim'},'Aucune fiche correspondante. Tu peux afficher toutes les fiches et choisir manuellement.'));
 }
@@ -437,7 +453,7 @@ async function open({initialView='links',file=null,source=''}={}){
  if(dialog?.open)return;
  errorText='';showAll=false;view=initialView==='delivery'?'delivery':'links';shareOnly=view==='delivery';deliveryFile=file;deliverySource=source;
  dialog=el('dialog',{class:'fdc-mj-link-dialog','aria-labelledby':'fdcMjLinkTitle'});
- const head=el('header',{class:'fdc-mj-link-head'}), titles=el('div');titles.append(el('h2',{id:'fdcMjLinkTitle'},shareOnly?'Partager au carnet':'Fiches joueurs'),el('p',{id:'fdcMjLinkCampaign',class:'fdc-mj-dim'}));
+ const head=el('header',{class:'fdc-mj-link-head'}), titles=el('div');titles.append(el('h2',{id:'fdcMjLinkTitle'},shareOnly?'Partager au carnet':'Fiches PJ et PNJ'),el('p',{id:'fdcMjLinkCampaign',class:'fdc-mj-dim'}));
  const close=button('Fermer',()=>{if(!uploading)dialog.close();});head.append(titles,close);
  const body=el('div',{id:'fdcMjLinkBody',class:'fdc-mj-link-body'}), status=el('div',{id:'fdcMjLinkStatus',role:'status','aria-live':'polite',class:'fdc-mj-link-status'});
  dialog.append(head,body,status);document.body.append(dialog);dialog.addEventListener('cancel',e=>{if(uploading)e.preventDefault();});const created=dialog;dialog.addEventListener('close',()=>{created.remove();if(dialog===created){dialog=null;deliveryFile=null;deliverySource='';}});
@@ -447,7 +463,7 @@ async function open({initialView='links',file=null,source=''}={}){
 function install(){
  restoreAuth();
  const host=document.querySelector('#combat > .head .actions');if(!host||$('fdcMjLinkButton'))return;
- const b=button('Fiches joueurs',()=>open(),'small fdc-mj-link-button');b.id='fdcMjLinkButton';b.title='Rattacher les fiches Mes personnages FDC et envoyer au carnet';host.prepend(b);
+ const b=button('Fiches PJ et PNJ',()=>open(),'small fdc-mj-link-button');b.id='fdcMjLinkButton';b.title='Rattacher les fiches Mes personnages FDC et envoyer au carnet';host.prepend(b);
  const visualHost=document.querySelector('#visual > .head .actions');if(visualHost&&!$('fdcMjShareButton')){const share=button('Partager',()=>open({initialView:'delivery'}),'small fdc-mj-link-button');share.id='fdcMjShareButton';share.title='Envoyer une image ou un PDF au carnet des PJ';visualHost.prepend(share);}
  installVisualSharing();
  const frame=$('combatFrame');frame?.addEventListener('load',()=>{scheduleBadges();if(connected())refreshLinked({force:true});});
