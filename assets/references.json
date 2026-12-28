@@ -1,0 +1,4020 @@
+{
+  "schemaVersion": 1,
+  "sources": {
+    "2014": {
+      "version": "2014",
+      "srd": "5.1",
+      "url": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Ce travail comprend la documentation tirée du Document de Référence du Système 5.1 (« SRD 5.1 ») par Wizards of the Coast LLC et disponible à l’adresse https://dnd.wizards.com/fr/resources/systems-reference-document. Le SRD 5.1 est distribué en vertu de la licence Creative Commons Attribution 4.0 International disponible à l’adresse https://creativecommons.org/licenses/by/4.0/legalcode.fr.",
+      "adaptation": "Mise en forme, sélection et résumés Fumble Dice Club; aucune affiliation officielle."
+    },
+    "2024": {
+      "version": "2024",
+      "srd": "5.2.1",
+      "url": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Cette œuvre inclut du matériel issu du System Reference Document 5.2.1 (« SRD 5.2.1 ») de Wizards of the Coast LLC, disponible à l’adresse https://www.dndbeyond.com/srd. Le SRD 5.2.1 est régi par la Licence Creative Commons Attribution 4.0 International, disponible à l’adresse https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "adaptation": "Mise en forme, sélection et résumés Fumble Dice Club; aucune affiliation officielle."
+    }
+  },
+  "editions": {
+    "2014": {
+      "armes": [
+        {
+          "id": "armes",
+          "title": "Armes",
+          "lines": [
+            "Portées en mètres. Bonus de maîtrise au jet d’attaque si arme maîtrisée.",
+            "Couverture : table complète.",
+            "Source SRD 5.1, pages 68, 69, 70, 71."
+          ],
+          "tables": [
+            {
+              "headers": [
+                "Catégorie",
+                "Arme",
+                "Prix",
+                "Dégâts",
+                "Poids",
+                "Propriétés"
+              ],
+              "rows": [
+                [
+                  "Armes courantes de corps à corps",
+                  "Bâton de combat",
+                  "2 pa",
+                  "1d6 contondants",
+                  "2 kg",
+                  "Polyvalente (1d8)"
+                ],
+                [
+                  "Armes courantes de corps à corps",
+                  "Dague",
+                  "2 po",
+                  "1d4 perforants",
+                  "500 g",
+                  "Finesse, lancer (portée 6/18), légère"
+                ],
+                [
+                  "Armes courantes de corps à corps",
+                  "Gourdin",
+                  "1 pa",
+                  "1d4 contondants",
+                  "1 kg",
+                  "Légère"
+                ],
+                [
+                  "Armes courantes de corps à corps",
+                  "Hachette",
+                  "5 po",
+                  "1d6 tranchants",
+                  "1 kg",
+                  "Lancer (portée 6/18), légère"
+                ],
+                [
+                  "Armes courantes de corps à corps",
+                  "Javeline",
+                  "5 pa",
+                  "1d6 perforants",
+                  "1 kg",
+                  "Lancer (portée 9/36)"
+                ],
+                [
+                  "Armes courantes de corps à corps",
+                  "Lance",
+                  "1 po",
+                  "1d6 perforants",
+                  "1,5 kg",
+                  "Lancer (portée 6/18), polyvalente (1d8)"
+                ],
+                [
+                  "Armes courantes de corps à corps",
+                  "Marteau léger",
+                  "2 po",
+                  "1d4 contondants",
+                  "1 kg",
+                  "Lancer (portée 6/18), légère"
+                ],
+                [
+                  "Armes courantes de corps à corps",
+                  "Masse d’armes",
+                  "5 po",
+                  "1d6 contondants",
+                  "2 kg",
+                  "—"
+                ],
+                [
+                  "Armes courantes de corps à corps",
+                  "Massue",
+                  "2 pa",
+                  "1d8 contondants",
+                  "5 kg",
+                  "Deux mains"
+                ],
+                [
+                  "Armes courantes de corps à corps",
+                  "Serpe",
+                  "1 po",
+                  "1d4 tranchants",
+                  "1 kg",
+                  "Légère"
+                ],
+                [
+                  "Armes courantes à distance",
+                  "Arbalète légère",
+                  "25 po",
+                  "1d8 perforants",
+                  "2,5 kg",
+                  "Chargement, deux mains, munitions (portée 24/96)"
+                ],
+                [
+                  "Armes courantes à distance",
+                  "Arc court",
+                  "25 po",
+                  "1d6 perforants",
+                  "1 kg",
+                  "Deux mains, munitions (portée 24/96)"
+                ],
+                [
+                  "Armes courantes à distance",
+                  "Fléchette",
+                  "5 pc",
+                  "1d4 perforants",
+                  "125 g",
+                  "Finesse, lancer (portée 6/18)"
+                ],
+                [
+                  "Armes courantes à distance",
+                  "Fronde",
+                  "1 pa",
+                  "1d4 contondants",
+                  "—",
+                  "Munitions (portée 9/36)"
+                ],
+                [
+                  "Armes de guerre de corps à corps",
+                  "Cimeterre",
+                  "25 po",
+                  "1d6 tranchants",
+                  "1,5 kg",
+                  "Finesse, légère"
+                ],
+                [
+                  "Armes de guerre de corps à corps",
+                  "Coutille",
+                  "20 po",
+                  "1d10 tranchants",
+                  "3 kg",
+                  "Allonge, deux mains, lourde"
+                ],
+                [
+                  "Armes de guerre de corps à corps",
+                  "Épée à deux mains",
+                  "50 po",
+                  "2d6 tranchants",
+                  "3 kg",
+                  "Deux mains, lourde"
+                ],
+                [
+                  "Armes de guerre de corps à corps",
+                  "Épée courte",
+                  "10 po",
+                  "1d6 perforants",
+                  "1 kg",
+                  "Finesse, légère"
+                ],
+                [
+                  "Armes de guerre de corps à corps",
+                  "Épée longue",
+                  "15 po",
+                  "1d8 tranchants",
+                  "1,5 kg",
+                  "Polyvalente (1d10)"
+                ],
+                [
+                  "Armes de guerre de corps à corps",
+                  "Fléau d’armes",
+                  "10 po",
+                  "1d8 contondants",
+                  "1 kg",
+                  "—"
+                ],
+                [
+                  "Armes de guerre de corps à corps",
+                  "Fouet",
+                  "2 po",
+                  "1d4 tranchants",
+                  "1,5 kg",
+                  "Allonge, finesse"
+                ],
+                [
+                  "Armes de guerre de corps à corps",
+                  "Hache à deux mains",
+                  "30 po",
+                  "1d12 tranchants",
+                  "3,5 kg",
+                  "Deux mains, lourde"
+                ],
+                [
+                  "Armes de guerre de corps à corps",
+                  "Hache d’armes",
+                  "10 po",
+                  "1d8 tranchants",
+                  "2 kg",
+                  "Polyvalente (1d10)"
+                ],
+                [
+                  "Armes de guerre de corps à corps",
+                  "Hallebarde",
+                  "20 po",
+                  "1d10 tranchants",
+                  "3 kg",
+                  "Allonge, deux mains, lourde"
+                ],
+                [
+                  "Armes de guerre de corps à corps",
+                  "Lance d’arçon",
+                  "10 po",
+                  "1d12 perforants",
+                  "3 kg",
+                  "Allonge, spéciale"
+                ],
+                [
+                  "Armes de guerre de corps à corps",
+                  "Maillet d’armes",
+                  "10 po",
+                  "2d6 contondants",
+                  "5 kg",
+                  "Deux mains, lourde"
+                ],
+                [
+                  "Armes de guerre de corps à corps",
+                  "Marteau de guerre",
+                  "15 po",
+                  "1d8 contondants",
+                  "1 kg",
+                  "Polyvalente (1d10)"
+                ],
+                [
+                  "Armes de guerre de corps à corps",
+                  "Morgenstern",
+                  "15 po",
+                  "1d8 perforants",
+                  "2 kg",
+                  "—"
+                ],
+                [
+                  "Armes de guerre de corps à corps",
+                  "Pic de guerre",
+                  "5 po",
+                  "1d8 perforants",
+                  "1 kg",
+                  "—"
+                ],
+                [
+                  "Armes de guerre de corps à corps",
+                  "Pique",
+                  "5 po",
+                  "1d10 perforants",
+                  "9 kg",
+                  "Allonge, deux mains, lourde"
+                ],
+                [
+                  "Armes de guerre de corps à corps",
+                  "Rapière",
+                  "25 po",
+                  "1d8 perforants",
+                  "1 kg",
+                  "Finesse"
+                ],
+                [
+                  "Armes de guerre de corps à corps",
+                  "Trident",
+                  "5 po",
+                  "1d6 perforants",
+                  "2 kg",
+                  "Lancer (portée 6/18), polyvalente (1d8)"
+                ],
+                [
+                  "Armes de guerre à distance",
+                  "Arbalète de poing",
+                  "75 po",
+                  "1d6 perforants",
+                  "1,5 kg",
+                  "Chargement, légère, munitions (portée 9/36)"
+                ],
+                [
+                  "Armes de guerre à distance",
+                  "Arbalète lourde",
+                  "50 po",
+                  "1d10 perforants",
+                  "9 kg",
+                  "Chargement, deux mains, lourde, munitions (portée 30/120)"
+                ],
+                [
+                  "Armes de guerre à distance",
+                  "Arc long",
+                  "50 po",
+                  "1d8 perforants",
+                  "1 kg",
+                  "Deux mains, lourde, munitions (portée 45/180)"
+                ],
+                [
+                  "Armes de guerre à distance",
+                  "Filet",
+                  "1 po",
+                  "—",
+                  "1,5 kg",
+                  "Lancer (portée 1,5/4,5), spéciale"
+                ],
+                [
+                  "Armes de guerre à distance",
+                  "Sarbacane",
+                  "10 po",
+                  "1 perforant",
+                  "500 g",
+                  "Chargement, munitions (portée 7,5/30)"
+                ]
+              ]
+            }
+          ],
+          "pages": [
+            68,
+            69,
+            70,
+            71
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=68",
+          "coverage": "table complète"
+        }
+      ],
+      "armures": [
+        {
+          "id": "armures",
+          "title": "Armures et boucliers",
+          "lines": [
+            "Si Force insuffisante pour une armure qui la requiert, vitesse −3 m. Un seul bouclier. Armure non maîtrisée : désavantage des jets utilisant Force/Dextérité, sorts impossibles.",
+            "Couverture : table complète.",
+            "Source SRD 5.1, pages 67, 68."
+          ],
+          "tables": [
+            {
+              "headers": [
+                "Catégorie",
+                "Nom",
+                "Prix",
+                "CA",
+                "Force min.",
+                "Désav. discrétion",
+                "Poids",
+                "Enfiler",
+                "Retirer"
+              ],
+              "rows": [
+                [
+                  "Légère",
+                  "Matelassée",
+                  "5 po",
+                  "11 + Dex",
+                  "—",
+                  "Oui",
+                  "4 kg",
+                  "1 min",
+                  "1 min"
+                ],
+                [
+                  "Légère",
+                  "Cuir",
+                  "10 po",
+                  "11 + Dex",
+                  "—",
+                  "Non",
+                  "5 kg",
+                  "1 min",
+                  "1 min"
+                ],
+                [
+                  "Légère",
+                  "Cuir clouté",
+                  "45 po",
+                  "12 + Dex",
+                  "—",
+                  "Non",
+                  "6,5 kg",
+                  "1 min",
+                  "1 min"
+                ],
+                [
+                  "Intermédiaire",
+                  "Peaux",
+                  "10 po",
+                  "12 + Dex (max +2)",
+                  "—",
+                  "Non",
+                  "6 kg",
+                  "5 min",
+                  "1 min"
+                ],
+                [
+                  "Intermédiaire",
+                  "Chemise de mailles",
+                  "50 po",
+                  "13 + Dex (max +2)",
+                  "—",
+                  "Non",
+                  "10 kg",
+                  "5 min",
+                  "1 min"
+                ],
+                [
+                  "Intermédiaire",
+                  "Écailles",
+                  "50 po",
+                  "14 + Dex (max +2)",
+                  "—",
+                  "Oui",
+                  "22,5 kg",
+                  "5 min",
+                  "1 min"
+                ],
+                [
+                  "Intermédiaire",
+                  "Cuirasse",
+                  "400 po",
+                  "14 + Dex (max +2)",
+                  "—",
+                  "Non",
+                  "10 kg",
+                  "5 min",
+                  "1 min"
+                ],
+                [
+                  "Intermédiaire",
+                  "Demi-plate",
+                  "750 po",
+                  "15 + Dex (max +2)",
+                  "—",
+                  "Oui",
+                  "20 kg",
+                  "5 min",
+                  "1 min"
+                ],
+                [
+                  "Lourde",
+                  "Broigne",
+                  "30 po",
+                  "14",
+                  "—",
+                  "Oui",
+                  "20 kg",
+                  "10 min",
+                  "5 min"
+                ],
+                [
+                  "Lourde",
+                  "Cotte de mailles",
+                  "75 po",
+                  "16",
+                  "13",
+                  "Oui",
+                  "27,5 kg",
+                  "10 min",
+                  "5 min"
+                ],
+                [
+                  "Lourde",
+                  "Clibanion",
+                  "200 po",
+                  "17",
+                  "15",
+                  "Oui",
+                  "30 kg",
+                  "10 min",
+                  "5 min"
+                ],
+                [
+                  "Lourde",
+                  "Harnois",
+                  "1 500 po",
+                  "18",
+                  "15",
+                  "Oui",
+                  "32,5 kg",
+                  "10 min",
+                  "5 min"
+                ],
+                [
+                  "Bouclier",
+                  "Bouclier",
+                  "10 po",
+                  "+2",
+                  "—",
+                  "Non",
+                  "3 kg",
+                  "1 action",
+                  "1 action"
+                ]
+              ]
+            }
+          ],
+          "pages": [
+            67,
+            68
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=67",
+          "coverage": "table complète"
+        }
+      ],
+      "equipement": [
+        {
+          "id": "equipement",
+          "title": "Matériel d’aventurier",
+          "lines": [
+            "Sélection de matériel couramment utilisé ; catalogue complet aux pages indiquées.",
+            "Couverture : sélection.",
+            "Source SRD 5.1, pages 74, 75."
+          ],
+          "tables": [
+            {
+              "headers": [
+                "Objet",
+                "Prix",
+                "Poids"
+              ],
+              "rows": [
+                [
+                  "Sac à dos",
+                  "2 po",
+                  "2,5 kg"
+                ],
+                [
+                  "Torche",
+                  "1 pc",
+                  "0,5 kg"
+                ],
+                [
+                  "Rations (jour)",
+                  "5 pa",
+                  "1 kg"
+                ],
+                [
+                  "Trousse de soins",
+                  "5 po",
+                  "1,5 kg"
+                ],
+                [
+                  "Cadenas",
+                  "10 po",
+                  "0,5 kg"
+                ],
+                [
+                  "Pied-de-biche",
+                  "2 po",
+                  "2,5 kg"
+                ],
+                [
+                  "Grappin",
+                  "2 po",
+                  "2 kg"
+                ],
+                [
+                  "Menottes",
+                  "2 po",
+                  "3 kg"
+                ],
+                [
+                  "Matériel d’escalade",
+                  "25 po",
+                  "6 kg"
+                ],
+                [
+                  "Eau bénite",
+                  "25 po",
+                  "0,5 kg"
+                ],
+                [
+                  "Antidote",
+                  "50 po",
+                  "—"
+                ],
+                [
+                  "Potion de guérison",
+                  "50 po",
+                  "0,25 kg"
+                ],
+                [
+                  "Corde de chanvre (15 m)",
+                  "1 po",
+                  "5 kg"
+                ],
+                [
+                  "Corde de soie (15 m)",
+                  "10 po",
+                  "2,5 kg"
+                ]
+              ]
+            }
+          ],
+          "pages": [
+            74,
+            75
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=74",
+          "coverage": "sélection"
+        },
+        {
+          "id": "monnaie",
+          "title": "Monnaies",
+          "lines": [
+            "Conversions du système.",
+            "Couverture : table complète.",
+            "Source SRD 5.1, pages 66."
+          ],
+          "tables": [
+            {
+              "headers": [
+                "Monnaie",
+                "Valeur en cuivre"
+              ],
+              "rows": [
+                [
+                  "pc",
+                  1
+                ],
+                [
+                  "pa",
+                  10
+                ],
+                [
+                  "pe",
+                  50
+                ],
+                [
+                  "po",
+                  100
+                ],
+                [
+                  "pp",
+                  1000
+                ]
+              ]
+            }
+          ],
+          "pages": [
+            66
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=66",
+          "coverage": "table complète"
+        },
+        {
+          "id": "outils",
+          "title": "Outils — index",
+          "lines": [
+            "Consulter la référence officielle ; cette fiche est un index, pas un catalogue exhaustif.",
+            "Couverture : index des pages.",
+            "Source SRD 5.1, pages 76, 77."
+          ],
+          "tables": [
+            {
+              "headers": [
+                "Référence",
+                "Accès"
+              ],
+              "rows": [
+                [
+                  "SRD 5.1, p. 76",
+                  "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=76"
+                ],
+                [
+                  "SRD 5.1, p. 77",
+                  "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=77"
+                ]
+              ]
+            }
+          ],
+          "pages": [
+            76,
+            77
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=76",
+          "coverage": "index des pages"
+        }
+      ],
+      "potions": [
+        {
+          "id": "guerison-0",
+          "title": "Potion de guérison",
+          "lines": [
+            "Rareté : Courante.",
+            "2d4 + 2 PV récupérés immédiatement. Boire ou administrer : action.",
+            "Prix : 50 po."
+          ],
+          "pages": [
+            264,
+            75
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=264",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "guerison-1",
+          "title": "Potion de guérison importante",
+          "lines": [
+            "Rareté : Peu courante.",
+            "4d4 + 4 PV récupérés immédiatement. Boire ou administrer : action.",
+            "Prix : non fixé par le SRD 2014."
+          ],
+          "pages": [
+            264
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=264",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "guerison-2",
+          "title": "Potion de guérison supérieure",
+          "lines": [
+            "Rareté : Rare.",
+            "8d4 + 8 PV récupérés immédiatement. Boire ou administrer : action.",
+            "Prix : non fixé par le SRD 2014."
+          ],
+          "pages": [
+            264
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=264",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "guerison-3",
+          "title": "Potion de guérison suprême",
+          "lines": [
+            "Rareté : Très rare.",
+            "10d4 + 20 PV récupérés immédiatement. Boire ou administrer : action.",
+            "Prix : non fixé par le SRD 2014."
+          ],
+          "pages": [
+            264
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=264",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "agrandissement",
+          "title": "Potion d’agrandissement",
+          "lines": [
+            "Rareté : Peu courante.",
+            "Effet agrandissement du sort Agrandissement/rapetissement : 1d4 heures, sans concentration.",
+            "Prix : non fixé par le SRD 2014."
+          ],
+          "pages": [
+            263
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=263",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "amitie-animaux",
+          "title": "Potion d’amitié avec les animaux",
+          "lines": [
+            "Rareté : Peu courante.",
+            "Permet de lancer Amitié avec les animaux à volonté pendant 1 heure (DD 13).",
+            "Prix : non fixé par le SRD 2014."
+          ],
+          "pages": [
+            263
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=263",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "escalade",
+          "title": "Potion d’escalade",
+          "lines": [
+            "Rareté : Courante.",
+            "1 heure : vitesse d’escalade égale à la vitesse au sol ; avantage aux tests de Force (Athlétisme) d’escalade.",
+            "Prix : non fixé par le SRD 2014."
+          ],
+          "pages": [
+            263
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=263",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "heroisme",
+          "title": "Potion d’héroïsme",
+          "lines": [
+            "Rareté : Rare.",
+            "1 heure : 10 PV temporaires et effet de Bénédiction, sans concentration.",
+            "Prix : non fixé par le SRD 2014."
+          ],
+          "pages": [
+            263
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=263",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "invisibilite",
+          "title": "Potion d’invisibilité",
+          "lines": [
+            "Rareté : Très rare.",
+            "Invisibilité (équipement compris) pendant 1 heure, interrompue en attaquant ou en lançant un sort.",
+            "Prix : non fixé par le SRD 2014."
+          ],
+          "pages": [
+            263
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=263",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "clairvoyance",
+          "title": "Potion de clairvoyance",
+          "lines": [
+            "Rareté : Rare.",
+            "Effet du sort Clairvoyance pendant 10 minutes. Durée et concentration normales du sort selon les règles 2014.",
+            "Prix : non fixé par le SRD 2014."
+          ],
+          "pages": [
+            263
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=263",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "diminution",
+          "title": "Potion de diminution",
+          "lines": [
+            "Rareté : Rare.",
+            "Effet de rapetissement d’Agrandissement/rapetissement pendant 1d4 heures, sans concentration.",
+            "Prix : non fixé par le SRD 2014."
+          ],
+          "pages": [
+            263
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=263",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "force-collines",
+          "title": "Potion de force de géant des collines",
+          "lines": [
+            "Rareté : Peu courante.",
+            "Force fixée à 21 pendant 1 heure ; aucun effet si la Force est déjà supérieure ou égale.",
+            "Prix : non fixé par le SRD 2014."
+          ],
+          "pages": [
+            263
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=263",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "force-givre",
+          "title": "Potion de force de géant du givre",
+          "lines": [
+            "Rareté : Rare.",
+            "Force fixée à 23 pendant 1 heure ; aucun effet si la Force est déjà supérieure ou égale.",
+            "Prix : non fixé par le SRD 2014."
+          ],
+          "pages": [
+            263
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=263",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "force-pierres",
+          "title": "Potion de force de géant des pierres",
+          "lines": [
+            "Rareté : Rare.",
+            "Force fixée à 23 pendant 1 heure ; aucun effet si la Force est déjà supérieure ou égale.",
+            "Prix : non fixé par le SRD 2014."
+          ],
+          "pages": [
+            263
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=263",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "force-feu",
+          "title": "Potion de force de géant du feu",
+          "lines": [
+            "Rareté : Rare.",
+            "Force fixée à 25 pendant 1 heure ; aucun effet si la Force est déjà supérieure ou égale.",
+            "Prix : non fixé par le SRD 2014."
+          ],
+          "pages": [
+            263
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=263",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "force-nuages",
+          "title": "Potion de force de géant des nuages",
+          "lines": [
+            "Rareté : Très rare.",
+            "Force fixée à 27 pendant 1 heure ; aucun effet si la Force est déjà supérieure ou égale.",
+            "Prix : non fixé par le SRD 2014."
+          ],
+          "pages": [
+            263
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=263",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "force-tempetes",
+          "title": "Potion de force de géant des tempêtes",
+          "lines": [
+            "Rareté : Légendaire.",
+            "Force fixée à 29 pendant 1 heure ; aucun effet si la Force est déjà supérieure ou égale.",
+            "Prix : non fixé par le SRD 2014."
+          ],
+          "pages": [
+            263
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=263",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "gazeuse",
+          "title": "Potion de forme gazeuse",
+          "lines": [
+            "Rareté : Rare.",
+            "Forme gazeuse pendant 1 heure sans concentration, révocable par action bonus.",
+            "Prix : non fixé par le SRD 2014."
+          ],
+          "pages": [
+            264
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=264",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "lecture",
+          "title": "Potion de lecture des pensées",
+          "lines": [
+            "Rareté : Rare.",
+            "Détection des pensées (DD 13), durée et concentration normales du sort : jusqu’à 1 minute.",
+            "Prix : non fixé par le SRD 2014."
+          ],
+          "pages": [
+            264
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=264",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "resistance",
+          "title": "Potion de résistance",
+          "lines": [
+            "Rareté : Peu courante.",
+            "1 heure de résistance à un type de dégâts choisi par le MJ : acide, feu, force, foudre, froid, nécrotiques, poison, psychiques, radiants ou tonnerre.",
+            "Prix : non fixé par le SRD 2014."
+          ],
+          "pages": [
+            264
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=264",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "respiration",
+          "title": "Potion de respiration aquatique",
+          "lines": [
+            "Rareté : Peu courante.",
+            "Respirer sous l’eau pendant 1 heure.",
+            "Prix : non fixé par le SRD 2014."
+          ],
+          "pages": [
+            264
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=264",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "vitesse",
+          "title": "Potion de vitesse",
+          "lines": [
+            "Rareté : Très rare.",
+            "Hâte pendant 1 minute, sans concentration. La léthargie de fin du sort s’applique.",
+            "Prix : non fixé par le SRD 2014."
+          ],
+          "pages": [
+            264
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=264",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "vol",
+          "title": "Potion de vol",
+          "lines": [
+            "Rareté : Très rare.",
+            "Vitesse de vol égale à la vitesse de déplacement ; vol stationnaire pendant 1 heure. Chute à expiration si aucun autre moyen de voler.",
+            "Prix : non fixé par le SRD 2014."
+          ],
+          "pages": [
+            264
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=264",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "toxique",
+          "title": "Potion toxique",
+          "lines": [
+            "Rareté : Peu courante.",
+            "3d6 dégâts de poison ; JS Constitution DD 13 ou état Empoisonné. 3d6 poison au début du tour ; nouveau JS en fin de tour, chaque réussite réduit les dégâts suivants de 1d6 jusqu’à 0. Identification révèle le poison.",
+            "Prix : non fixé par le SRD 2014."
+          ],
+          "pages": [
+            264
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=264",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "philtre",
+          "title": "Philtre d’amour",
+          "lines": [
+            "Rareté : Peu courante.",
+            "La première créature aperçue dans les 10 minutes charme le buveur pendant 1 heure ; amour apparent si elle correspond à ses attirances habituelles.",
+            "Prix : non fixé par le SRD 2014."
+          ],
+          "pages": [
+            260
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=260",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "huile-etheree",
+          "title": "Huile éthérée",
+          "lines": [
+            "Rareté : Rare.",
+            "Application 10 minutes : effet de Forme éthérée pendant 1 heure. Une fiole pour taille M ou moins, +1 par catégorie au-dessus.",
+            "Prix : non fixé par le SRD 2014."
+          ],
+          "pages": [
+            256
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=256",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "huile-affutage",
+          "title": "Huile d’affûtage",
+          "lines": [
+            "Rareté : Très rare.",
+            "Application 1 minute : arme perforante/tranchante ou jusqu’à 5 projectiles deviennent magiques, +3 attaques et dégâts pendant 1 heure.",
+            "Prix : non fixé par le SRD 2014."
+          ],
+          "pages": [
+            255
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=255",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "huile-insaisissable",
+          "title": "Huile d’insaisissabilité",
+          "lines": [
+            "Rareté : Peu courante.",
+            "Application 10 minutes : Liberté de mouvement pendant 8 heures ; une fiole pour taille M ou moins, +1 par catégorie au-dessus. Ou répandre sur un carré de 3 m pour l’effet Graisse pendant 8 heures (action).",
+            "Prix : non fixé par le SRD 2014."
+          ],
+          "pages": [
+            255,
+            256
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=255",
+          "coverage": "fiche résumée"
+        }
+      ],
+      "magiques": [
+        {
+          "id": "parchemins",
+          "title": "Parchemins de sort",
+          "lines": [
+            "Le sort doit être accessible par la liste de sorts ; si son niveau dépasse le niveau lançable, test avec caractéristique d’incantation DD 10 + niveau.",
+            "Couverture : table complète.",
+            "Source SRD 5.1, pages 259, 260."
+          ],
+          "tables": [
+            {
+              "headers": [
+                "Niveau",
+                "Rareté",
+                "DD",
+                "Attaque"
+              ],
+              "rows": [
+                [
+                  "Mineur",
+                  "Courante",
+                  13,
+                  5
+                ],
+                [
+                  1,
+                  "Courante",
+                  13,
+                  5
+                ],
+                [
+                  2,
+                  "Peu courante",
+                  13,
+                  5
+                ],
+                [
+                  3,
+                  "Peu courante",
+                  15,
+                  7
+                ],
+                [
+                  4,
+                  "Rare",
+                  15,
+                  7
+                ],
+                [
+                  5,
+                  "Rare",
+                  17,
+                  9
+                ],
+                [
+                  6,
+                  "Très rare",
+                  17,
+                  9
+                ],
+                [
+                  7,
+                  "Très rare",
+                  18,
+                  10
+                ],
+                [
+                  8,
+                  "Très rare",
+                  18,
+                  10
+                ],
+                [
+                  9,
+                  "Légendaire",
+                  19,
+                  11
+                ]
+              ]
+            }
+          ],
+          "pages": [
+            259,
+            260
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=259",
+          "coverage": "table complète"
+        },
+        {
+          "id": "objets-magiques",
+          "title": "Objets magiques — index",
+          "lines": [
+            "Consulter la référence officielle ; cette fiche est un index, pas un catalogue exhaustif.",
+            "Couverture : index des pages.",
+            "Source SRD 5.1, pages 224, 225, 226."
+          ],
+          "tables": [
+            {
+              "headers": [
+                "Référence",
+                "Accès"
+              ],
+              "rows": [
+                [
+                  "SRD 5.1, p. 224",
+                  "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=224"
+                ],
+                [
+                  "SRD 5.1, p. 225",
+                  "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=225"
+                ],
+                [
+                  "SRD 5.1, p. 226",
+                  "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=226"
+                ]
+              ]
+            }
+          ],
+          "pages": [
+            224,
+            225,
+            226
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=224",
+          "coverage": "index des pages"
+        }
+      ],
+      "conditions": [
+        {
+          "id": "conditions",
+          "title": "États",
+          "lines": [
+            "Voir les pages source pour toutes les exceptions (p. ex. pétrification et poison).",
+            "Couverture : résumé des 14 états hors épuisement.",
+            "Source SRD 5.1, pages 397, 398."
+          ],
+          "tables": [
+            {
+              "headers": [
+                "État",
+                "Résumé"
+              ],
+              "rows": [
+                [
+                  "À terre",
+                  "Ramper ou se relever ; désavantage aux attaques ; attaques contre soi : avantage à 1,50 m, sinon désavantage."
+                ],
+                [
+                  "Agrippé",
+                  "Vitesse 0 ; fin si l’agrippeur est neutralisé ou séparation hors de portée."
+                ],
+                [
+                  "Assourdi",
+                  "N’entend pas ; échec automatique aux tests nécessitant l’ouïe."
+                ],
+                [
+                  "Aveuglé",
+                  "Ne voit pas ; échec des tests visuels ; attaques sortantes désavantagées, entrantes avantagées."
+                ],
+                [
+                  "Charmé",
+                  "Ne peut nuire au charmeur ; avantage social pour ce dernier."
+                ],
+                [
+                  "Effrayé",
+                  "Désavantage tests et attaques si source visible ; ne peut volontairement s’en rapprocher."
+                ],
+                [
+                  "Empoisonné",
+                  "Désavantage aux tests de caractéristique et attaques."
+                ],
+                [
+                  "Entravé",
+                  "Vitesse 0 ; attaques sortantes désavantagées, entrantes avantagées ; désavantage JS Dex."
+                ],
+                [
+                  "Étourdi",
+                  "Neutralisé, sans mouvement, parole difficile ; échec automatique JS For/Dex ; attaques entrantes avantagées."
+                ],
+                [
+                  "Inconscient",
+                  "Neutralisé, à terre, objets lâchés ; échec For/Dex ; attaques entrantes avantagées, critiques automatiques à 1,50 m."
+                ],
+                [
+                  "Invisible",
+                  "Invisible sauf sens ou magie appropriés ; attaques sortantes avantagées et entrantes désavantagées."
+                ],
+                [
+                  "Neutralisé",
+                  "Ni actions ni réactions."
+                ],
+                [
+                  "Paralysé",
+                  "Neutralisé, ne bouge ni ne parle ; échec For/Dex ; attaques entrantes avantagées, critiques à 1,50 m."
+                ],
+                [
+                  "Pétrifié",
+                  "Transformation en matière solide ; neutralisé, échec For/Dex, attaques entrantes avantagées ; résistance à tous les dégâts."
+                ]
+              ]
+            }
+          ],
+          "pages": [
+            397,
+            398
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=397",
+          "coverage": "résumé des 14 états hors épuisement"
+        },
+        {
+          "id": "epuisement",
+          "title": "Épuisement",
+          "lines": [
+            "Un repos long avec nourriture et boisson retire un niveau.",
+            "Couverture : table complète.",
+            "Source SRD 5.1, pages 397, 398."
+          ],
+          "tables": [
+            {
+              "headers": [
+                "Niveau",
+                "Effet cumulatif"
+              ],
+              "rows": [
+                [
+                  1,
+                  "Désavantage tests de caractéristique"
+                ],
+                [
+                  2,
+                  "Vitesse divisée par 2"
+                ],
+                [
+                  3,
+                  "Désavantage attaques et JS"
+                ],
+                [
+                  4,
+                  "PV max divisés par 2"
+                ],
+                [
+                  5,
+                  "Vitesse 0"
+                ],
+                [
+                  6,
+                  "Mort"
+                ]
+              ]
+            }
+          ],
+          "pages": [
+            397,
+            398
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=397",
+          "coverage": "table complète"
+        }
+      ],
+      "combat": [
+        {
+          "id": "dd",
+          "title": "Degrés de difficulté",
+          "lines": [
+            "Le test réussit si le total atteint le DD.",
+            "Couverture : table complète.",
+            "Source SRD 5.1, pages 84."
+          ],
+          "tables": [
+            {
+              "headers": [
+                "Tâche",
+                "DD"
+              ],
+              "rows": [
+                [
+                  "Très facile",
+                  5
+                ],
+                [
+                  "Facile",
+                  10
+                ],
+                [
+                  "Modérée",
+                  15
+                ],
+                [
+                  "Difficile",
+                  20
+                ],
+                [
+                  "Très difficile",
+                  25
+                ],
+                [
+                  "Presque impossible",
+                  30
+                ]
+              ]
+            }
+          ],
+          "pages": [
+            84
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=84",
+          "coverage": "table complète"
+        },
+        {
+          "id": "abris",
+          "title": "Abris",
+          "lines": [
+            "Ne pas cumuler les bonus d’abris.",
+            "Couverture : sélection.",
+            "Source SRD 5.1, pages 105."
+          ],
+          "tables": [
+            {
+              "headers": [
+                "Abri",
+                "Effet"
+              ],
+              "rows": [
+                [
+                  "Partiel",
+                  "+2 CA et JS Dextérité"
+                ],
+                [
+                  "Supérieur",
+                  "+5 CA et JS Dextérité"
+                ],
+                [
+                  "Total",
+                  "Pas de ciblage direct à travers l’obstacle"
+                ]
+              ]
+            }
+          ],
+          "pages": [
+            105
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=105",
+          "coverage": "sélection"
+        },
+        {
+          "id": "combat",
+          "title": "Règles de combat — index",
+          "lines": [
+            "Consulter la référence officielle ; cette fiche est un index, pas un catalogue exhaustif.",
+            "Couverture : index des pages.",
+            "Source SRD 5.1, pages 101, 102, 103, 104, 105, 106, 107."
+          ],
+          "tables": [
+            {
+              "headers": [
+                "Référence",
+                "Accès"
+              ],
+              "rows": [
+                [
+                  "SRD 5.1, p. 101",
+                  "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=101"
+                ],
+                [
+                  "SRD 5.1, p. 102",
+                  "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=102"
+                ],
+                [
+                  "SRD 5.1, p. 103",
+                  "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=103"
+                ],
+                [
+                  "SRD 5.1, p. 104",
+                  "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=104"
+                ],
+                [
+                  "SRD 5.1, p. 105",
+                  "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=105"
+                ],
+                [
+                  "SRD 5.1, p. 106",
+                  "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=106"
+                ],
+                [
+                  "SRD 5.1, p. 107",
+                  "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=107"
+                ]
+              ]
+            }
+          ],
+          "pages": [
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=101",
+          "coverage": "index des pages"
+        }
+      ],
+      "dangers": [
+        {
+          "id": "chutes",
+          "title": "Chutes",
+          "lines": [
+            "À l’arrivée, état À terre sauf si la chute n’inflige aucun dégât.",
+            "Couverture : sélection.",
+            "Source SRD 5.1, pages 94."
+          ],
+          "tables": [
+            {
+              "headers": [
+                "Distance",
+                "Dégâts"
+              ],
+              "rows": [
+                [
+                  "3 m",
+                  "1d6 contondants"
+                ],
+                [
+                  "Par tranche de 3 m",
+                  "+1d6"
+                ],
+                [
+                  "60 m ou plus",
+                  "Maximum 20d6"
+                ]
+              ]
+            }
+          ],
+          "pages": [
+            94
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=94",
+          "coverage": "sélection"
+        },
+        {
+          "id": "pieges",
+          "title": "Pièges — jeu",
+          "lines": [
+            "Exclusivement des mécaniques de jeu. Voir la source pour d’autres exemples.",
+            "Couverture : sélection.",
+            "Source SRD 5.1, pages 214, 215, 216, 217."
+          ],
+          "tables": [
+            {
+              "headers": [
+                "Piège fictif",
+                "Détection (jeu)",
+                "Désarmement (jeu)",
+                "Effets (jeu)"
+              ],
+              "rows": [
+                [
+                  "Aiguille empoisonnée",
+                  "Investigation DD20",
+                  "Dextérité DD15 (outils de voleur)",
+                  "1 perforant + 2d10 poison ; JS Con DD15 contre état Empoisonné 1 h"
+                ]
+              ]
+            }
+          ],
+          "pages": [
+            214,
+            215,
+            216,
+            217
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=214",
+          "coverage": "sélection"
+        },
+        {
+          "id": "poisons",
+          "title": "Poisons — jeu",
+          "lines": [
+            "Exclusivement des mécaniques du jeu de rôle. Sélection, voir la source pour les cas particuliers.",
+            "Couverture : sélection.",
+            "Source SRD 5.1, pages 223, 224."
+          ],
+          "tables": [
+            {
+              "headers": [
+                "Poison fictif",
+                "Prix (jeu)",
+                "JS Con DD",
+                "Effet (jeu)"
+              ],
+              "rows": [
+                [
+                  "Essence éthérée",
+                  "300 po",
+                  "15",
+                  "Empoisonné + inconscient (8 h)"
+                ],
+                [
+                  "Fumées d’othur",
+                  "500 po",
+                  "13",
+                  "3d6 puis 1d6 aux nouveaux échecs ; fin après 3 réussites"
+                ],
+                [
+                  "Huile de taggit",
+                  "400 po",
+                  "13",
+                  "Empoisonné + inconscient (24 h)"
+                ],
+                [
+                  "Larmes de minuit",
+                  "1500 po",
+                  "17",
+                  "9d6 à minuit, moitié si réussite"
+                ],
+                [
+                  "Malice",
+                  "250 po",
+                  "15",
+                  "Empoisonné + aveuglé (1 h)"
+                ],
+                [
+                  "Mucus de rampant",
+                  "200 po",
+                  "13",
+                  "Empoisonné + paralysé (1 min), JS en fin de tour"
+                ],
+                [
+                  "Poison de ver pourpre",
+                  "2000 po",
+                  "21",
+                  "10d6, moitié si réussite"
+                ],
+                [
+                  "Poison de vouivre",
+                  "1200 po",
+                  "14",
+                  "7d6, moitié si réussite"
+                ],
+                [
+                  "Sang d’assassin",
+                  "150 po",
+                  "10",
+                  "1d12 et empoisonné 24 h ; moitié dégâts si réussite"
+                ],
+                [
+                  "Sérum de vérité",
+                  "150 po",
+                  "11",
+                  "Empoisonné 1 h ; ne peut mentir sciemment"
+                ],
+                [
+                  "Venin de serpent",
+                  "200 po",
+                  "11",
+                  "3d6, moitié si réussite"
+                ]
+              ]
+            }
+          ],
+          "pages": [
+            223,
+            224
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=223",
+          "coverage": "sélection"
+        }
+      ],
+      "services": [
+        {
+          "id": "services",
+          "title": "Services et transports",
+          "lines": [
+            "Sélection de tarifs. Voir pages officielles pour les autres dépenses.",
+            "Couverture : sélection.",
+            "Source SRD 5.1, pages 77, 78, 79, 80."
+          ],
+          "tables": [
+            {
+              "headers": [
+                "Service",
+                "Prix"
+              ],
+              "rows": [
+                [
+                  "Banquet/personne",
+                  "10 po"
+                ],
+                [
+                  "Chope de bière",
+                  "4 pc"
+                ],
+                [
+                  "Pain",
+                  "2 pc"
+                ],
+                [
+                  "Auberge modeste (jour)",
+                  "5 pa"
+                ],
+                [
+                  "Repas modeste (jour)",
+                  "3 pa"
+                ],
+                [
+                  "Employé non qualifié (jour)",
+                  "2 pa"
+                ],
+                [
+                  "Employé qualifié (jour)",
+                  "2 po"
+                ]
+              ]
+            }
+          ],
+          "pages": [
+            77,
+            78,
+            79,
+            80
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_FR.pdf#page=77",
+          "coverage": "sélection"
+        }
+      ],
+      "tables": []
+    },
+    "2024": {
+      "armes": [
+        {
+          "id": "armes",
+          "title": "Armes",
+          "lines": [
+            "Botte réservée aux personnages qui disposent de la maîtrise correspondante. Portées en mètres.",
+            "Couverture : table complète.",
+            "Source SRD 5.2.1, pages 95, 96, 97."
+          ],
+          "tables": [
+            {
+              "headers": [
+                "Catégorie",
+                "Arme",
+                "Dégâts",
+                "Propriétés",
+                "Botte",
+                "Poids",
+                "Prix"
+              ],
+              "rows": [
+                [
+                  "Armes courantes de corps à corps",
+                  "Bâton de combat",
+                  "1d6 contondants",
+                  "Polyvalente (1d8)",
+                  "Renversement",
+                  "2 kg",
+                  "2 pa"
+                ],
+                [
+                  "Armes courantes de corps à corps",
+                  "Dague",
+                  "1d4 perforants",
+                  "Finesse, Lancer (portée 6/18), Légère",
+                  "Coup double",
+                  "0,5 kg",
+                  "2 po"
+                ],
+                [
+                  "Armes courantes de corps à corps",
+                  "Gourdin",
+                  "1d4 contondants",
+                  "Légère",
+                  "Ralentissement",
+                  "1 kg",
+                  "1 pa"
+                ],
+                [
+                  "Armes courantes de corps à corps",
+                  "Hachette",
+                  "1d6 tranchants",
+                  "Lancer (portée 6/18), Légère",
+                  "Ouverture",
+                  "1 kg",
+                  "5 po"
+                ],
+                [
+                  "Armes courantes de corps à corps",
+                  "Javeline",
+                  "1d6 perforants",
+                  "Lancer (portée 9/36)",
+                  "Ralentissement",
+                  "1 kg",
+                  "5 pa"
+                ],
+                [
+                  "Armes courantes de corps à corps",
+                  "Lance",
+                  "1d6 perforants",
+                  "Lancer (portée 6/18), Polyvalente (1d8)",
+                  "Sape",
+                  "1,5 kg",
+                  "1 po"
+                ],
+                [
+                  "Armes courantes de corps à corps",
+                  "Marteau léger",
+                  "1d4 contondants",
+                  "Lancer (portée 6/18), Légère",
+                  "Coup double",
+                  "1 kg",
+                  "2 po"
+                ],
+                [
+                  "Armes courantes de corps à corps",
+                  "Masse d’armes",
+                  "1d6 contondants",
+                  "—",
+                  "Sape",
+                  "2 kg",
+                  "5 po"
+                ],
+                [
+                  "Armes courantes de corps à corps",
+                  "Massue",
+                  "1d8 contondants",
+                  "Deux mains",
+                  "Poussée",
+                  "5 kg",
+                  "2 pa"
+                ],
+                [
+                  "Armes courantes de corps à corps",
+                  "Serpe",
+                  "1d4 tranchants",
+                  "Légère",
+                  "Coup double",
+                  "1 kg",
+                  "1 po"
+                ],
+                [
+                  "Armes courantes à distance",
+                  "Arbalète légère",
+                  "1d8 perforants",
+                  "Chargement, Deux mains, Munitions (portée 24/96 ; carreaux)",
+                  "Ralentissement",
+                  "2,5 kg",
+                  "25 po"
+                ],
+                [
+                  "Armes courantes à distance",
+                  "Arc court",
+                  "1d6 perforants",
+                  "Deux mains, Munitions (portée 24/96 ; flèches)",
+                  "Ouverture",
+                  "1 kg",
+                  "25 po"
+                ],
+                [
+                  "Armes courantes à distance",
+                  "Fléchette",
+                  "1d4 perforants",
+                  "Finesse, Lancer (portée 6/18)",
+                  "Ouverture",
+                  "125 g",
+                  "5 pc"
+                ],
+                [
+                  "Armes courantes à distance",
+                  "Fronde",
+                  "1d4 contondants",
+                  "Munitions (portée 9/36 ; billes)",
+                  "Ralentissement",
+                  "—",
+                  "1 pa"
+                ],
+                [
+                  "Armes de guerre de corps à corps",
+                  "Cimeterre",
+                  "1d6 tranchants",
+                  "Finesse, Légère",
+                  "Coup double",
+                  "1,5 kg",
+                  "25 po"
+                ],
+                [
+                  "Armes de guerre de corps à corps",
+                  "Coutille",
+                  "1d10 tranchants",
+                  "Allonge, Deux mains, Lourde",
+                  "Écorchure",
+                  "3 kg",
+                  "20 po"
+                ],
+                [
+                  "Armes de guerre de corps à corps",
+                  "Épée à deux mains",
+                  "2d6 tranchants",
+                  "Deux mains, Lourde",
+                  "Écorchure",
+                  "3 kg",
+                  "50 po"
+                ],
+                [
+                  "Armes de guerre de corps à corps",
+                  "Épée courte",
+                  "1d6 perforants",
+                  "Finesse, Légère",
+                  "Ouverture",
+                  "1 kg",
+                  "10 po"
+                ],
+                [
+                  "Armes de guerre de corps à corps",
+                  "Épée longue",
+                  "1d8 tranchants",
+                  "Polyvalente (1d10)",
+                  "Sape",
+                  "1,5 kg",
+                  "15 po"
+                ],
+                [
+                  "Armes de guerre de corps à corps",
+                  "Fléau d’armes",
+                  "1d8 contondants",
+                  "—",
+                  "Sape",
+                  "1 kg",
+                  "10 po"
+                ],
+                [
+                  "Armes de guerre de corps à corps",
+                  "Fouet",
+                  "1d4 tranchants",
+                  "Allonge, Finesse",
+                  "Ralentissement",
+                  "1,5 kg",
+                  "2 po"
+                ],
+                [
+                  "Armes de guerre de corps à corps",
+                  "Hache à deux mains",
+                  "1d12 tranchants",
+                  "Deux mains, Lourde",
+                  "Enchaînement",
+                  "3,5 kg",
+                  "30 po"
+                ],
+                [
+                  "Armes de guerre de corps à corps",
+                  "Hache d’armes",
+                  "1d8 tranchants",
+                  "Polyvalente (1d10)",
+                  "Renversement",
+                  "2 kg",
+                  "10 po"
+                ],
+                [
+                  "Armes de guerre de corps à corps",
+                  "Hallebarde",
+                  "1d10 tranchants",
+                  "Allonge, Deux mains, Lourde",
+                  "Enchaînement",
+                  "3 kg",
+                  "20 po"
+                ],
+                [
+                  "Armes de guerre de corps à corps",
+                  "Lance d’arçon",
+                  "1d10 perforants",
+                  "Allonge, Deux mains (sauf à cheval), Lourde",
+                  "Renversement",
+                  "3 kg",
+                  "10 po"
+                ],
+                [
+                  "Armes de guerre de corps à corps",
+                  "Maillet d’armes",
+                  "2d6 contondants",
+                  "Deux mains, Lourde",
+                  "Renversement",
+                  "5 kg",
+                  "10 po"
+                ],
+                [
+                  "Armes de guerre de corps à corps",
+                  "Marteau de guerre",
+                  "1d8 contondants",
+                  "Polyvalente (1d10)",
+                  "Poussée",
+                  "2,5 kg",
+                  "15 po"
+                ],
+                [
+                  "Armes de guerre de corps à corps",
+                  "Morgenstern",
+                  "1d8 perforants",
+                  "—",
+                  "Sape",
+                  "2 kg",
+                  "15 po"
+                ],
+                [
+                  "Armes de guerre de corps à corps",
+                  "Pic de guerre",
+                  "1d8 perforants",
+                  "Polyvalente (1d10)",
+                  "Sape",
+                  "1 kg",
+                  "5 po"
+                ],
+                [
+                  "Armes de guerre de corps à corps",
+                  "Pique",
+                  "1d10 perforants",
+                  "Allonge, Deux mains, Lourde",
+                  "Poussée",
+                  "9 kg",
+                  "5 po"
+                ],
+                [
+                  "Armes de guerre de corps à corps",
+                  "Rapière",
+                  "1d8 perforants",
+                  "Finesse",
+                  "Ouverture",
+                  "1 kg",
+                  "25 po"
+                ],
+                [
+                  "Armes de guerre de corps à corps",
+                  "Trident",
+                  "1d8 perforants",
+                  "Lancer (portée 6/18), Polyvalente (1d10)",
+                  "Renversement",
+                  "2 kg",
+                  "5 po"
+                ],
+                [
+                  "Armes de guerre à distance",
+                  "Arbalète de poing",
+                  "1d6 perforants",
+                  "Chargement, Légère, Munitions (portée 9/36 ; carreaux)",
+                  "Ouverture",
+                  "1,5 kg",
+                  "75 po"
+                ],
+                [
+                  "Armes de guerre à distance",
+                  "Arbalète lourde",
+                  "1d10 perforants",
+                  "Chargement, Deux mains, Lourde, Munitions (portée 30/120 ; carreaux)",
+                  "Poussée",
+                  "9 kg",
+                  "50 po"
+                ],
+                [
+                  "Armes de guerre à distance",
+                  "Arc long",
+                  "1d8 perforants",
+                  "Deux mains, Lourde, Munitions (portée 45/180 ; flèches)",
+                  "Ralentissement",
+                  "1 kg",
+                  "50 po"
+                ],
+                [
+                  "Armes de guerre à distance",
+                  "Mousquet",
+                  "1d12 perforants",
+                  "Chargement, Deux mains, Munitions (portée 12/36 ; balles)",
+                  "Ralentissement",
+                  "5 kg",
+                  "500 po"
+                ],
+                [
+                  "Armes de guerre à distance",
+                  "Pistolet",
+                  "1d10 perforants",
+                  "Chargement, Munitions (portée 9/27 ; balles)",
+                  "Ouverture",
+                  "1,5 kg",
+                  "250 po"
+                ],
+                [
+                  "Armes de guerre à distance",
+                  "Sarbacane",
+                  "1 perforant",
+                  "Chargement, Munitions (portée 7,50/30 ; dards)",
+                  "Ouverture",
+                  "0,5 kg",
+                  "10 po"
+                ]
+              ]
+            }
+          ],
+          "pages": [
+            95,
+            96,
+            97
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=95",
+          "coverage": "table complète"
+        }
+      ],
+      "armures": [
+        {
+          "id": "armures",
+          "title": "Armures et boucliers",
+          "lines": [
+            "Si Force insuffisante pour une armure qui la requiert, vitesse −3 m. Un seul bouclier. Le +2 du bouclier demande la formation correspondante.",
+            "Couverture : table complète.",
+            "Source SRD 5.2.1, pages 98."
+          ],
+          "tables": [
+            {
+              "headers": [
+                "Catégorie",
+                "Nom",
+                "Prix",
+                "CA",
+                "Force min.",
+                "Désav. discrétion",
+                "Poids",
+                "Enfiler",
+                "Retirer"
+              ],
+              "rows": [
+                [
+                  "Légère",
+                  "Matelassée",
+                  "5 po",
+                  "11 + Dex",
+                  "—",
+                  "Oui",
+                  "4 kg",
+                  "1 min",
+                  "1 min"
+                ],
+                [
+                  "Légère",
+                  "Cuir",
+                  "10 po",
+                  "11 + Dex",
+                  "—",
+                  "Non",
+                  "5 kg",
+                  "1 min",
+                  "1 min"
+                ],
+                [
+                  "Légère",
+                  "Cuir clouté",
+                  "45 po",
+                  "12 + Dex",
+                  "—",
+                  "Non",
+                  "6,5 kg",
+                  "1 min",
+                  "1 min"
+                ],
+                [
+                  "Intermédiaire",
+                  "Peaux",
+                  "10 po",
+                  "12 + Dex (max +2)",
+                  "—",
+                  "Non",
+                  "6 kg",
+                  "5 min",
+                  "1 min"
+                ],
+                [
+                  "Intermédiaire",
+                  "Chemise de mailles",
+                  "50 po",
+                  "13 + Dex (max +2)",
+                  "—",
+                  "Non",
+                  "10 kg",
+                  "5 min",
+                  "1 min"
+                ],
+                [
+                  "Intermédiaire",
+                  "Écailles",
+                  "50 po",
+                  "14 + Dex (max +2)",
+                  "—",
+                  "Oui",
+                  "22,5 kg",
+                  "5 min",
+                  "1 min"
+                ],
+                [
+                  "Intermédiaire",
+                  "Cuirasse",
+                  "400 po",
+                  "14 + Dex (max +2)",
+                  "—",
+                  "Non",
+                  "10 kg",
+                  "5 min",
+                  "1 min"
+                ],
+                [
+                  "Intermédiaire",
+                  "Demi-plate",
+                  "750 po",
+                  "15 + Dex (max +2)",
+                  "—",
+                  "Oui",
+                  "20 kg",
+                  "5 min",
+                  "1 min"
+                ],
+                [
+                  "Lourde",
+                  "Broigne",
+                  "30 po",
+                  "14",
+                  "—",
+                  "Oui",
+                  "20 kg",
+                  "10 min",
+                  "5 min"
+                ],
+                [
+                  "Lourde",
+                  "Cotte de mailles",
+                  "75 po",
+                  "16",
+                  "13",
+                  "Oui",
+                  "27,5 kg",
+                  "10 min",
+                  "5 min"
+                ],
+                [
+                  "Lourde",
+                  "Clibanion",
+                  "200 po",
+                  "17",
+                  "15",
+                  "Oui",
+                  "30 kg",
+                  "10 min",
+                  "5 min"
+                ],
+                [
+                  "Lourde",
+                  "Harnois",
+                  "1 500 po",
+                  "18",
+                  "15",
+                  "Oui",
+                  "32,5 kg",
+                  "10 min",
+                  "5 min"
+                ],
+                [
+                  "Bouclier",
+                  "Bouclier",
+                  "10 po",
+                  "+2",
+                  "—",
+                  "Non",
+                  "3 kg",
+                  "Utilisation",
+                  "Utilisation"
+                ]
+              ]
+            }
+          ],
+          "pages": [
+            98
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=98",
+          "coverage": "table complète"
+        }
+      ],
+      "equipement": [
+        {
+          "id": "equipement",
+          "title": "Matériel d’aventurier",
+          "lines": [
+            "Sélection de matériel couramment utilisé ; catalogue complet aux pages indiquées.",
+            "Couverture : sélection.",
+            "Source SRD 5.2.1, pages 101."
+          ],
+          "tables": [
+            {
+              "headers": [
+                "Objet",
+                "Prix",
+                "Poids"
+              ],
+              "rows": [
+                [
+                  "Sac à dos",
+                  "2 po",
+                  "2,5 kg"
+                ],
+                [
+                  "Torche",
+                  "1 pc",
+                  "0,5 kg"
+                ],
+                [
+                  "Rations (jour)",
+                  "5 pa",
+                  "1 kg"
+                ],
+                [
+                  "Trousse de soins",
+                  "5 po",
+                  "1,5 kg"
+                ],
+                [
+                  "Cadenas",
+                  "10 po",
+                  "0,5 kg"
+                ],
+                [
+                  "Pied-de-biche",
+                  "2 po",
+                  "2,5 kg"
+                ],
+                [
+                  "Grappin",
+                  "2 po",
+                  "2 kg"
+                ],
+                [
+                  "Menottes",
+                  "2 po",
+                  "3 kg"
+                ],
+                [
+                  "Matériel d’escalade",
+                  "25 po",
+                  "6 kg"
+                ],
+                [
+                  "Eau bénite",
+                  "25 po",
+                  "0,5 kg"
+                ],
+                [
+                  "Antidote",
+                  "50 po",
+                  "—"
+                ],
+                [
+                  "Potion de guérison",
+                  "50 po",
+                  "0,25 kg"
+                ],
+                [
+                  "Corde",
+                  "1 po",
+                  "2,5 kg"
+                ],
+                [
+                  "Parchemin de sort mineur",
+                  "30 po",
+                  "—"
+                ],
+                [
+                  "Parchemin de sort niv. 1",
+                  "50 po",
+                  "—"
+                ]
+              ]
+            }
+          ],
+          "pages": [
+            101
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=101",
+          "coverage": "sélection"
+        },
+        {
+          "id": "monnaie",
+          "title": "Monnaies",
+          "lines": [
+            "Conversions du système.",
+            "Couverture : table complète.",
+            "Source SRD 5.2.1, pages 95."
+          ],
+          "tables": [
+            {
+              "headers": [
+                "Monnaie",
+                "Valeur en cuivre"
+              ],
+              "rows": [
+                [
+                  "pc",
+                  1
+                ],
+                [
+                  "pa",
+                  10
+                ],
+                [
+                  "pe",
+                  50
+                ],
+                [
+                  "po",
+                  100
+                ],
+                [
+                  "pp",
+                  1000
+                ]
+              ]
+            }
+          ],
+          "pages": [
+            95
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=95",
+          "coverage": "table complète"
+        },
+        {
+          "id": "outils",
+          "title": "Outils — index",
+          "lines": [
+            "Consulter la référence officielle ; cette fiche est un index, pas un catalogue exhaustif.",
+            "Couverture : index des pages.",
+            "Source SRD 5.2.1, pages 99, 100."
+          ],
+          "tables": [
+            {
+              "headers": [
+                "Référence",
+                "Accès"
+              ],
+              "rows": [
+                [
+                  "SRD 5.2.1, p. 99",
+                  "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=99"
+                ],
+                [
+                  "SRD 5.2.1, p. 100",
+                  "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=100"
+                ]
+              ]
+            }
+          ],
+          "pages": [
+            99,
+            100
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=99",
+          "coverage": "index des pages"
+        }
+      ],
+      "potions": [
+        {
+          "id": "guerison-0",
+          "title": "Potion de guérison",
+          "lines": [
+            "Rareté : Courante.",
+            "2d4 + 2 PV récupérés immédiatement. Boire ou administrer : action bonus.",
+            "Prix : 50 po."
+          ],
+          "pages": [
+            254,
+            105
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=254",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "guerison-1",
+          "title": "Potion de guérison importante",
+          "lines": [
+            "Rareté : Peu courante.",
+            "4d4 + 4 PV récupérés immédiatement. Boire ou administrer : action bonus.",
+            "Valeur de référence (consommable) : 200 po."
+          ],
+          "pages": [
+            254,
+            217
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=254",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "guerison-2",
+          "title": "Potion de guérison supérieure",
+          "lines": [
+            "Rareté : Rare.",
+            "8d4 + 8 PV récupérés immédiatement. Boire ou administrer : action bonus.",
+            "Valeur de référence (consommable) : 2 000 po."
+          ],
+          "pages": [
+            254,
+            217
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=254",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "guerison-3",
+          "title": "Potion de guérison suprême",
+          "lines": [
+            "Rareté : Très rare.",
+            "10d4 + 20 PV récupérés immédiatement. Boire ou administrer : action bonus.",
+            "Valeur de référence (consommable) : 20 000 po."
+          ],
+          "pages": [
+            254,
+            217
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=254",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "agrandissement",
+          "title": "Potion d’agrandissement",
+          "lines": [
+            "Rareté : Peu courante.",
+            "Effet agrandissement du sort Agrandissement/rapetissement : 10 minutes, sans concentration.",
+            "Valeur de référence (consommable) : 200 po."
+          ],
+          "pages": [
+            253,
+            217
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=253",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "amitie-animaux",
+          "title": "Potion d’amitié avec les animaux",
+          "lines": [
+            "Rareté : Peu courante.",
+            "Permet de lancer Amitié avec les animaux au niveau 3 (DD 13).",
+            "Valeur de référence (consommable) : 200 po."
+          ],
+          "pages": [
+            253,
+            217
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=253",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "escalade",
+          "title": "Potion d’escalade",
+          "lines": [
+            "Rareté : Courante.",
+            "1 heure : vitesse d’escalade égale à la vitesse de déplacement ; avantage aux tests de Force (Athlétisme) d’escalade.",
+            "Valeur de référence (consommable) : 50 po."
+          ],
+          "pages": [
+            253,
+            217
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=253",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "heroisme",
+          "title": "Potion d’héroïsme",
+          "lines": [
+            "Rareté : Rare.",
+            "1 heure : 10 PV temporaires et effet de Bénédiction, sans concentration.",
+            "Valeur de référence (consommable) : 2 000 po."
+          ],
+          "pages": [
+            253,
+            217
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=253",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "invisibilite",
+          "title": "Potion d’invisibilité",
+          "lines": [
+            "Rareté : Rare.",
+            "Invisible pendant 1 heure ; cesse en cas de jet d’attaque, de dégâts infligés ou de sort lancé.",
+            "Valeur de référence (consommable) : 2 000 po."
+          ],
+          "pages": [
+            253,
+            217
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=253",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "clairvoyance",
+          "title": "Potion de clairvoyance",
+          "lines": [
+            "Rareté : Rare.",
+            "Effet du sort Clairvoyance pendant 10 minutes sans concentration.",
+            "Valeur de référence (consommable) : 2 000 po."
+          ],
+          "pages": [
+            253,
+            217
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=253",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "diminution",
+          "title": "Potion de diminution",
+          "lines": [
+            "Rareté : Rare.",
+            "Effet de rapetissement d’Agrandissement/rapetissement pendant 1d4 heures, sans concentration.",
+            "Valeur de référence (consommable) : 2 000 po."
+          ],
+          "pages": [
+            253,
+            217
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=253",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "force-collines",
+          "title": "Potion de force de géant des collines",
+          "lines": [
+            "Rareté : Peu courante.",
+            "Force fixée à 21 pendant 1 heure ; aucun effet si la Force est déjà supérieure ou égale.",
+            "Valeur de référence (consommable) : 200 po."
+          ],
+          "pages": [
+            253,
+            254,
+            217
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=253",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "force-givre",
+          "title": "Potion de force de géant du givre",
+          "lines": [
+            "Rareté : Rare.",
+            "Force fixée à 23 pendant 1 heure ; aucun effet si la Force est déjà supérieure ou égale.",
+            "Valeur de référence (consommable) : 2 000 po."
+          ],
+          "pages": [
+            253,
+            254,
+            217
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=253",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "force-pierres",
+          "title": "Potion de force de géant des pierres",
+          "lines": [
+            "Rareté : Rare.",
+            "Force fixée à 23 pendant 1 heure ; aucun effet si la Force est déjà supérieure ou égale.",
+            "Valeur de référence (consommable) : 2 000 po."
+          ],
+          "pages": [
+            253,
+            254,
+            217
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=253",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "force-feu",
+          "title": "Potion de force de géant du feu",
+          "lines": [
+            "Rareté : Rare.",
+            "Force fixée à 25 pendant 1 heure ; aucun effet si la Force est déjà supérieure ou égale.",
+            "Valeur de référence (consommable) : 2 000 po."
+          ],
+          "pages": [
+            253,
+            254,
+            217
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=253",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "force-nuages",
+          "title": "Potion de force de géant des nuages",
+          "lines": [
+            "Rareté : Très rare.",
+            "Force fixée à 27 pendant 1 heure ; aucun effet si la Force est déjà supérieure ou égale.",
+            "Valeur de référence (consommable) : 20 000 po."
+          ],
+          "pages": [
+            253,
+            254,
+            217
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=253",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "force-tempetes",
+          "title": "Potion de force de géant des tempêtes",
+          "lines": [
+            "Rareté : Légendaire.",
+            "Force fixée à 29 pendant 1 heure ; aucun effet si la Force est déjà supérieure ou égale.",
+            "Valeur de référence (consommable) : 100 000 po."
+          ],
+          "pages": [
+            253,
+            254,
+            217
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=253",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "gazeuse",
+          "title": "Potion de forme gazeuse",
+          "lines": [
+            "Rareté : Rare.",
+            "Forme gazeuse pendant 1 heure sans concentration, révocable par action bonus.",
+            "Valeur de référence (consommable) : 2 000 po."
+          ],
+          "pages": [
+            254,
+            217
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=254",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "lecture",
+          "title": "Potion de lecture des pensées",
+          "lines": [
+            "Rareté : Rare.",
+            "Détection des pensées pendant 10 minutes, DD 13, sans concentration.",
+            "Valeur de référence (consommable) : 2 000 po."
+          ],
+          "pages": [
+            254,
+            217
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=254",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "resistance",
+          "title": "Potion de résistance",
+          "lines": [
+            "Rareté : Peu courante.",
+            "1 heure de résistance à un type de dégâts choisi par le MJ : acide, feu, force, foudre, froid, nécrotiques, poison, psychiques, radiants ou tonnerre.",
+            "Valeur de référence (consommable) : 200 po."
+          ],
+          "pages": [
+            254,
+            217
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=254",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "respiration",
+          "title": "Potion de respiration aquatique",
+          "lines": [
+            "Rareté : Peu courante.",
+            "Respirer sous l’eau pendant 24 heures.",
+            "Valeur de référence (consommable) : 200 po."
+          ],
+          "pages": [
+            254,
+            217
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=254",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "vitesse",
+          "title": "Potion de vitesse",
+          "lines": [
+            "Rareté : Très rare.",
+            "Hâte pendant 1 minute, sans concentration, sans léthargie à la fin.",
+            "Valeur de référence (consommable) : 20 000 po."
+          ],
+          "pages": [
+            254,
+            217
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=254",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "vol",
+          "title": "Potion de vol",
+          "lines": [
+            "Rareté : Très rare.",
+            "Vitesse de vol égale à la vitesse de déplacement ; vol stationnaire pendant 1 heure. Chute à expiration si aucun autre moyen de voler.",
+            "Valeur de référence (consommable) : 20 000 po."
+          ],
+          "pages": [
+            254,
+            217
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=254",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "toxique",
+          "title": "Potion toxique",
+          "lines": [
+            "Rareté : Peu courante.",
+            "4d6 dégâts de poison, puis JS Constitution DD 13 ou état Empoisonné pendant 1 heure. Identification révèle le poison.",
+            "Valeur de référence (consommable) : 200 po."
+          ],
+          "pages": [
+            254,
+            217
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=254",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "philtre",
+          "title": "Philtre d’amour",
+          "lines": [
+            "Rareté : Peu courante.",
+            "La première créature aperçue dans les 10 minutes après ingestion charme le buveur pendant 1 heure.",
+            "Valeur de référence (consommable) : 200 po."
+          ],
+          "pages": [
+            251,
+            217
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=251",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "huile-etheree",
+          "title": "Huile éthérée",
+          "lines": [
+            "Rareté : Rare.",
+            "Application 10 minutes : effet de Forme éthérée pendant 1 heure. Une fiole pour taille M ou moins, +1 par catégorie au-dessus.",
+            "Valeur de référence (consommable) : 2 000 po."
+          ],
+          "pages": [
+            246,
+            217
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=246",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "huile-affutage",
+          "title": "Huile d’affûtage",
+          "lines": [
+            "Rareté : Très rare.",
+            "Application 1 minute : arme de mêlée non magique ou 20 projectiles perforants/tranchants deviennent +3. Le texte 2024 ne fixe pas de durée.",
+            "Valeur de référence (consommable) : 20 000 po."
+          ],
+          "pages": [
+            246,
+            217
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=246",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "huile-insaisissable",
+          "title": "Huile d’insaisissabilité",
+          "lines": [
+            "Rareté : Peu courante.",
+            "Application 10 minutes : Liberté de mouvement pendant 8 heures ; une fiole pour taille M ou moins, +1 par catégorie au-dessus. Ou répandre sur un carré de 3 m pour l’effet Graisse pendant 8 heures (action Magie).",
+            "Valeur de référence (consommable) : 200 po."
+          ],
+          "pages": [
+            246,
+            217
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=246",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "invulnerabilite",
+          "title": "Potion d’invulnérabilité",
+          "lines": [
+            "Rareté : Rare.",
+            "Résistance à tous les dégâts pendant 1 minute.",
+            "Valeur de référence (consommable) : 2 000 po."
+          ],
+          "pages": [
+            253,
+            217
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=253",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "vitalite",
+          "title": "Potion de vitalité",
+          "lines": [
+            "Rareté : Très rare.",
+            "Supprime tous les niveaux d’Épuisement et l’état Empoisonné. Pendant 24 heures, chaque dé de vie dépensé rend le maximum de PV.",
+            "Valeur de référence (consommable) : 20 000 po."
+          ],
+          "pages": [
+            254,
+            217
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=254",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "jouvence",
+          "title": "Élixir de jouvence",
+          "lines": [
+            "Rareté : Très rare.",
+            "Rajeunissement de 1d6 + 6 ans (minimum 13 ans). Après le premier, risque cumulatif de 10 % par élixir de vieillir de 1d6 + 6 ans à la place du rajeunissement.",
+            "Valeur de référence (consommable) : 20 000 po."
+          ],
+          "pages": [
+            239,
+            240,
+            217
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=239",
+          "coverage": "fiche résumée"
+        },
+        {
+          "id": "sante",
+          "title": "Élixir de santé",
+          "lines": [
+            "Rareté : Rare.",
+            "Guérit les contagions magiques et met fin aux états Assourdi, Aveuglé, Empoisonné et Paralysé.",
+            "Valeur de référence (consommable) : 2 000 po."
+          ],
+          "pages": [
+            240,
+            217
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=240",
+          "coverage": "fiche résumée"
+        }
+      ],
+      "magiques": [
+        {
+          "id": "parchemins",
+          "title": "Parchemins de sort",
+          "lines": [
+            "Le sort doit être accessible par la liste de sorts ; si son niveau dépasse le niveau lançable, test avec caractéristique d’incantation DD 10 + niveau.",
+            "Couverture : table complète.",
+            "Source SRD 5.2.1, pages 250, 251."
+          ],
+          "tables": [
+            {
+              "headers": [
+                "Niveau",
+                "Rareté",
+                "DD",
+                "Attaque"
+              ],
+              "rows": [
+                [
+                  "Mineur",
+                  "Courante",
+                  13,
+                  5
+                ],
+                [
+                  1,
+                  "Courante",
+                  13,
+                  5
+                ],
+                [
+                  2,
+                  "Peu courante",
+                  13,
+                  5
+                ],
+                [
+                  3,
+                  "Peu courante",
+                  15,
+                  7
+                ],
+                [
+                  4,
+                  "Rare",
+                  15,
+                  7
+                ],
+                [
+                  5,
+                  "Rare",
+                  17,
+                  9
+                ],
+                [
+                  6,
+                  "Très rare",
+                  17,
+                  9
+                ],
+                [
+                  7,
+                  "Très rare",
+                  18,
+                  10
+                ],
+                [
+                  8,
+                  "Très rare",
+                  18,
+                  10
+                ],
+                [
+                  9,
+                  "Légendaire",
+                  19,
+                  11
+                ]
+              ]
+            }
+          ],
+          "pages": [
+            250,
+            251
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=250",
+          "coverage": "table complète"
+        },
+        {
+          "id": "objets-magiques",
+          "title": "Objets magiques — index",
+          "lines": [
+            "Consulter la référence officielle ; cette fiche est un index, pas un catalogue exhaustif.",
+            "Couverture : index des pages.",
+            "Source SRD 5.2.1, pages 215, 216, 217, 218, 220."
+          ],
+          "tables": [
+            {
+              "headers": [
+                "Référence",
+                "Accès"
+              ],
+              "rows": [
+                [
+                  "SRD 5.2.1, p. 215",
+                  "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=215"
+                ],
+                [
+                  "SRD 5.2.1, p. 216",
+                  "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=216"
+                ],
+                [
+                  "SRD 5.2.1, p. 217",
+                  "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=217"
+                ],
+                [
+                  "SRD 5.2.1, p. 218",
+                  "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=218"
+                ],
+                [
+                  "SRD 5.2.1, p. 220",
+                  "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=220"
+                ]
+              ]
+            }
+          ],
+          "pages": [
+            215,
+            216,
+            217,
+            218,
+            220
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=215",
+          "coverage": "index des pages"
+        }
+      ],
+      "conditions": [
+        {
+          "id": "conditions",
+          "title": "États",
+          "lines": [
+            "Résumés de consultation rapide ; lire le glossaire pour les exceptions.",
+            "Couverture : résumé des 14 états hors épuisement.",
+            "Source SRD 5.2.1, pages 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198."
+          ],
+          "tables": [
+            {
+              "headers": [
+                "État",
+                "Résumé"
+              ],
+              "rows": [
+                [
+                  "À terre",
+                  "Ramper ou se relever en dépensant la moitié de la vitesse ; désavantage aux attaques ; attaques entrantes avantagées dans les 1,50 m, sinon désavantagées."
+                ],
+                [
+                  "Agrippé",
+                  "Vitesse 0 ; désavantage aux attaques contre toute cible sauf l’agrippeur ; l’agrippeur peut déplacer la créature."
+                ],
+                [
+                  "Assourdi",
+                  "N’entend pas ; échec automatique des tests qui exigent l’ouïe."
+                ],
+                [
+                  "Aveuglé",
+                  "Ne voit pas ; échec aux tests qui exigent la vue ; attaques entrantes avantagées et sortantes désavantagées."
+                ],
+                [
+                  "Charmé",
+                  "Ne peut nuire au charmeur ; avantage social pour celui-ci."
+                ],
+                [
+                  "Effrayé",
+                  "Désavantage tests et attaques tant que source visible ; ne peut volontairement se rapprocher."
+                ],
+                [
+                  "Empoisonné",
+                  "Désavantage aux attaques et tests de caractéristique."
+                ],
+                [
+                  "Entravé",
+                  "Vitesse 0 ; attaques sortantes désavantagées et entrantes avantagées ; désavantage JS Dex."
+                ],
+                [
+                  "Étourdi",
+                  "Neutralisé ; échec automatique JS For/Dex ; attaques entrantes avantagées."
+                ],
+                [
+                  "Inconscient",
+                  "À terre et neutralisé, lâche ses objets, vitesse 0 ; attaques entrantes avantagées, critiques dans 1,50 m ; échec JS For/Dex."
+                ],
+                [
+                  "Invisible",
+                  "Avantage initiative ; les effets qui exigent de voir la cible échouent sauf sens adapté ; avantage aux attaques sortantes et désavantage entrantes avec exception si l’adversaire peut voir."
+                ],
+                [
+                  "Neutralisé",
+                  "Ni action, action bonus, réaction, parole ; concentration brisée ; désavantage initiative."
+                ],
+                [
+                  "Paralysé",
+                  "Neutralisé et vitesse 0 ; échec JS For/Dex ; attaques entrantes avantagées, critiques dans 1,50 m."
+                ],
+                [
+                  "Pétrifié",
+                  "Transformation en matière solide ; neutralisé, vitesse 0 ; attaques entrantes avantagées, échec JS For/Dex ; résistance aux dégâts, immunité poison."
+                ]
+              ]
+            }
+          ],
+          "pages": [
+            187,
+            188,
+            189,
+            190,
+            191,
+            192,
+            193,
+            194,
+            195,
+            196,
+            197,
+            198
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=187",
+          "coverage": "résumé des 14 états hors épuisement"
+        },
+        {
+          "id": "epuisement",
+          "title": "Épuisement",
+          "lines": [
+            "Un repos long réduit l’épuisement d’un niveau.",
+            "Couverture : table calculée à partir de la règle.",
+            "Source SRD 5.2.1, pages 192."
+          ],
+          "tables": [
+            {
+              "headers": [
+                "Niveau",
+                "Effet"
+              ],
+              "rows": [
+                [
+                  1,
+                  "−2 aux tests d20 ; vitesse −1.5 m"
+                ],
+                [
+                  2,
+                  "−4 aux tests d20 ; vitesse −3 m"
+                ],
+                [
+                  3,
+                  "−6 aux tests d20 ; vitesse −4.5 m"
+                ],
+                [
+                  4,
+                  "−8 aux tests d20 ; vitesse −6 m"
+                ],
+                [
+                  5,
+                  "−10 aux tests d20 ; vitesse −7.5 m"
+                ],
+                [
+                  6,
+                  "Mort"
+                ]
+              ]
+            }
+          ],
+          "pages": [
+            192
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=192",
+          "coverage": "table calculée à partir de la règle"
+        }
+      ],
+      "combat": [
+        {
+          "id": "dd",
+          "title": "Degrés de difficulté",
+          "lines": [
+            "Le test réussit si le total atteint le DD.",
+            "Couverture : table complète.",
+            "Source SRD 5.2.1, pages 7."
+          ],
+          "tables": [
+            {
+              "headers": [
+                "Tâche",
+                "DD"
+              ],
+              "rows": [
+                [
+                  "Très facile",
+                  5
+                ],
+                [
+                  "Facile",
+                  10
+                ],
+                [
+                  "Modérée",
+                  15
+                ],
+                [
+                  "Difficile",
+                  20
+                ],
+                [
+                  "Très difficile",
+                  25
+                ],
+                [
+                  "Presque impossible",
+                  30
+                ]
+              ]
+            }
+          ],
+          "pages": [
+            7
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=7",
+          "coverage": "table complète"
+        },
+        {
+          "id": "abris",
+          "title": "Abris",
+          "lines": [
+            "Ne pas cumuler les bonus d’abris.",
+            "Couverture : sélection.",
+            "Source SRD 5.2.1, pages 187."
+          ],
+          "tables": [
+            {
+              "headers": [
+                "Abri",
+                "Effet"
+              ],
+              "rows": [
+                [
+                  "Partiel",
+                  "+2 CA et JS Dextérité"
+                ],
+                [
+                  "Supérieur",
+                  "+5 CA et JS Dextérité"
+                ],
+                [
+                  "Total",
+                  "Pas de ciblage direct à travers l’obstacle"
+                ]
+              ]
+            }
+          ],
+          "pages": [
+            187
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=187",
+          "coverage": "sélection"
+        },
+        {
+          "id": "combat",
+          "title": "Règles de combat — index",
+          "lines": [
+            "Consulter la référence officielle ; cette fiche est un index, pas un catalogue exhaustif.",
+            "Couverture : index des pages.",
+            "Source SRD 5.2.1, pages 13, 14, 15, 16, 17, 18, 213, 214."
+          ],
+          "tables": [
+            {
+              "headers": [
+                "Référence",
+                "Accès"
+              ],
+              "rows": [
+                [
+                  "SRD 5.2.1, p. 13",
+                  "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=13"
+                ],
+                [
+                  "SRD 5.2.1, p. 14",
+                  "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=14"
+                ],
+                [
+                  "SRD 5.2.1, p. 15",
+                  "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=15"
+                ],
+                [
+                  "SRD 5.2.1, p. 16",
+                  "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=16"
+                ],
+                [
+                  "SRD 5.2.1, p. 17",
+                  "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=17"
+                ],
+                [
+                  "SRD 5.2.1, p. 18",
+                  "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=18"
+                ],
+                [
+                  "SRD 5.2.1, p. 213",
+                  "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=213"
+                ],
+                [
+                  "SRD 5.2.1, p. 214",
+                  "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=214"
+                ]
+              ]
+            }
+          ],
+          "pages": [
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            213,
+            214
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=13",
+          "coverage": "index des pages"
+        }
+      ],
+      "dangers": [
+        {
+          "id": "chutes",
+          "title": "Chutes",
+          "lines": [
+            "À l’arrivée, état À terre sauf si la chute n’inflige aucun dégât.",
+            "Couverture : sélection.",
+            "Source SRD 5.2.1, pages 190."
+          ],
+          "tables": [
+            {
+              "headers": [
+                "Distance",
+                "Dégâts"
+              ],
+              "rows": [
+                [
+                  "3 m",
+                  "1d6 contondants"
+                ],
+                [
+                  "Par tranche de 3 m",
+                  "+1d6"
+                ],
+                [
+                  "60 m ou plus",
+                  "Maximum 20d6"
+                ]
+              ]
+            }
+          ],
+          "pages": [
+            190
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=190",
+          "coverage": "sélection"
+        },
+        {
+          "id": "pieges",
+          "title": "Pièges — jeu",
+          "lines": [
+            "Exclusivement des mécaniques de jeu. Voir la source pour d’autres exemples.",
+            "Couverture : sélection.",
+            "Source SRD 5.2.1, pages 210, 211, 212."
+          ],
+          "tables": [
+            {
+              "headers": [
+                "Piège fictif",
+                "Détection (jeu)",
+                "Désarmement (jeu)",
+                "Effets (jeu)"
+              ],
+              "rows": [
+                [
+                  "Aiguille empoisonnée",
+                  "Perception DD15",
+                  "Voir p210",
+                  "JS Con DD11 ; 1d10 poison et Empoisonné 1h en échec, moitié et pas d’état en réussite"
+                ]
+              ]
+            }
+          ],
+          "pages": [
+            210,
+            211,
+            212
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=210",
+          "coverage": "sélection"
+        },
+        {
+          "id": "poisons",
+          "title": "Poisons — jeu",
+          "lines": [
+            "Exclusivement des mécaniques du jeu de rôle. Sélection, voir la source pour les cas particuliers.",
+            "Couverture : sélection.",
+            "Source SRD 5.2.1, pages 208, 209, 210."
+          ],
+          "tables": [
+            {
+              "headers": [
+                "Poison fictif",
+                "Prix (jeu)",
+                "JS Con DD",
+                "Effet (jeu)"
+              ],
+              "rows": [
+                [
+                  "Essence éthérée",
+                  "300 po",
+                  "15",
+                  "Empoisonné + inconscient (8 h)"
+                ],
+                [
+                  "Fumées d’othur",
+                  "500 po",
+                  "13",
+                  "3d6 puis 1d6 aux nouveaux échecs ; fin après 3 réussites"
+                ],
+                [
+                  "Huile de taggit",
+                  "400 po",
+                  "13",
+                  "Empoisonné + inconscient (24 h)"
+                ],
+                [
+                  "Larmes de minuit",
+                  "1500 po",
+                  "17",
+                  "9d6 à minuit, moitié si réussite"
+                ],
+                [
+                  "Malice",
+                  "250 po",
+                  "15",
+                  "Empoisonné + aveuglé (1 h)"
+                ],
+                [
+                  "Mucus de rampant",
+                  "200 po",
+                  "13",
+                  "Empoisonné + paralysé (1 min), JS en fin de tour"
+                ],
+                [
+                  "Poison de ver pourpre",
+                  "2000 po",
+                  "21",
+                  "10d6, moitié si réussite"
+                ],
+                [
+                  "Poison de vouivre",
+                  "1200 po",
+                  "14",
+                  "7d6, moitié si réussite"
+                ],
+                [
+                  "Sang d’assassin",
+                  "150 po",
+                  "10",
+                  "1d12 et empoisonné 24 h ; moitié dégâts si réussite"
+                ],
+                [
+                  "Sérum de vérité",
+                  "150 po",
+                  "11",
+                  "Empoisonné 1 h ; ne peut mentir sciemment"
+                ],
+                [
+                  "Venin de serpent",
+                  "200 po",
+                  "11",
+                  "3d6, moitié si réussite"
+                ]
+              ]
+            }
+          ],
+          "pages": [
+            208,
+            209,
+            210
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=208",
+          "coverage": "sélection"
+        }
+      ],
+      "services": [
+        {
+          "id": "services",
+          "title": "Services et transports",
+          "lines": [
+            "Sélection de tarifs. Voir pages officielles pour les autres dépenses.",
+            "Couverture : sélection.",
+            "Source SRD 5.2.1, pages 106, 107, 108."
+          ],
+          "tables": [
+            {
+              "headers": [
+                "Service",
+                "Prix"
+              ],
+              "rows": [
+                [
+                  "Employé non qualifié (jour)",
+                  "2 pa"
+                ],
+                [
+                  "Employé qualifié (jour)",
+                  "2 po"
+                ]
+              ]
+            }
+          ],
+          "pages": [
+            106,
+            107,
+            108
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=106",
+          "coverage": "sélection"
+        }
+      ],
+      "tables": [
+        {
+          "id": "babioles",
+          "title": "Babioles aléatoires (D100)",
+          "lines": [
+            "Tirage d100 pour garnir une salle ou les poches d’une créature. 00 vaut 100. Ne remplace pas les tables de trésor du Guide du Maître.",
+            "Couverture : 100 résultats.",
+            "Source SRD 5.2.1, pages 28, 29.",
+            "Aucun prix standard ni effet mécanique chiffré n’est fourni pour ces babioles. Les propriétés décrites sont narratives ; le MJ décide de leur valeur et de leurs éventuels effets."
+          ],
+          "tables": [
+            {
+              "headers": [
+                "D100",
+                "Babiole"
+              ],
+              "rows": [
+                [
+                  1,
+                  "Main momifiée de gobelin"
+                ],
+                [
+                  2,
+                  "Cristal qui luit faiblement au clair de lune"
+                ],
+                [
+                  3,
+                  "Pièce d’or frappée dans une contrée inconnue"
+                ],
+                [
+                  4,
+                  "Journal intime dans une langue que vous ignorez"
+                ],
+                [
+                  5,
+                  "Bague en laiton qui ne ternit pas"
+                ],
+                [
+                  6,
+                  "Vieille pièce d’échecs en verre"
+                ],
+                [
+                  7,
+                  "Deux osselets qui servent de dés, avec un crâne à la place des six points"
+                ],
+                [
+                  8,
+                  "Petite idole de créature effroyable, qui provoque des cauchemars quand vous dormez à côté"
+                ],
+                [
+                  9,
+                  "Mèche de cheveux"
+                ],
+                [
+                  10,
+                  "Titre de propriété terrestre dans un royaume qui vous est inconnu"
+                ],
+                [
+                  11,
+                  "Bloc de 30 g d’un matériau inconnu"
+                ],
+                [
+                  12,
+                  "Poupée de chiffon hérissée d’aiguilles"
+                ],
+                [
+                  13,
+                  "Dent issue d’une bête inconnue"
+                ],
+                [
+                  14,
+                  "Énorme écaille, peut-être issue d’un dragon"
+                ],
+                [
+                  15,
+                  "Plume d’un vert très vif"
+                ],
+                [
+                  16,
+                  "Vieille carte divinatoire à votre effigie"
+                ],
+                [
+                  17,
+                  "Globe de verre empli de fumée mouvante"
+                ],
+                [
+                  18,
+                  "Œuf de 500 g à la coquille rouge vif"
+                ],
+                [
+                  19,
+                  "Pipe qui fait des bulles"
+                ],
+                [
+                  20,
+                  "Bocal de verre renfermant un morceau de chair flottant dans la saumure"
+                ],
+                [
+                  21,
+                  "Boîte à musique de facture gnome qui produit une mélodie évoquant votre enfance"
+                ],
+                [
+                  22,
+                  "Statuette en bois représentant un halfelin arrogant"
+                ],
+                [
+                  23,
+                  "Globe en laiton gravé d’étranges runes"
+                ],
+                [
+                  24,
+                  "Disque de pierre multicolore"
+                ],
+                [
+                  25,
+                  "Symbole en argent représentant un corbeau"
+                ],
+                [
+                  26,
+                  "Bourse contenant quarante-sept dents, dont l’une est pourrie"
+                ],
+                [
+                  27,
+                  "Fragment d’obsidienne au contact toujours chaud"
+                ],
+                [
+                  28,
+                  "Griffe de dragon enfilée sur un collier de cuir"
+                ],
+                [
+                  29,
+                  "Paire de vieilles chaussettes"
+                ],
+                [
+                  30,
+                  "Livre vierge dont les pages refusent toute inscription, à l’encre, à la craie, au fusain ou autre"
+                ],
+                [
+                  31,
+                  "Insigne en argent représentant une étoile à cinq branches"
+                ],
+                [
+                  32,
+                  "Couteau ayant appartenu à un parent"
+                ],
+                [
+                  33,
+                  "Fiole de verre remplie de rognures d’ongles"
+                ],
+                [
+                  34,
+                  "Dispositif métallique rectangulaire avec deux minuscules coupelles métalliques à une extrémité, qui projette des étincelles lorsqu’on le mouille"
+                ],
+                [
+                  35,
+                  "Gant blanc à paillettes taillé pour un humain"
+                ],
+                [
+                  36,
+                  "Gilet pourvu de cent poches minuscules"
+                ],
+                [
+                  37,
+                  "Pierre qui ne pèse rien"
+                ],
+                [
+                  38,
+                  "Ébauche de portrait de gobelin"
+                ],
+                [
+                  39,
+                  "Fiole de verre vide qui sent le parfum"
+                ],
+                [
+                  40,
+                  "Gemme qui apparaît comme un simple morceau de charbon, pour tous hormis vous"
+                ],
+                [
+                  41,
+                  "Lambeau de vieille bannière"
+                ],
+                [
+                  42,
+                  "Insigne militaire d’un légionnaire disparu"
+                ],
+                [
+                  43,
+                  "Cloche en argent sans battant"
+                ],
+                [
+                  44,
+                  "Canari mécanique dans une lampe"
+                ],
+                [
+                  45,
+                  "Coffre miniature dont la base est sculptée à l’image de nombreuses pattes"
+                ],
+                [
+                  46,
+                  "Esprit follet mort dans une bouteille en verre translucide"
+                ],
+                [
+                  47,
+                  "Boîte métallique sans ouverture qui sonne comme si elle était remplie de liquide, de sable, d’araignées ou de verre brisé (choisissez)"
+                ],
+                [
+                  48,
+                  "Globe de verre rempli d’eau dans lequel nage un poisson rouge mécanique"
+                ],
+                [
+                  49,
+                  "Cuillère en argent dont le manche est gravé d’un M"
+                ],
+                [
+                  50,
+                  "Sifflet en bois de teinte dorée"
+                ],
+                [
+                  51,
+                  "Scarabée mort de la taille de la main"
+                ],
+                [
+                  52,
+                  "Deux petits soldats dont l’un n’a plus de tête"
+                ],
+                [
+                  53,
+                  "Petite boîte remplie de boutons de tailles diverses"
+                ],
+                [
+                  54,
+                  "Bougie qui ne s’allume pas"
+                ],
+                [
+                  55,
+                  "Cage miniature dépourvue de porte"
+                ],
+                [
+                  56,
+                  "Vieille clef"
+                ],
+                [
+                  57,
+                  "Carte au trésor indéchiffrable"
+                ],
+                [
+                  58,
+                  "Poignée d’une épée brisée"
+                ],
+                [
+                  59,
+                  "Patte de lapin"
+                ],
+                [
+                  60,
+                  "Œil de verre"
+                ],
+                [
+                  61,
+                  "Camée représentant un individu hideux"
+                ],
+                [
+                  62,
+                  "Crâne en argent de la taille d’une pièce"
+                ],
+                [
+                  63,
+                  "Masque en albâtre"
+                ],
+                [
+                  64,
+                  "Cône d’encens noir et poisseux qui empeste"
+                ],
+                [
+                  65,
+                  "Bonnet de nuit qui fait faire de beaux rêves"
+                ],
+                [
+                  66,
+                  "Chausse-trappe en os"
+                ],
+                [
+                  67,
+                  "Monture de monocle en or sans verre"
+                ],
+                [
+                  68,
+                  "Cube de 2,5 cm, une couleur par face"
+                ],
+                [
+                  69,
+                  "Poignée de porte en cristal"
+                ],
+                [
+                  70,
+                  "Sachet rempli de poussière rose"
+                ],
+                [
+                  71,
+                  "Passage d’une superbe mélodie, sous forme de partition sur deux bouts de parchemin"
+                ],
+                [
+                  72,
+                  "Boucle d’oreille en goutte contenant une vraie larme"
+                ],
+                [
+                  73,
+                  "Coquille d’œuf peinte de scènes de misère aussi détaillées que dérangeantes"
+                ],
+                [
+                  74,
+                  "Éventail qui figure un chat endormi quand on le déplie"
+                ],
+                [
+                  75,
+                  "Assortiment de pipeaux en os"
+                ],
+                [
+                  76,
+                  "Trèfle à quatre feuilles glissé dans un ouvrage sur les bonnes manières"
+                ],
+                [
+                  77,
+                  "Feuille de parchemin sur laquelle est dessiné un engin mécanique"
+                ],
+                [
+                  78,
+                  "Fourreau ouvragé adapté à aucune des lames essayées"
+                ],
+                [
+                  79,
+                  "Invitation à une fête où un meurtre a eu lieu"
+                ],
+                [
+                  80,
+                  "Pentacle de bronze dont le centre est gravé d’une tête de rat"
+                ],
+                [
+                  81,
+                  "Mouchoir violet brodé du nom d’un archimage"
+                ],
+                [
+                  82,
+                  "Moitié du plan d’un temple, château ou autre structure"
+                ],
+                [
+                  83,
+                  "Morceau d’étoffe plié qui fait un élégant couvre-chef une fois déplié"
+                ],
+                [
+                  84,
+                  "Récépissé de dépôt dans une banque d’une ville lointaine"
+                ],
+                [
+                  85,
+                  "Journal intime dont il manque sept pages"
+                ],
+                [
+                  86,
+                  "Tabatière vide en argent portant l’inscription « songes »"
+                ],
+                [
+                  87,
+                  "Symbole sacré en fer honorant un dieu inconnu"
+                ],
+                [
+                  88,
+                  "Ouvrage sur un héros de légende, son ascension et sa chute, sans le dernier chapitre"
+                ],
+                [
+                  89,
+                  "Fiole de sang de dragon"
+                ],
+                [
+                  90,
+                  "Flèche ancestrale de facture elfique"
+                ],
+                [
+                  91,
+                  "Aiguille impliable"
+                ],
+                [
+                  92,
+                  "Broche ouvragée de facture naine"
+                ],
+                [
+                  93,
+                  "Bouteille de vin vide portant l’étiquette « Cuvée du Magicien des vins, Béguin du dragon rouge, 331422-O »"
+                ],
+                [
+                  94,
+                  "Carreau de mosaïque à la surface émaillée multicolore"
+                ],
+                [
+                  95,
+                  "Souris pétrifiée"
+                ],
+                [
+                  96,
+                  "Drapeau de pirate noir orné d’une tête de mort draconique"
+                ],
+                [
+                  97,
+                  "Minuscule crabe ou araignée mécanique qui se déplace quand on ne l’observe pas"
+                ],
+                [
+                  98,
+                  "Bocal en verre renfermant du lard, avec l’étiquette « Graisse de griffon »"
+                ],
+                [
+                  99,
+                  "Boîte en bois au fond en céramique contenant un ver vivant dont chaque extrémité présente une tête"
+                ],
+                [
+                  100,
+                  "Urne métallique renfermant les cendres d’un héros"
+                ]
+              ]
+            }
+          ],
+          "pages": [
+            28,
+            29
+          ],
+          "sourceUrl": "https://media.dndbeyond.com/compendium-images/srd/5.2/FR_SRD_CC_v5.2.1.pdf#page=28",
+          "coverage": "100 résultats"
+        }
+      ]
+    }
+  },
+  "excluded": [
+    {
+      "topic": "Magie sauvage D100",
+      "reason": "Pas dans les SRD 5.1 et 5.2.1."
+    },
+    {
+      "topic": "Tables de trésor DMG D100 par FP/rareté",
+      "reason": "Pas dans les SRD ; Babioles 5.2.1 est une table différente."
+    }
+  ],
+  "coverage": "Tables principales et sélections vérifiées, index pour les sections complexes; ne pas mélanger les éditions."
+}
