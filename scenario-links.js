@@ -32,7 +32,7 @@ fdcRenderScenarioLinks();
 /* Aide MJ : données de campagne chargées exclusivement depuis la sauvegarde privée. */
 (()=>{
 'use strict';
-const KEY='fdc-verdict-maze-local-v1', REPO='ADn0906/consolemjfdc-sauvegardes';
+const KEY='fdc-verdict-maze-local-v1', STEP_KEY='fdc-verdict-maze-step-v1', REPO='ADn0906/consolemjfdc-sauvegardes';
 const d=document, $m=id=>d.getElementById(id);
 const rot=(v,n=1)=>{for(let i=0;i<n;i++)v=((v<<1)&15)|(v>>3);return v;};
 const toMJ=i=>(i%7)*7+6-Math.floor(i/7);
@@ -99,9 +99,11 @@ function ensureDialog(){
 function renderPlan(dialog,p){
  const {byStep,rows}=getMoves(p);
  let step=0;
- const body=dialog.querySelector('.vm-body');body.innerHTML='<div class="vm-layout"><section><div class="vm-side">CÔTÉ JOUEURS · ENTRÉES</div><div class="vm-map"></div><div class="vm-side">SORTIE · CÔTÉ MJ (TOI)</div><div class="vm-spare">Pièce libre : <span class="vm-spare-tile"></span></div><div class="vm-nav"><button type="button" class="vm-prev">←</button><strong class="vm-step"></strong><button type="button" class="vm-next">→</button><button type="button" class="vm-reset">Départ</button></div><div class="vm-info" aria-live="polite"></div></section><section><table class="vm-table"><thead><tr><th>Étape</th><th>Mouvement</th><th>Insérer à</th><th>Rotation</th><th>Pièce</th></tr></thead><tbody></tbody></table><p class="vm-note">Rotation horaire de la pièce libre, vue de dessus. Les trois entrées restent reliées à la sortie après chaque mouvement.</p></section></div>';
+ try{const saved=Number(localStorage.getItem(STEP_KEY));if(Number.isInteger(saved)&&saved>=0&&saved<=rows.length)step=saved;}catch{}
+ const body=dialog.querySelector('.vm-body');body.innerHTML='<div class="vm-layout"><section><div class="vm-side">CÔTÉ JOUEURS · ENTRÉES</div><div class="vm-map"></div><div class="vm-side">SORTIE · CÔTÉ MJ (TOI)</div><div class="vm-spare">Pièce libre : <span class="vm-spare-tile"></span></div><div class="vm-nav"><button type="button" class="vm-prev">←</button><strong class="vm-step"></strong><button type="button" class="vm-next">→</button><button type="button" class="vm-reset">Réinitialiser</button></div><div class="vm-info" aria-live="polite"></div></section><section><table class="vm-table"><thead><tr><th>Étape</th><th>Mouvement</th><th>Insérer à</th><th>Rotation</th><th>Pièce</th></tr></thead><tbody></tbody></table><p class="vm-note">Rotation horaire de la pièce libre, vue de dessus. Les trois entrées restent reliées à la sortie après chaque mouvement.</p></section></div>';
  const map=body.querySelector('.vm-map'),tb=body.querySelector('tbody'),entry=p.entries.map(toMJ),exit=toMJ(p.exit);
  function draw(){
+  try{localStorage.setItem(STEP_KEY,String(step));}catch{}
   map.replaceChildren();
   const axis=v=>{let e=d.createElement('span');e.className='vm-axis';e.textContent=v;return e;};
   map.append(axis(''));for(let i=0;i<7;i++)map.append(axis(String.fromCharCode(65+i)));
@@ -135,4 +137,57 @@ async function open(){
  body.querySelector('input').onchange=async e=>{try{const p=JSON.parse(await e.target.files[0].text());if(!valid(p))throw Error();try{localStorage.setItem(KEY,JSON.stringify(p));}catch{}renderPlan(dialog,p);}catch{body.querySelector('[role=status]').textContent='Fichier de plan invalide.';}};
 }
 const old=renderVisuals;renderVisuals=function(){old.apply(this,arguments);syncButton();};syncButton();
+})();
+
+
+/* Complément confidentiel du procès, indépendant du mémo existant. */
+(()=>{
+'use strict';
+const REPO='ADn0906/consolemjfdc-sauvegardes', KEY='fdc-verdict-proces-local-v1';
+const isVerdict=()=>String(state.campaign||'').trim().toUpperCase().startsWith('VERDICT');
+let pending=null, loaded=null;
+const valid=p=>p&&p.schema==='fdc-verdict-proces-v1'&&typeof p.title==='string'&&Array.isArray(p.sections)&&p.sections.length>0&&p.sections.every(s=>typeof s.title==='string'&&typeof s.text==='string');
+function cached(){try{const p=JSON.parse(localStorage.getItem(KEY)||'null');return valid(p)?p:null;}catch{return null;}}
+async function fromPrivate(){
+ try{
+  const c=JSON.parse(localStorage.getItem('fdc-sync-private-v1')||'null');if(!c?.token)return null;
+  const headers={Authorization:'Bearer '+c.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+  const url='https://api.github.com/repos/'+REPO;
+  const meta=await fetch(url,{headers,cache:'no-store',redirect:'error'});if(!meta.ok)return null;
+  const m=await meta.json();if(m.private!==true||m.visibility!=='private'||String(m.full_name).toLowerCase()!==REPO.toLowerCase())return null;
+  const res=await fetch(url+'/contents/fdc/verdict-proces.json',{headers,cache:'no-store',redirect:'error'});if(!res.ok)return null;
+  const f=await res.json();if(f.encoding!=='base64')return null;
+  const p=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(f.content.replace(/\s/g,'')),c=>c.charCodeAt(0))));
+  if(valid(p)){try{localStorage.setItem(KEY,JSON.stringify(p));}catch{}return p;}
+ }catch{}return null;
+}
+function makePanel(){
+ let box=document.getElementById('fdcVerdictProcesNotes');
+ if(!box){
+  const scenario=document.getElementById('scenarioContent');if(!scenario)return null;
+  box=document.createElement('details');box.id='fdcVerdictProcesNotes';box.open=true;
+  box.style.cssText='margin:0 0 16px;padding:12px;border:1px solid #665260;border-radius:9px;background:#282128;line-height:1.55';
+  const summary=document.createElement('summary');summary.textContent='Procès — notes confidentielles';summary.style.cssText='cursor:pointer;font-weight:700;color:#eac8dc';
+  const body=document.createElement('div');body.className='fdc-verdict-proces-content';body.style.cssText='font-size:14px;padding-top:8px;color:#e8e1e6';
+  box.append(summary,body);scenario.before(box);
+ }
+ return box;
+}
+function fill(box,p){
+ const body=box.querySelector('.fdc-verdict-proces-content');body.replaceChildren();
+ if(!p){
+  const msg=document.createElement('p');msg.textContent='Notes privées indisponibles. Vérifie que la synchronisation privée est connectée.';body.append(msg);return;
+ }
+ for(const s of p.sections){const h=document.createElement('strong');h.style.display='block';h.textContent=s.title;const t=document.createElement('p');t.style.margin='4px 0 12px';t.textContent=s.text;body.append(h,t);}
+}
+function sync(){
+ const old=document.getElementById('fdcVerdictProcesNotes');
+ if(!isVerdict()){if(old){old.hidden=true;old.style.display='none';}return;}
+ const box=makePanel();if(!box)return;box.hidden=false;box.style.display='';
+ const p=loaded||cached();if(p){loaded=p;if(!box.dataset.ready){fill(box,p);box.dataset.ready='1';}return;}
+ if(pending)return;
+ box.querySelector('.fdc-verdict-proces-content').textContent='Chargement des notes privées…';
+ pending=fromPrivate().then(p=>{loaded=p;pending=null;if(isVerdict()){fill(box,p);if(p)box.dataset.ready='1';}});
+}
+const old=renderVisuals;renderVisuals=function(){old.apply(this,arguments);sync();};sync();
 })();
