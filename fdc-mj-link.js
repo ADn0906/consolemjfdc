@@ -116,7 +116,7 @@ function setMessage(s){const n=dialog?.querySelector('#fdcMjLinkStatus');if(n)n.
 function putLink(ctx,p,remote){
  if(current()?.key!==ctx.key||!current()?.pjs.some(x=>x.id===p.id))throw Error('La campagne a changé. Rouvre la liaison.');
  if(!connected())throw Error('Session expirée.');
- if((remote.kind==='PNJ')!==p.isPNJ)throw Error('Choisis une fiche du même type (PJ ou PNJ).');
+ if(!p.isPNJ&&remote.kind==='PNJ')throw Error('Choisis une fiche joueur pour ce PJ.');
  const rows=allMappings(), already=rows.find(x=>x.campaignKey===ctx.key&&x.pjId!==p.id&&pair(x.ownerId,x.id)===pair(remote.ownerId,remote.id)&&ctx.pjs.some(p=>p.id===x.pjId));
  if(already)throw Error('Cette fiche est déjà rattachée à un autre PJ de cette campagne.');
  if(!campaignMatches(ctx,remote)&&!confirm('La fiche « '+remote.name+' » ('+(remote.campaign||'sans campagne')+') ne porte pas le nom de la campagne « '+ctx.title+' ». Confirmer le rattachement manuel ?'))return false;
@@ -283,7 +283,7 @@ function rowFor(ctx,p){
  const row=el('section',{class:'fdc-mj-pj-row'});
  const title=el('div',{class:'fdc-mj-pj-title'});title.append(el('strong',{},(p.isPNJ?'PNJ · ':'PJ · ')+p.name));if(p.nickname)title.append(el('small',{class:'fdc-mj-dim'},p.nickname));row.append(title);
  const linked=linkFor(ctx,p.id), info=el('div',{'data-fdc-mj-pj-live':p.id});info.append(statNode(linked));row.append(info);
- const options=directory.filter(d=>(d.kind==='PNJ')===p.isPNJ&&(showAll||campaignMatches(ctx,d)));
+ const options=directory.filter(d=>(p.isPNJ||d.kind!=='PNJ')&&(showAll||campaignMatches(ctx,d)));
  const choose=el('select',{'aria-label':'Choisir la fiche de '+p.name});
  choose.append(el('option',{value:''},linked?'Changer la fiche…':'Choisir la fiche…'));
  options.forEach((d,i)=>choose.append(el('option',{value:String(i)},d.name+' — '+d.username+' · '+(d.campaign||'Sans campagne'))));
@@ -291,7 +291,7 @@ function rowFor(ctx,p){
  const attach=button('Rattacher',()=>{try{const selected=choose.value;if(selected==='')return;const r=options[Number(selected)];if(!r)return;if(putLink(ctx,p,r)){errorText='Liaison enregistrée pour '+p.name+'.';render();scheduleBadges();}}catch(e){setMessage(e.message);}},'green small');
  attach.disabled=!options.length;actions.append(choose,attach);
  if(linked)actions.append(button('Délier',()=>{try{unlink(ctx,p);render();scheduleBadges();}catch(e){setMessage(e.message);}},'small'));
- if(p.isPNJ&&linked){actions.append(button('Partager l’aperçu PNJ',async()=>{try{const remote=live.get(pair(linked.ownerId,linked.id))?.data;if(!remote||remote.kind!=='PNJ'||remote.ownerId!==owner)throw Error('Actualise d’abord la fiche PNJ.');const f=await pnjPreview(remote);if(current()?.key!==ctx.key||!connected()||owner!==remote.ownerId)throw Error('La campagne ou le compte a changé.');deliveryFile=f;deliverySource=remote.name+' — fiche PNJ (aperçu)';view='delivery';render();}catch(e){setMessage(e.message);}},'small'));}
+ if(p.isPNJ&&linked){actions.append(button('Partager l’aperçu PNJ',async()=>{try{const remote=live.get(pair(linked.ownerId,linked.id))?.data;if(!remote)throw Error('Actualise d’abord la fiche PNJ.');const admin=owner;const f=await pnjPreview(remote);const now=current(),still=now&&linkFor(now,p.id);if(now?.key!==ctx.key||!connected()||owner!==admin||!still||pair(still.ownerId,still.id)!==pair(linked.ownerId,linked.id)||!now.pjs.some(x=>x.id===p.id&&x.isPNJ))throw Error('La campagne, le compte ou la liaison a changé.');deliveryFile=f;deliverySource=remote.name+' — fiche PNJ (aperçu)';view='delivery';render();}catch(e){setMessage(e.message);}},'small'));}
  row.append(actions);return row;
 }
 async function pnjPreview(d){
@@ -443,7 +443,7 @@ function render(){
  top.append(el('span',{class:'fdc-mj-dim'},'Administrateur : '+username),button('Actualiser',async()=>{errorText='';setMessage('Actualisation…');try{await fetchDirectory();await refreshLinked({force:true});}catch(e){errorText=e.message;}render();}),button('Déconnexion',signOut));
  const tabs=el('div',{class:'fdc-mj-tabs',role:'group','aria-label':'Liaison joueurs'});for(const [id,label] of [['links','Rattachements'],['delivery','Envoyer au carnet']]){const tab=button(label,()=>{view=id;errorText='';render();},'small');tab.setAttribute('aria-pressed',String(view===id));tabs.append(tab);}body.append(top,tabs);
  if(view==='delivery'){body.append(deliveryArea(ctx));return;}
- body.append(el('p',{class:'fdc-mj-dim'},'Rattache manuellement les fiches des joueurs (PJ) et tes fiches administrateur (PNJ). Les valeurs en ligne sont affichées séparément de tes fiches MJ. Tes campagnes ne sont pas modifiées. Les liaisons sont conservées sur cet appareil.'));
+ body.append(el('p',{class:'fdc-mj-dim'},'Rattache les fiches à tes PJ ou PNJ. Une fiche classique peut aussi être liée à un PNJ de ta campagne. Les valeurs en ligne sont affichées séparément de tes fiches MJ. Tes campagnes ne sont pas modifiées. Les liaisons sont conservées sur cet appareil.'));
  const filters=el('label',{class:'fdc-mj-filter'});const toggle=el('input',{type:'checkbox'});toggle.checked=showAll;toggle.addEventListener('change',()=>{showAll=toggle.checked;render();});filters.append(toggle,el('span',{},'Voir toutes les fiches (autres campagnes comprises)'));body.append(filters);
  if(!ctx.pjs.length)body.append(el('p',{},'Aucun PJ ni PNJ dans cette campagne.'));
  else ctx.pjs.forEach(p=>body.append(rowFor(ctx,p)));
