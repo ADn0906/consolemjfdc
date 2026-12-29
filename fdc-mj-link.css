@@ -52,3 +52,11 @@ dialog.fdc-mj-link-dialog::backdrop{background:#070a10c4}
 
 /* Keep the quantity form and its send action within the visible tablet viewport. */
 dialog.fdc-mj-loot-dialog[open]{inset:auto!important;top:calc(var(--fdc-loot-top,0px) + var(--fdc-loot-height,100dvh)/2)!important;left:calc(var(--fdc-loot-left,0px) + var(--fdc-loot-width,100vw)/2)!important;transform:translate(-50%,-50%);margin:0;max-height:calc(var(--fdc-loot-height,100dvh) - 16px);max-width:calc(var(--fdc-loot-width,100vw) - 16px);overflow:hidden}.fdc-mj-loot-dialog .fdc-mj-link-body{min-height:0;overscroll-behavior:contain;scroll-padding-bottom:62px}.fdc-mj-loot-dialog .fdc-mj-loot>button.blue{position:sticky;bottom:0;z-index:2;box-shadow:0 -4px 8px #1119}.fdc-mj-loot-dialog .fdc-mj-loot-row input{font-size:16px}.fdc-mj-loot-dialog .fdc-mj-link-head{padding-block:8px}.fdc-mj-loot-dialog .fdc-mj-link-status{min-height:30px;padding:5px 12px}
+/* D&D — sélecteur d’édition dans l’en-tête du Butin uniquement. */
+.fdc-mj-edition-switch{display:flex;flex:0 0 auto;gap:4px;align-items:center;margin-right:auto}
+.fdc-mj-edition-switch button{min-width:62px;padding:8px 11px;font-weight:700}
+.fdc-mj-edition-switch button[aria-pressed=true]{background:#60323a;border-color:#a65360;color:#fff}
+.fdc-mj-dnd-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.fdc-mj-catalog-description{margin:2px 0;line-height:1.35;overflow-wrap:anywhere}
+.fdc-mj-catalog-notice{margin:0;font-size:11px}
+@media(max-width:500px){.fdc-mj-edition-switch{gap:3px;margin:0}.fdc-mj-edition-switch button{min-width:44px;padding:7px 5px;font-size:12px}.fdc-mj-dnd-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
