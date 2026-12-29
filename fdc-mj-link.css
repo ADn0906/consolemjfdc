@@ -60,3 +60,6 @@ dialog.fdc-mj-loot-dialog[open]{inset:auto!important;top:calc(var(--fdc-loot-top
 .fdc-mj-catalog-description{margin:2px 0;line-height:1.35;overflow-wrap:anywhere}
 .fdc-mj-catalog-notice{margin:0;font-size:11px}
 @media(max-width:500px){.fdc-mj-edition-switch{gap:3px;margin:0}.fdc-mj-edition-switch button{min-width:44px;padding:7px 5px;font-size:12px}.fdc-mj-dnd-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* D&D : effets accessibles, références discrètes. */
+.fdc-mj-catalog-description{display:grid;gap:4px;padding:4px 0}.fdc-mj-catalog-description p{margin:0;line-height:1.45}.fdc-mj-catalog-description b{color:#e8edf2}.fdc-mj-catalog-reference{font-size:12px;text-decoration:underline;color:#aec6df;justify-self:start}.fdc-mj-catalog-reference[hidden]{display:none}.fdc-mj-catalog-notice summary{cursor:pointer;text-decoration:underline;display:list-item}.fdc-mj-catalog-notice div{padding:5px 0;line-height:1.45}

@@ -498,9 +498,17 @@ function lootDndArea(ctx){
  for(const edition of ['2014','2024']){const b=button(edition,()=>{if(uploading||dndLootEdition===edition)return;dndLootEdition=edition;updateToggle();showCategory(category);});b.dataset.edition=edition;toggle.append(b);}updateToggle();
  for(const [kind,label] of choices){const b=button(label,()=>showCategory(kind));b.dataset.category=kind;categories.append(b);}
  function options(list,node,selected=''){node.replaceChildren();for(const [v,n] of list)node.append(el('option',{value:v},n));if(list.some(([v])=>v===selected))node.value=selected;node.disabled=!list.length;}
- function catalogueRows(){return catalog?.editions?.[dndLootEdition]||[];}
+ function catalogueRows(){return (catalog?.editions?.[dndLootEdition]||[]).filter(x=>!x.deprecated);}
  function selectedItem(){return catalogueRows().find(x=>x.key===selection?.value);}
- function labelFor(x){return x.name+(x.value?' · '+(x.valueKind==='reference'?'≈ ':'')+x.value:'');}
+ function labelFor(x){return x.name;}
+ function catalogDetails(item,container,link){
+  container.replaceChildren();link.hidden=!item?.sourceUrl;
+  if(!item){container.textContent='Aucun résultat.';return;}
+  if(item.sourceUrl)link.href=item.sourceUrl;
+  const val=item.value?(item.valueKind==='reference'?'≈ '+item.value+' (référence indicative)':item.value):item.referenceValue?'Non fixée · base indicative : '+item.referenceValue:'Non précisée';
+  const line=(label,content)=>{const row=el('p');row.append(el('b',{},label+' : '),document.createTextNode(content));container.append(row);};
+  line('Valeur',val);line('Effets',item.effectSummary||item.properties||'Voir la référence.');if(item.effectConditions)line('Conditions',item.effectConditions);
+ }
  function showCategory(kind){
   category=kind;categories.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.category===kind)));fields.replaceChildren();
   selection=description=spellSelect=customName=properties=value=currency=null;
@@ -510,17 +518,17 @@ function lootDndArea(ctx){
   if(!catalog){fields.append(el('p',{class:'fdc-mj-dim'},'Chargement du catalogue D&D…'));return;}
   if(kind==='scroll'){
    const levels=catalogueRows().filter(x=>x.category==='scroll').sort((a,b)=>a.level-b.level);
-   selection=select('Niveau du parchemin',levels.map(x=>[x.key,(x.level===0?'Sort mineur':'Niveau '+x.level)+(x.value?' · '+(x.valueKind==='reference'?'≈ ':'')+x.value:'')]));
+   selection=select('Niveau du parchemin',levels.map(x=>[x.key,(x.level===0?'Sort mineur':'Niveau '+x.level)]));
    const search=input('Rechercher un sort','search',{placeholder:'Nom du sort…'});spellSelect=select('Sort inscrit');
-   description=el('p',{class:'fdc-mj-dim fdc-mj-catalog-description'});fields.append(description);
-   const update=()=>{const item=selectedItem(),query=norm(search.value),list=(spells[dndLootEdition]||[]).filter(s=>s.level===item?.level&&norm(s.name).includes(query)).sort((a,b)=>a.name.localeCompare(b.name,'fr'));options(list.map(x=>[x.id,x.name]),spellSelect,spellSelect.value);description.textContent=item?.properties||'';};
+   description=el('div',{class:'fdc-mj-dim fdc-mj-catalog-description'});const details=el('a',{class:'fdc-mj-catalog-reference',target:'_blank',rel:'noopener noreferrer'},'Référence');fields.append(description,details);
+   const update=()=>{const item=selectedItem(),query=norm(search.value),list=(spells[dndLootEdition]||[]).filter(s=>s.level===item?.level&&norm(s.name).includes(query)).sort((a,b)=>a.name.localeCompare(b.name,'fr'));options(list.map(x=>[x.id,x.name]),spellSelect,spellSelect.value);catalogDetails(item,description,details);};
    selection.addEventListener('change',()=>{search.value='';update();});search.addEventListener('input',update);update();return;
   }
   const query=input('Rechercher un objet','search',{placeholder:'Nom, catégorie, rareté…'});
   let subset=null;if(kind==='equipment')subset=select('Type de matériel',[['all','Tout le matériel'],['equipment','Équipement'],['tool','Outils et instruments'],...(dndLootEdition==='2024'?[['trinket','Babioles']]:[])]);
   selection=select(choices.find(x=>x[0]===kind)?.[1]||'Objet');
-  description=el('p',{class:'fdc-mj-dim fdc-mj-catalog-description'});const details=el('a',{target:'_blank',rel:'noopener noreferrer'},'Référence SRD');fields.append(description,details);
-  function showDetails(){const item=selectedItem();description.textContent=item?[item.properties,item.value?(item.valueKind==='reference'?'Valeur indicative : ':'Prix : ')+item.value:'Prix non fixé dans le catalogue.'].filter(Boolean).join(' · '):'Aucun résultat.';details.hidden=!item?.sourceUrl;if(item?.sourceUrl)details.href=item.sourceUrl;}
+  description=el('div',{class:'fdc-mj-dim fdc-mj-catalog-description'});const details=el('a',{class:'fdc-mj-catalog-reference',target:'_blank',rel:'noopener noreferrer'},'Référence');fields.append(description,details);
+  function showDetails(){catalogDetails(selectedItem(),description,details);}
   const update=()=>{const q=norm(query.value);const list=catalogueRows().filter(x=>(kind==='equipment'?(subset.value==='all'?['equipment','tool','trinket'].includes(x.category):x.category===subset.value):x.category===kind)&&norm([x.name,x.magicType,x.rarity,x.properties].filter(Boolean).join(' ')).includes(q)).sort((a,b)=>a.name.localeCompare(b.name,'fr'));options(list.map(x=>[x.key,labelFor(x)]),selection,selection.value);showDetails();};
   query.addEventListener('input',update);subset?.addEventListener('change',update);selection.addEventListener('change',showDetails);update();
  }
@@ -550,8 +558,8 @@ function lootDndArea(ctx){
   finally{if(started){uploading=false;dialog?.querySelectorAll('button,input,select').forEach(n=>n.disabled=false);}send.disabled=false;}
  },'blue');
  section.append(categories,fields,rows,send);showCategory(category);
- const notice=el('p',{class:'fdc-mj-dim fdc-mj-catalog-notice'},'Catalogues SRD 5.1 / 5.2.1 sous licence CC BY 4.0. Les références manquantes peuvent être ajoutées comme objets personnalisés.');section.insertBefore(notice,rows);
- loadDndLoot().then(data=>{if(!section.isConnected)return;catalog=data.catalog;spells=data.spells;showCategory(category);}).catch(e=>{if(section.isConnected){fields.replaceChildren(el('p',{},e.message),button('Réessayer',()=>render()));}});
+ const notice=el('details',{class:'fdc-mj-dim fdc-mj-catalog-notice'});notice.append(el('summary',{},'Sources et licence'));const credits=el('div');for(const ed of ['2014','2024']){const source=catalog?.sources?.[ed];if(source)credits.append(el('p',{},source.attribution));}credits.append(el('p',{},'System Reference Documents 5.1 et 5.2.1 — Wizards of the Coast LLC, adaptés et résumés par Fumble Dice Club. '),el('a',{href:'https://creativecommons.org/licenses/by/4.0/',target:'_blank',rel:'noopener noreferrer'},'Licence CC BY 4.0'),document.createTextNode(' · '),el('a',{href:'https://www.dndbeyond.com/srd',target:'_blank',rel:'noopener noreferrer'},'SRD officiels'),el('p',{},'Règles et variantes complètes dans la référence de chaque objet. Les références manquantes peuvent être ajoutées comme objets personnalisés.'));notice.append(credits);section.insertBefore(notice,rows);
+ loadDndLoot().then(data=>{if(!section.isConnected)return;catalog=data.catalog;spells=data.spells;for(const ed of ['2024','2014']){const source=catalog?.sources?.[ed];if(source?.attribution)credits.prepend(el('p',{},source.attribution));}showCategory(category);}).catch(e=>{if(section.isConnected){fields.replaceChildren(el('p',{},e.message),button('Réessayer',()=>render()));}});
  return section;
 }
 function lootArea(ctx){
