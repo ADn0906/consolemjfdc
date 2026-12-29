@@ -2,9 +2,9 @@
 (() => {
 'use strict';
 const REPO='ADn0906/consolemjfdc-sauvegardes';
-const CONFIG='fdc-sync-private-v1', STATE='fdc-console-nuit-v12-restauree-v1';
+const CONFIG='fdc-sync-private-v1', STATE='fdc-console-nuit-v12-restauree-v1', LINKS='fdc-mj-link-associations-v1';
 const MANIFEST='fdc/latest.json', CHUNK=4*1024*1024;
-const KEYS=new Set([STATE,'fdc-scenario-12-etapes-v1','fdc-global-monster-library-v1','fdc-homebrew-monster-library-v1','fdc-homebrew-spell-library-v1','fdc-homebrew-spell-library-schema','fdc-oneshot-dismissed-v1']);
+const KEYS=new Set([STATE,LINKS,'fdc-scenario-12-etapes-v1','fdc-global-monster-library-v1','fdc-homebrew-monster-library-v1','fdc-homebrew-spell-library-v1','fdc-homebrew-spell-library-schema','fdc-oneshot-dismissed-v1']);
 const eligible=k=>KEYS.has(k)||/^fdc-combat-(?:v12-demo-3|racines-v1|emeraude-v1|heritage-v1|spies-v1|custom-.+)$/.test(k);
 const utf8=new TextEncoder(), decoder=new TextDecoder();
 const hex=u=>Array.from(new Uint8Array(u),x=>x.toString(16).padStart(2,'0')).join('');
@@ -16,22 +16,33 @@ function txDone(tx){return new Promise((ok,no)=>{tx.oncomplete=ok;tx.onabort=tx.
 async function filesRead(){const database=await db(), tx=database.transaction('files','readonly'), taken=txDone(tx), st=tx.objectStore('files');let rows=[];await new Promise((ok,no)=>{let r=st.openCursor();r.onerror=()=>no(r.error);r.onsuccess=()=>{let c=r.result;if(!c)return ok();if(typeof c.key!=='string'||!(c.value instanceof Blob)){no(Error('Fichier local non reconnu'));return;}rows.push([c.key,c.value]);c.continue();};});await taken;return rows.sort(([a],[b])=>a.localeCompare(b));}
 async function filesWrite(rows){const database=await db(),tx=database.transaction('files','readwrite'),done=txDone(tx),st=tx.objectStore('files');st.clear();for(const [k,v] of rows)st.put(v,k);await done;}
 function logicalState(ls){const out=Object.fromEntries(Object.entries(ls).sort(([a],[b])=>a.localeCompare(b)));if(Object.hasOwn(out,STATE)){const root=JSON.parse(out[STATE]);delete root.campaign;delete root.table;delete root.visualTab;out[STATE]=JSON.stringify(root);}return out;}
+// Associations are only explicit campaign/local actor/remote owner/remote sheet identifiers.
+// Tokens, login sessions and any extra fields are never allowed into the backup.
+function canonicalLinks(raw){
+ let a;try{a=raw==null?[]:JSON.parse(raw);}catch{throw Error('Rattachements locaux illisibles.');}
+ const id=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,160}$/.test(v),keys=['campaignKey','pjId','ownerId','id'],seen=new Set();
+ if(!Array.isArray(a)||a.length>25000)throw Error('Rattachements invalides.');
+ const clean=a.map(x=>{if(!x||typeof x!=='object'||Array.isArray(x)||Object.keys(x).length!==4||!keys.every(k=>Object.hasOwn(x,k))||typeof x.campaignKey!=='string'||x.campaignKey.length>2048||!/^fdc-combat-(?:v12-demo-3|racines-v1|emeraude-v1|heritage-v1|spies-v1|custom-.+)$/.test(x.campaignKey)||![x.pjId,x.ownerId,x.id].every(id))throw Error('Rattachement invalide : vérifie la liaison dans Fiches PJ et PNJ.');
+ const key=JSON.stringify([x.campaignKey,x.pjId]);if(seen.has(key))throw Error('Deux liaisons existent pour le même personnage. Vérifie les rattachements.');seen.add(key);return {campaignKey:x.campaignKey,pjId:x.pjId,ownerId:x.ownerId,id:x.id};});
+ clean.sort((a,b)=>{const x=JSON.stringify([a.campaignKey,a.pjId,a.ownerId,a.id]),y=JSON.stringify([b.campaignKey,b.pjId,b.ownerId,b.id]);return x<y?-1:x>y?1:0;});return {json:JSON.stringify(clean),count:clean.length};
+}
 async function pack(ls,rows,{keepPieces=true,progress=null}={}){
- ls=logicalState(ls);const pieces=new Map(),dataBlob=new Blob([JSON.stringify(ls)]);let n=0;const total=Math.ceil(dataBlob.size/CHUNK)+rows.reduce((sum,[,b])=>sum+Math.ceil(b.size/CHUNK),0);
- async function chunks(blob){let list=[];for(let i=0;i<blob.size;i+=CHUNK){let a=new Uint8Array(await blob.slice(i,i+CHUNK).arrayBuffer()),h=await hash(a);list.push(h);if(keepPieces&&!pieces.has(h))pieces.set(h,a);progress?.(++n,total);}return list;}
+ ls=logicalState(Object.fromEntries(Object.entries(ls).filter(([k])=>eligible(k))));const link=canonicalLinks(ls[LINKS]),legacy=Object.fromEntries(Object.entries(ls).filter(([k])=>k!==LINKS));ls=Object.fromEntries(Object.entries({...ls,[LINKS]:link.json}).sort(([a],[b])=>a.localeCompare(b)));const pieces=new Map(),dataBlob=new Blob([JSON.stringify(ls)]),legacyBlob=new Blob([JSON.stringify(legacy)]);let n=0;const total=Math.ceil(dataBlob.size/CHUNK)+rows.reduce((sum,[,b])=>sum+Math.ceil(b.size/CHUNK),0);
+ async function chunks(blob,retain=keepPieces,report=true){let list=[];for(let i=0;i<blob.size;i+=CHUNK){let a=new Uint8Array(await blob.slice(i,i+CHUNK).arrayBuffer()),h=await hash(a);list.push(h);if(retain&&!pieces.has(h))pieces.set(h,a);if(report)progress?.(++n,total);}return list;}
  const data=await chunks(dataBlob);
  const files=[];for(const [id,b] of rows)files.push({id,name:typeof b.name==='string'?b.name:null,mime:b.type||'',lastModified:b.lastModified||0,size:b.size,chunks:await chunks(b)});
- const manifest={format:'fdc-private-sync',version:1,data,files};
- return {manifest,pieces,digest:await hash(utf8.encode(JSON.stringify(manifest)))};
+ const associationDigest=await hash(utf8.encode(link.json)),manifest={format:'fdc-private-sync',version:1,data,files,associations:1,associationDigest};const legacyManifest={format:'fdc-private-sync',version:1,data:await chunks(legacyBlob,false,false),files};
+ return {manifest,pieces,digest:await hash(utf8.encode(JSON.stringify(manifest))),legacyDigest:await hash(utf8.encode(JSON.stringify(legacyManifest))),associationDigest,linkCount:link.count};
 }
 async function capture(progress=null,keepPieces=true){const values=cleanKeys(localStorage);if(!Object.hasOwn(values,STATE))values[STATE]=JSON.stringify(state);const rows=await filesRead(),p=await pack(Object.fromEntries(Object.entries(values).sort(([a],[b])=>a.localeCompare(b))),rows,{keepPieces,progress});if(keepPieces)p.localRows=new Map(rows);return p;}
-function manifestCheck(m){const valid=h=>typeof h==='string'&&/^[a-f0-9]{64}$/.test(h);if(!m||m.format!=='fdc-private-sync'||m.version!==1||!Array.isArray(m.data)||!m.data.length||!m.data.every(valid)||!Array.isArray(m.files)||m.files.length>25000||new Set(m.files.map(f=>f.id)).size!==m.files.length||m.files.some(f=>!f||typeof f.id!=='string'||!Number.isSafeInteger(f.size)||f.size<0||typeof f.mime!=='string'||!Array.isArray(f.chunks)||!f.chunks.every(valid)||f.chunks.length!==Math.ceil(f.size/CHUNK)))throw Error('Sauvegarde distante invalide');return m;}
+function manifestCheck(m){const valid=h=>typeof h==='string'&&/^[a-f0-9]{64}$/.test(h);if(!m||m.format!=='fdc-private-sync'||m.version!==1||(m.associations!==undefined&&(m.associations!==1||!valid(m.associationDigest)))||(m.associations===undefined&&m.associationDigest!==undefined)||!Array.isArray(m.data)||!m.data.length||!m.data.every(valid)||!Array.isArray(m.files)||m.files.length>25000||new Set(m.files.map(f=>f.id)).size!==m.files.length||m.files.some(f=>!f||typeof f.id!=='string'||!Number.isSafeInteger(f.size)||f.size<0||typeof f.mime!=='string'||!Array.isArray(f.chunks)||!f.chunks.every(valid)||f.chunks.length!==Math.ceil(f.size/CHUNK)))throw Error('Sauvegarde distante invalide');return m;}
 async function unpack(m,get,localPack=null){
  manifestCheck(m);const verified=new Map(),localMeta=new Map((localPack?.manifest?.files||[]).map(f=>[f.id,f]));
  async function parts(ids){let out=[];for(let h of ids){let a=verified.get(h);if(!a){a=await get(h);if(!(a instanceof Uint8Array)||a.length>CHUNK||await hash(a)!==h)throw Error('Fichier de sauvegarde incomplet ou altéré');verified.set(h,a);}out.push(a);}return out;}
  const ls=JSON.parse(await new Blob(await parts(m.data)).text());
  if(!ls||!Object.hasOwn(ls,STATE)||Object.entries(ls).some(([k,v])=>!eligible(k)||typeof v!=='string'))throw Error('Données de console invalides');
  let main=JSON.parse(ls[STATE]);if(!main||typeof main.notes!=='object'||!Array.isArray(main.visuals)||!Array.isArray(main.tables))throw Error('Données de console incomplètes');
+ if(m.associations===1){if(!Object.hasOwn(ls,LINKS))throw Error('Rattachements absents de la sauvegarde.');const links=canonicalLinks(ls[LINKS]);if(await hash(utf8.encode(links.json))!==m.associationDigest)throw Error('Rattachements de sauvegarde altérés.');ls[LINKS]=links.json;}else if(Object.hasOwn(ls,LINKS))throw Error('Format de rattachements inconnu.');
  const files=[];for(let f of m.files){const p=await parts(f.chunks),old=localMeta.get(f.id),local=localPack?.localRows?.get(f.id);const reuse=local instanceof Blob&&old&&old.name===f.name&&old.mime===f.mime&&old.lastModified===f.lastModified&&old.size===f.size&&old.chunks.length===f.chunks.length&&old.chunks.every((h,i)=>h===f.chunks[i])&&local.size===f.size;
  const b=reuse?local:(f.name===null?new Blob(p,{type:f.mime}):new File(p,f.name,{type:f.mime,lastModified:f.lastModified}));if(b.size!==f.size)throw Error('Taille de fichier incorrecte');files.push([f.id,b]);}
  return {ls,files};
@@ -73,6 +84,12 @@ function API(token,fetcher=fetch){
  return {head,push,pull};
 }
 function decision(local,remote,base){if(!remote)return 'first';if(local===remote)return 'same';if(!base)return 'initial';if(local===base&&remote!==base)return 'pull';if(remote===base)return 'push';return 'conflict';}
+function syncDecision(p,h,c,mode){
+ if(!h.manifest)return 'first';
+ if(h.manifest.associations===1){const d=decision(p.digest,h.digest,c.base); // Legacy baseline: local campaign data was unchanged, and no existing local link is lost.
+  if(d==='conflict'&&c.base&&p.legacyDigest===c.base&&(p.linkCount===0||p.associationDigest===h.manifest.associationDigest))return 'pull';return d;}
+ const d=decision(p.legacyDigest,h.digest,c.base);if(d==='same'){if(mode==='save')return 'push';return p.linkCount?'links-pending':'same-legacy';}return d;
+}
 async function safetySave(ls,rows){
  const d=await new Promise((ok,no)=>{let r=indexedDB.open('fdc-sync-recovery-v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('snapshots');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
  try{const t=d.transaction('snapshots','readwrite'),done=txDone(t);t.objectStore('snapshots').put({ls,rows,createdAt:new Date().toISOString()},'before-restore');await done;}finally{d.close();}
@@ -81,6 +98,8 @@ async function safetyLoad(){const d=await new Promise((ok,no)=>{const r=indexedD
 function replaceKeys(next){for(let k of Object.keys(cleanKeys(localStorage)))if(!Object.hasOwn(next,k))localStorage.removeItem(k);for(let [k,v] of Object.entries(next))localStorage.setItem(k,v);}
 async function apply(next,expected){const before=cleanKeys(localStorage),rows=await filesRead();if((await capture(null,false)).digest!==expected)throw Error('La console a changé pendant le chargement. Rien n’a été remplacé.');
  await safetySave(before,rows);
+ // A legacy backup has no association field: preserve local links, never interpret absence as deletion.
+ if(!Object.hasOwn(next.ls,LINKS)&&Object.hasOwn(before,LINKS))next.ls[LINKS]=before[LINKS];
  try{const root=JSON.parse(next.ls[STATE]),previous=JSON.parse(before[STATE]||'{}');const visible=Object.keys(root.notes).filter(n=>!(root.campaignPreferences||[]).some(p=>p.name===n&&p.deleted));root.campaign=visible.includes(previous.campaign)?previous.campaign:(visible[0]||Object.keys(root.notes)[0]||'La Nuit des Morts-Vivants');root.table=root.tables.find(t=>t.name===root.campaign)?.id||root.tables[0]?.id||'';root.visualTab=['PJ','PNJ','Lieux','Indices'].includes(previous.visualTab)?previous.visualTab:'PJ';next.ls[STATE]=JSON.stringify(root);await filesWrite(next.files);replaceKeys(next.ls);}
  catch(e){await filesWrite(rows);replaceKeys(before);throw e;}
 }
@@ -102,7 +121,7 @@ function show(mode,message){
  renderQueue();
 }
 function finish(msg){verifiedTick=Date.now();show('ok',msg);}
-function stateEquals(k,a,b){if(a===b)return true;if(k!==STATE||!a||!b)return false;try{return logicalState({[STATE]:a})[STATE]===logicalState({[STATE]:b})[STATE];}catch{return false;}}
+function stateEquals(k,a,b){if(a===b)return true;if(k===LINKS){try{return canonicalLinks(a).json===canonicalLinks(b).json;}catch{return false;}}if(k!==STATE||!a||!b)return false;try{return logicalState({[STATE]:a})[STATE]===logicalState({[STATE]:b})[STATE];}catch{return false;}}
 function noteChange(){changes++;if(busy)return;if(!loadConfig()?.token)return;if(['conflict','deferred'].includes(modeNow)){show('conflict','Des modifications locales sont présentes ; retourne au menu pour vérifier les deux versions.');return;}show(navigator.onLine?'dirty':'offline','Des modifications locales ne sont pas encore confirmées sur GitHub.');}
 function observeLocalChanges(){
  const proto=Storage.prototype,set=proto.setItem,remove=proto.removeItem;
@@ -136,7 +155,7 @@ function requestCampaign(name,kind='existing'){
  if(!busy)run('startup');return true;
 }
 function renderQueue(notice=''){if(!queuePanel)return;const q=getQueue();queuePanel.hidden=!q&&!notice;queuePanel.replaceChildren();if(!q){if(notice){const p=document.createElement('p');p.textContent=notice;queuePanel.append(p);}return;}
- const label=document.createElement('strong');label.textContent='Ouverture de '+q.name;const info=document.createElement('p');const active=busy||['busy','recovering'].includes(modeNow);info.textContent=active?`${messageNow||'Synchronisation en cours.'} La campagne s’ouvrira automatiquement.`:modeNow==='conflict'?'Deux versions ont changé. Aucune donnée n’a été remplacée.':modeNow==='initial'?'Une sauvegarde existe sur GitHub. Tu dois confirmer sa récupération.':messageNow||'La synchronisation doit être vérifiée.';queuePanel.append(label,info);
+ const label=document.createElement('strong');label.textContent='Ouverture de '+q.name;const info=document.createElement('p');const active=busy||['busy','recovering'].includes(modeNow);info.textContent=active?`${messageNow||'Synchronisation en cours.'} La campagne s’ouvrira automatiquement.`:modeNow==='conflict'?(messageNow||'Deux versions ont changé. Aucune donnée n’a été remplacée.'):modeNow==='initial'?'Une sauvegarde existe sur GitHub. Tu dois confirmer sa récupération.':messageNow||'La synchronisation doit être vérifiée.';queuePanel.append(label,info);
  const actions=document.createElement('div');actions.className='fdc-sync-queue-actions';const action=(text,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=fn;actions.append(b);};
  action('Annuler',()=>setQueue(null));action('Ouvrir en local',()=>{continueLocal=true;skipEnteredRead=true;if(activeAbort)activeAbort.abort();const pending=getQueue();setQueue(null);if(!busy)show(navigator.onLine?'unknown':'offline','Ouverture locale sans synchronisation confirmée.');openQueued(pending);});
  if(!active&&modeNow==='conflict')action('Résoudre le conflit',()=>conflictDialog());
@@ -165,22 +184,23 @@ async function run(mode='save'){
  const progress=(n,total)=>show('busy','Sauvegarde en cours · '+n+'/'+total);
  async function pushSnapshot(api,h,p){unlock();const verified=await api.push(h,p,progress);setConfig({...c,base:verified.digest});recordConfirmed(verified);lock();if((await capture(null,false)).digest===verified.digest)finish('Sauvegarde confirmée sur GitHub');else show('dirty','Sauvegarde effectuée ; de nouvelles modifications restent à sauvegarder.');}
  try{
-  const abort=activeAbort;const fetcher=abort?(url,options)=>{const signals=[abort.signal,options.signal].filter(Boolean);if(typeof AbortSignal.any==='function')return fetch(url,{...options,signal:AbortSignal.any(signals)});const local=new AbortController(),stop=()=>local.abort();for(const signal of signals){if(signal.aborted)local.abort();else signal.addEventListener('abort',stop,{once:true});}return fetch(url,{...options,signal:local.signal});}:fetch;const api=API(c.token,fetcher), h=await api.head();recordRemote(h);if(mode==='startup'&&!startupSafe())mode='read';const before=changes;if(mode!=='read')lock();let lastProgress=0;const p=await capture((n,total)=>{const now=Date.now();if(n===1||n===total||now-lastProgress>=180){lastProgress=now;show('busy','Vérification des fichiers locaux · '+n+'/'+total);}},mode!=='read'), d=decision(p.digest,h.digest,c.base);
-  if(mode==='read'){if(before!==changes){show('unknown','Des données ont changé pendant la vérification : retourne au menu pour vérifier.');return;}if(d==='same'){setConfig({...c,base:p.digest});recordConfirmed(h);finish('La version locale correspond à GitHub.');}else if(d==='pull'||d==='initial')deferredRestore();else if(d==='conflict')show('conflict','Modifications locales et distantes : aucune donnée écrasée.');else if(d==='push')show('dirty','Modifications locales à sauvegarder.');else show('first','Aucune sauvegarde distante.');return;}
+  const abort=activeAbort;const fetcher=abort?(url,options)=>{const signals=[abort.signal,options.signal].filter(Boolean);if(typeof AbortSignal.any==='function')return fetch(url,{...options,signal:AbortSignal.any(signals)});const local=new AbortController(),stop=()=>local.abort();for(const signal of signals){if(signal.aborted)local.abort();else signal.addEventListener('abort',stop,{once:true});}return fetch(url,{...options,signal:local.signal});}:fetch;const api=API(c.token,fetcher), h=await api.head();recordRemote(h);if(mode==='startup'&&!startupSafe())mode='read';const before=changes;if(mode!=='read')lock();let lastProgress=0;const p=await capture((n,total)=>{const now=Date.now();if(n===1||n===total||now-lastProgress>=180){lastProgress=now;show('busy','Vérification des fichiers locaux · '+n+'/'+total);}},mode!=='read'), d=syncDecision(p,h,c,mode);const conflictMessage=h.manifest?.associations===1&&c.base&&p.legacyDigest===c.base&&p.linkCount>0&&p.associationDigest!==h.manifest.associationDigest?'Rattachements différents sur les deux appareils : aucun lien n’a été remplacé.':'Modifications locales et distantes : aucune donnée écrasée.';
+  if(mode==='read'){if(before!==changes){show('unknown','Des données ont changé pendant la vérification : retourne au menu pour vérifier.');return;}if(d==='same'||d==='same-legacy'){setConfig({...c,base:h.digest});recordConfirmed(h);finish('La version locale correspond à GitHub.');}else if(d==='links-pending'){setConfig({...c,base:h.digest});show('dirty','Rattachements locaux à sauvegarder.');}else if(d==='pull'||d==='initial')deferredRestore();else if(d==='conflict')show('conflict',conflictMessage);else if(d==='push')show('dirty','Modifications locales à sauvegarder.');else show('first','Aucune sauvegarde distante.');return;}
   if(mode==='force-remote'){await restore(c,api,h,p);return;}
   if(mode==='force-local'){await pushSnapshot(api,h,p);return;}
-  if(d==='same'){setConfig({...c,base:p.digest});recordConfirmed(h);finish('La version locale correspond à GitHub.');return;}
+  if(d==='same'||d==='same-legacy'){setConfig({...c,base:h.digest});recordConfirmed(h);finish('La version locale correspond à GitHub.');return;}
+  if(d==='links-pending'){setConfig({...c,base:h.digest});show('dirty','Rattachements locaux à sauvegarder.');return;}
   if(mode==='startup'){
    if(d==='pull'){unlock();await restore(c,api,h,p,true,lock);}
    else if(d==='initial'){unlock();if(!getQueue()&&startupSafe()&&confirm('Une sauvegarde existe sur GitHub. Récupérer cette version sur cet appareil ? Une copie de secours de tes données actuelles sera conservée.'))await restore(c,api,h,p,true,lock);else show('initial','Une sauvegarde GitHub existe. Récupération à confirmer depuis le menu.');}
-   else if(d==='conflict')show('conflict','Modifications locales et distantes : sauvegarde non écrasée.');
+   else if(d==='conflict')show('conflict',conflictMessage);
    else if(d==='push')show('dirty','Modifications locales à sauvegarder.');
    else show('first','Aucune sauvegarde distante.');
    return;
   }
   if(d==='initial'){lock();await askInitial(c,api,h,p);return;}
   if(d==='pull'){lock();await restore(c,api,h,p);return;}
-  if(d==='conflict'){unlock();show('conflict','Deux versions différentes : aucune donnée écrasée.');conflictDialog();return;}
+  if(d==='conflict'){unlock();show('conflict',conflictMessage);conflictDialog();return;}
   if(d==='first'&&!confirm('Première sauvegarde : cet appareil contient-il bien les modifications les plus récentes ?'))throw Error('Première sauvegarde annulée');
   await pushSnapshot(api,h,p);
  }catch(e){if(continueLocal)show(navigator.onLine?'unknown':'offline','Ouverture locale sans synchronisation confirmée.');else{show(navigator.onLine?'error':'offline',e.message);if(mode==='save')alert(e.message);}}
@@ -208,6 +228,6 @@ function install(){
  window.addEventListener('offline',()=>{if(busy&&activeAbort)activeAbort.abort();else if(!busy)show('offline','Hors ligne : les données restent sur cet appareil.');});window.addEventListener('online',()=>run(startupSafe()?'startup':'read'));
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!document.querySelector('#overlay.show')&&!document.querySelector('dialog[open]'))run(startupSafe()?'startup':'read');});
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={eligible,cleanKeys,logicalState,pack,unpack,manifestCheck,decision,API,hash,REPO,STATE};
+if(typeof module!=='undefined'&&module.exports)module.exports={eligible,cleanKeys,logicalState,pack,unpack,manifestCheck,decision,syncDecision,canonicalLinks,API,hash,REPO,STATE,LINKS};
 else install();
 })();
