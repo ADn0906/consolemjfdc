@@ -46,7 +46,7 @@ function campaignMatches(ctx,r){const v=norm(r.campaign);return !!v&&(v===norm(c
 function record(r){
  if(!r||!validId(String(r.ownerId||''))||!validId(String(r.id||'')))return null;
  const n=v=>typeof v==='number'&&Number.isFinite(v)?v:null;
- const clean={ownerId:String(r.ownerId),id:String(r.id),username:String(r.username||'').slice(0,100),name:String(r.name||'Sans nom').slice(0,150),campaign:String(r.campaign||'').slice(0,200),mode:String(r.mode||'').slice(0,80),kind:r.kind==='PNJ'?'PNJ':'PJ',level:n(r.level),hp:n(r.hp),maxHp:n(r.maxHp),ac:n(r.ac),stats:{},updatedAt:r.updatedAt};
+ const clean={ownerId:String(r.ownerId),id:String(r.id),username:String(r.username||'').slice(0,100),name:String(r.name||'Sans nom').slice(0,150),campaign:String(r.campaign||'').slice(0,200),mode:String(r.mode||'').slice(0,80),kind:r.kind==='PNJ'?'PNJ':'PJ',level:n(r.level),hp:n(r.hp),maxHp:n(r.maxHp),ac:n(r.ac),passivePerception:n(r.passivePerception),stats:{},updatedAt:r.updatedAt};
  for(const k of ['species','speciesVariant','background','className','subclass'])clean[k]=typeof r[k]==='string'?r[k].trim().slice(0,200):'';
  clean.derived=r.derived===true; const keys=new Set(['str','strength','force','dex','dexterity','dexterite','adresse','con','constitution','int','intelligence','wis','wisdom','sagesse','cha','charisma','charisme','esprit','for','sag']);
  if(r.stats&&typeof r.stats==='object')for(const [k,v] of Object.entries(r.stats))if(keys.has(norm(k))&&n(v)!==null)clean.stats[k]=v;
@@ -204,6 +204,8 @@ function updateSheetView(){
  set('Espèce / origine',identityParts(d.species,d.speciesVariant,d.background,'Origine'));
  set('Classe / rôle',identityParts(d.className,'',d.subclass,'Sous-classe'));
  const mode=norm(d.mode),home=v.attrs.length===3,isNrt=['nolrag tales','nt','nrt'].includes(mode),isDnd=['2014','2024','dnd','dnd2014','dnd2024','d&d','d&d 2014','d&d 2024'].includes(mode),same=home?isNrt:isDnd;
+ // D&D passive perception is a live read-only projection, not a local sheet edit.
+ if(same&&!home)set('Perception passive',d.passivePerception);
  if(same)for(const a of v.attrs){const n=remoteStat(d,a.label);if(n===null)continue;const mod=home?n:Math.floor((n-10)/2);a.score.textContent=String(n);a.score.classList.add('fdc-mj-sheet-value');a.modifier.textContent=typeof v.frame.contentWindow.fdcStatModifier==='function'?v.frame.contentWindow.fdcStatModifier(mod):(mod>=0?'+'+mod:String(mod));}
  const stale=cache.offline||Date.now()-cache.checked>INTERVAL*3;
  v.status.dataset.state=stale?'offline':'live';v.status.textContent=(stale?'Fiche liée · hors ligne · dernière lecture ':'Fiche liée · lecture ')+time(cache.checked)+(d.derived?'':' · valeurs de base')+(!same?' · système différent : caractéristiques locales':'');
