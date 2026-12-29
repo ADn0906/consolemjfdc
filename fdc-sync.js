@@ -46,7 +46,7 @@ function API(token,fetcher=fetch){
  async function privateRepo(){const meta=await req('GET','');if(meta.private!==true||meta.visibility!=='private'||typeof meta.full_name!=='string'||meta.full_name.toLowerCase()!==REPO.toLowerCase()||meta.archived)throw Error('Le dépôt doit être privé et réservé aux sauvegardes');return meta;}
  async function head(){const meta=await privateRepo(),branch=meta.default_branch;const ref=await req('GET','/git/ref/heads/'+encodeURIComponent(branch));const commit=await req('GET','/git/commits/'+ref.object.sha);const tree=await req('GET','/git/trees/'+commit.tree.sha+'?recursive=1');if(tree.truncated)throw Error('Dépôt trop volumineux');const map=new Map(tree.tree.filter(x=>x.type==='blob').map(x=>[x.path,x.sha]));let manifest=null,digest=null;
   if(map.has(MANIFEST)){const bytes=await readBlob(map.get(MANIFEST));manifest=manifestCheck(JSON.parse(decoder.decode(bytes)));digest=await hash(utf8.encode(JSON.stringify(manifest)));}
-  return {branch,commit:ref.object.sha,tree:commit.tree.sha,map,manifest,digest};}
+  return {branch,commit:ref.object.sha,tree:commit.tree.sha,map,manifest,digest,committedAt:commit.committer?.date||commit.author?.date||null};}
  async function readBlob(sha){const b=await req('GET','/git/blobs/'+sha);if(b.encoding!=='base64')throw Error('Fichier GitHub illisible');return from64(b.content);}
  const putBlob=async a=>(await req('POST','/git/blobs',{content:to64(a),encoding:'base64'})).sha;
  const path=h=>'fdc/blobs/'+h;
@@ -75,67 +75,99 @@ async function apply(next,expected){const before=cleanKeys(localStorage),rows=aw
  try{const root=JSON.parse(next.ls[STATE]),previous=JSON.parse(before[STATE]||'{}');const visible=Object.keys(root.notes).filter(n=>!(root.campaignPreferences||[]).some(p=>p.name===n&&p.deleted));root.campaign=visible.includes(previous.campaign)?previous.campaign:(visible[0]||Object.keys(root.notes)[0]||'La Nuit des Morts-Vivants');root.table=root.tables.find(t=>t.name===root.campaign)?.id||root.tables[0]?.id||'';root.visualTab=['PJ','PNJ','Lieux','Indices'].includes(previous.visualTab)?previous.visualTab:'PJ';next.ls[STATE]=JSON.stringify(root);await filesWrite(next.files);replaceKeys(next.ls);}
  catch(e){await filesWrite(rows);replaceKeys(before);throw e;}
 }
-let busy=false;let die,txt,button,gear,status;
-function show(mode,message){if(!button)return;button.dataset.sync=mode;button.setAttribute('aria-busy',String(mode==='busy'));die.classList.toggle('rolling',mode==='busy');die.querySelector('text').textContent=mode==='ok'?'20':mode==='error'?'!':'';txt.textContent=mode==='busy'?'Synchro…':mode==='ok'?'Sauvegardé':mode==='error'?'Réessayer':'Sauvegarder';status.textContent=message||'';button.title=message||'Sauvegarder sur GitHub';}
-function finish(msg){show('ok',msg);setTimeout(()=>{if(!busy&&button.dataset.sync==='ok')show('idle',msg);},3500);}
+let busy=false;let die,txt,button,gear,status,indicator,homeIndicator,homeDetail,homeCheck,modeNow='unknown',messageNow='',changes=0;
+const UI_STATUS='fdc-sync-ui-v1';
+function savedStatus(){try{return JSON.parse(localStorage.getItem(UI_STATUS)||'{}')||{};}catch{return {};}}
+function saveStatus(fields){try{localStorage.setItem(UI_STATUS,JSON.stringify({...savedStatus(),...fields}));}catch{}}
+function stamp(date,full=false){const d=new Date(date);if(!date||isNaN(d.getTime()))return '';return new Intl.DateTimeFormat('fr-FR',full?{dateStyle:'short',timeStyle:'short'}:d.toDateString()===new Date().toDateString()?{hour:'2-digit',minute:'2-digit'}:{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(d);}
+function recordRemote(h){if(h?.digest)saveStatus({remoteDigest:h.digest,remoteAt:h.committedAt||null});}
+function recordConfirmed(h){if(h?.digest)saveStatus({confirmedDigest:h.digest,confirmedAt:new Date().toISOString(),remoteDigest:h.digest,remoteAt:h.committedAt||null});}
+function show(mode,message){
+ if(!button)return;modeNow=mode;messageNow=message||'';button.dataset.sync=mode;button.setAttribute('aria-busy',String(mode==='busy'||mode==='recovering'));die.classList.toggle('rolling',mode==='busy'||mode==='recovering');die.querySelector('text').textContent=mode==='ok'?'20':['error','conflict'].includes(mode)?'!':'';txt.textContent=mode==='busy'||mode==='recovering'?'Synchro…':'Sauvegarder';status.textContent=messageNow;button.title=messageNow||'Sauvegarder sur GitHub';
+ const m=savedStatus(),at=stamp(m.confirmedAt),remote=stamp(m.remoteAt), labels={busy:'Vérification en cours',recovering:'Récupération en cours',ok:'À jour avec la dernière sauvegarde GitHub'+(at?', vérifiée à '+at:''),dirty:'À synchroniser',deferred:'Mise à jour à récupérer',conflict:'Conflit de versions',error:'Vérification impossible',offline:'Hors ligne',unknown:'À vérifier',first:'Première sauvegarde',initial:'Récupération à confirmer',unconfigured:'Non configuré'};
+ const label=labels[mode]||labels.unknown,detail=[messageNow,m.confirmedAt?'Dernière synchronisation confirmée : '+stamp(m.confirmedAt,true):'',m.remoteAt?'Sauvegarde GitHub : '+stamp(m.remoteAt,true):''].filter(Boolean).join(' · ');
+ for(const target of [indicator,homeIndicator])if(target){target.dataset.state=mode;target.title=[label,detail].filter(Boolean).join(' · ');target.setAttribute('aria-label',target.title);if(target.tagName==='BUTTON')target.disabled=busy;}
+}
+function finish(msg){show('ok',msg);}
+function stateEquals(k,a,b){if(a===b)return true;if(k!==STATE||!a||!b)return false;try{return logicalState({[STATE]:a})[STATE]===logicalState({[STATE]:b})[STATE];}catch{return false;}}
+function noteChange(){changes++;if(busy)return;if(!loadConfig()?.token)return;if(['conflict','deferred'].includes(modeNow)){show('conflict','Des modifications locales sont présentes ; retourne au menu pour vérifier les deux versions.');return;}show(navigator.onLine?'dirty':'offline','Des modifications locales ne sont pas encore confirmées sur GitHub.');}
+function observeLocalChanges(){
+ const proto=Storage.prototype,set=proto.setItem,remove=proto.removeItem;
+ proto.setItem=function(k,v){const watch=this===localStorage&&eligible(String(k)),before=watch?this.getItem(k):null;const result=set.call(this,k,v);if(watch&&!stateEquals(String(k),before,String(v)))noteChange();return result;};
+ proto.removeItem=function(k){const watch=this===localStorage&&eligible(String(k))&&this.getItem(k)!==null;const result=remove.call(this,k);if(watch)noteChange();return result;};
+ window.addEventListener('storage',e=>{if(e.storageArea===localStorage&&eligible(e.key||'')&&!stateEquals(e.key,e.oldValue,e.newValue))noteChange();});
+ for(const name of ['putFile','removeFile']){const fn=window[name];if(typeof fn==='function')window[name]=async function(...args){const result=await fn.apply(this,args);noteChange();return result;};}
+}
 function setup(){dialog('Synchronisation privée', '<p>Connexion unique sur chaque appareil. Dépôt privé : <strong>'+REPO+'</strong>.</p><p>Le jeton GitHub doit être limité à ce dépôt (Contents : lecture et écriture). Il reste sur cet appareil, jamais dans la sauvegarde.</p><label for="fdcSyncToken">Jeton GitHub à permissions fines</label><input id="fdcSyncToken" type="password" autocomplete="off" placeholder="github_pat_…"><p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Créer un jeton GitHub</a></p><p>Une sauvegarde initiale doit être faite depuis la tablette, qui contient les dernières modifications.</p><button type="button" onclick="fdcTransferDialog()">Transfert manuel de secours</button><button type="button" onclick="window.fdcSyncRecover()">Récupérer la copie locale de secours</button>',async()=>{
   let t=document.getElementById('fdcSyncToken').value.trim();if(!/^github_pat_[A-Za-z0-9_]+$/.test(t)){alert('Utilise un jeton à permissions fines.');return;}
-  try{const r=await API(t).head();setConfig({token:t,base:loadConfig()?.base||null});closeDialog();if(r.manifest)await run('startup');else show('idle','Connecté : sauvegarde d’abord la tablette.');}catch(e){alert(e.message);}
+  try{const r=await API(t).head();setConfig({token:t,base:loadConfig()?.base||null});closeDialog();if(r.manifest)await run('startup');else show('first','Connecté : sauvegarde d’abord la tablette.');}catch(e){alert(e.message);}
  },'Connecter');}
 function conflictDialog(){dialog('Deux versions ont été modifiées','<p>Le PC et la tablette ont tous les deux des modifications non synchronisées. Choisis laquelle doit devenir la version principale. Une copie de secours sera conservée.</p><div class="actions"><button type="button" onclick="window.fdcSyncResolve(\'remote\')">Récupérer GitHub</button><button type="button" onclick="window.fdcSyncResolve(\'local\')">Envoyer cet appareil</button></div>',closeDialog,'Fermer');}
 function askInitial(c,api,h,p){if(!confirm('Une sauvegarde existe sur GitHub. Récupérer cette version sur cet appareil ? Une copie de secours de tes données actuelles sera conservée.'))throw Error('Récupération annulée : données locales conservées');return restore(c,api,h,p);}
 // Une récupération automatique ne doit pas interrompre une campagne ou une saisie.
 // Autorisée uniquement avant que le MJ quitte le menu principal des campagnes.
 function startupSafe(){const menu=document.getElementById('fdcCampaignStart'),home=document.getElementById('fdcCampaignChoices');return !!menu&&!menu.hidden&&!!home&&!home.hidden&&!document.querySelector('#overlay.show,dialog[open]');}
-function deferredRestore(){show('idle','Nouvelle sauvegarde disponible. Retourne au menu des campagnes pour la récupérer.');}
+function deferredRestore(){show('deferred','Nouvelle sauvegarde disponible. Retourne au menu des campagnes avant de modifier.');}
 async function restore(c,api,h,p,automatic=false,lock=()=>{}){
  if(automatic&&!startupSafe()){deferredRestore();return;}
- const data=await api.pull(h);
+ show('recovering','Récupération de la sauvegarde GitHub…');const data=await api.pull(h);
  // Le MJ a pu ouvrir une campagne pendant le téléchargement. Ne rien appliquer.
  if(automatic&&!startupSafe()){deferredRestore();return;}
  lock();
- await apply(data,p.digest);setConfig({...c,base:h.digest});sessionStorage.setItem('fdc-sync-restored-v1','1');location.reload();
+ await apply(data,p.digest);setConfig({...c,base:h.digest});recordConfirmed(h);sessionStorage.setItem('fdc-sync-restored-v1','1');location.reload();
 }
 async function run(mode='save'){
- if(busy||(mode==='startup'&&!startupSafe()))return;
- const c=loadConfig();if(!c?.token){if(mode==='save')setup();return;}
- busy=true;button.disabled=true;gear.disabled=true;show('busy',mode==='startup'?'Vérification de la synchronisation…':'Préparation des modifications…');
+ if(busy)return;if(mode==='startup'&&!startupSafe())mode='read';
+ const c=loadConfig();if(!c?.token){show('unconfigured','Connecte la synchronisation privée sur cet appareil.');if(mode==='save')setup();return;}
+ if(!navigator.onLine){show('offline','Aucune connexion : les données restent sur cet appareil.');return;}
+ busy=true;button.disabled=true;gear.disabled=true;show('busy',mode==='startup'||mode==='read'?'Vérification de la synchronisation…':'Préparation des modifications…');
  let captureLocked=false, locked=[];
  // A short capture/restore guard stays in place to protect campaign data; no visual overlay.
  function lock(){if(captureLocked)return;captureLocked=true;for(const el of document.body.children){if(!['SCRIPT','STYLE'].includes(el.tagName)&&!el.inert){el.inert=true;locked.push(el);}}}
  function unlock(){if(!captureLocked)return;captureLocked=false;for(const el of locked)el.inert=false;locked=[];}
  const progress=(n,total)=>show('busy','Sauvegarde en cours · '+n+'/'+total);
- async function pushSnapshot(api,h,p){unlock();const verified=await api.push(h,p,progress);setConfig({...c,base:verified.digest});lock();if((await capture()).digest===verified.digest)finish('Sauvegarde confirmée sur GitHub');else show('idle','Sauvegarde effectuée ; de nouvelles modifications restent à sauvegarder.');}
+ async function pushSnapshot(api,h,p){unlock();const verified=await api.push(h,p,progress);setConfig({...c,base:verified.digest});recordConfirmed(verified);lock();if((await capture()).digest===verified.digest)finish('Sauvegarde confirmée sur GitHub');else show('dirty','Sauvegarde effectuée ; de nouvelles modifications restent à sauvegarder.');}
  try{
-  const api=API(c.token), h=await api.head();if(mode==='startup'&&!startupSafe())return;lock();const p=await capture(), d=decision(p.digest,h.digest,c.base);
+  const api=API(c.token), h=await api.head();recordRemote(h);if(mode==='startup'&&!startupSafe())mode='read';const before=changes;if(mode!=='read')lock();const p=await capture(), d=decision(p.digest,h.digest,c.base);
+  if(mode==='read'){if(before!==changes){show('unknown','Des données ont changé pendant la vérification : retourne au menu pour vérifier.');return;}if(d==='same'){setConfig({...c,base:p.digest});recordConfirmed(h);finish('La version locale correspond à GitHub.');}else if(d==='pull'||d==='initial')deferredRestore();else if(d==='conflict')show('conflict','Modifications locales et distantes : aucune donnée écrasée.');else if(d==='push')show('dirty','Modifications locales à sauvegarder.');else show('first','Aucune sauvegarde distante.');return;}
   if(mode==='force-remote'){await restore(c,api,h,p);return;}
   if(mode==='force-local'){await pushSnapshot(api,h,p);return;}
-  if(d==='same'){setConfig({...c,base:p.digest});if(mode==='save')finish('Sauvegarde à jour sur GitHub');return;}
+  if(d==='same'){setConfig({...c,base:p.digest});recordConfirmed(h);finish('La version locale correspond à GitHub.');return;}
   if(mode==='startup'){
    if(d==='pull'){unlock();await restore(c,api,h,p,true,lock);}
-   else if(d==='initial'){unlock();if(startupSafe()&&confirm('Une sauvegarde existe sur GitHub. Récupérer cette version sur cet appareil ? Une copie de secours de tes données actuelles sera conservée.'))await restore(c,api,h,p,true,lock);}
-   else if(d==='conflict')show('error','Modifications locales et distantes : sauvegarde non écrasée.');
+   else if(d==='initial'){unlock();if(startupSafe()&&confirm('Une sauvegarde existe sur GitHub. Récupérer cette version sur cet appareil ? Une copie de secours de tes données actuelles sera conservée.'))await restore(c,api,h,p,true,lock);else show('initial','Une sauvegarde GitHub existe. Récupération à confirmer depuis le menu.');}
+   else if(d==='conflict')show('conflict','Modifications locales et distantes : sauvegarde non écrasée.');
+   else if(d==='push')show('dirty','Modifications locales à sauvegarder.');
+   else show('first','Aucune sauvegarde distante.');
    return;
   }
   if(d==='initial'){lock();await askInitial(c,api,h,p);return;}
   if(d==='pull'){lock();await restore(c,api,h,p);return;}
-  if(d==='conflict'){unlock();show('error','Deux versions différentes.');conflictDialog();return;}
+  if(d==='conflict'){unlock();show('conflict','Deux versions différentes : aucune donnée écrasée.');conflictDialog();return;}
   if(d==='first'&&!confirm('Première sauvegarde : cet appareil contient-il bien les modifications les plus récentes ?'))throw Error('Première sauvegarde annulée');
   await pushSnapshot(api,h,p);
- }catch(e){show('error',e.message);if(mode==='save')alert(e.message);}
- finally{unlock();busy=false;button.disabled=false;gear.disabled=false;if(button.dataset.sync==='busy')show('idle','Synchronisation vérifiée.');}
+ }catch(e){show(navigator.onLine?'error':'offline',e.message);if(mode==='save')alert(e.message);}
+ finally{unlock();busy=false;button.disabled=false;gear.disabled=false;if(['busy','recovering'].includes(button.dataset.sync))show('unknown','Vérification non terminée.');}
 }
 function install(){
  button=document.getElementById('headerTransferButton');if(!button)return;
  button.removeAttribute('onclick');button.innerHTML='<span class="fdc-sync-die" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none"><path d="M12 1.5 22 7.25v9.5L12 22.5 2 16.75v-9.5L12 1.5Z" stroke="currentColor" stroke-width="1.5"/><path d="M12 1.5 7 8.5 2 16.75M12 1.5 17 8.5 22 16.75M7 8.5h10L12 18 7 8.5ZM2 16.75 12 18l10-1.25M12 18v4.5" stroke="currentColor" stroke-width="1.1"/><text x="12" y="14.6" text-anchor="middle" fill="currentColor" font-size="6.4" font-weight="800"></text></svg></span><span class="fdc-sync-caption">Sauvegarder</span>';button.onclick=()=>run('save');die=button.querySelector('.fdc-sync-die');txt=button.querySelector('.fdc-sync-caption');
  gear=document.createElement('button');gear.className='small fdc-sync-gear';gear.type='button';gear.textContent='⚙';gear.title='Paramètres de sauvegarde';gear.setAttribute('aria-label',gear.title);gear.onclick=setup;button.after(gear);window.fdcSyncRecover=async()=>{if(busy)return;try{const backup=await safetyLoad();if(!backup){alert('Aucune copie de secours locale pour le moment.');return;}if(!confirm('Récupérer la version locale conservée avant la dernière restauration ? Une copie de la version actuelle sera gardée.'))return;await apply({ls:backup.ls,files:backup.rows},(await capture()).digest);location.reload();}catch(e){alert(e.message);}};window.fdcSyncResolve=kind=>{if(kind!=='local'&&kind!=='remote')return;if(!confirm(kind==='local'?'Confirmer la sauvegarde de cet appareil comme version principale ?':'Confirmer la récupération GitHub ? Une copie de secours de cet appareil sera conservée.'))return;closeDialog();run(kind==='local'?'force-local':'force-remote');};
  status=document.createElement('span');status.className='fdc-sync-sr';status.setAttribute('role','status');status.setAttribute('aria-live','polite');button.after(status);
- let style=document.createElement('style');style.textContent='.fdc-sync-die{display:inline-grid;place-items:center;width:23px;height:23px;margin-right:4px;color:inherit;vertical-align:middle}.fdc-sync-die.rolling{animation:fdc-sync-roll .66s cubic-bezier(.36,.1,.62,.9) infinite}.fdc-sync-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.fdc-sync-gear{padding-inline:7px}#headerTransferButton[data-sync=busy]{opacity:1}#headerTransferButton[data-sync=busy] .fdc-sync-die{color:#e7c56e}.fdc-sync-caption{vertical-align:middle}#headerTransferButton[data-sync=ok] .fdc-sync-die{color:#8fdb9f;animation:fdc-sync-land .4s ease-out}#headerTransferButton[data-sync=error] .fdc-sync-die{color:#ff9292}@keyframes fdc-sync-land{0%{transform:translateY(-5px) rotate(-20deg)}50%{transform:translateY(1px) rotate(5deg)}100%{transform:translateY(0) rotate(0)}}@keyframes fdc-sync-roll{0%{transform:rotate(0) scale(.93)}50%{transform:rotate(180deg) scale(1.08)}100%{transform:rotate(360deg) scale(.93)}}@media(prefers-reduced-motion:reduce){.fdc-sync-die.rolling{animation-duration:1.6s}}';document.head.append(style);
+ function makeIndicator(){const n=document.createElement('span');n.className='fdc-sync-indicator';n.setAttribute('role','status');n.setAttribute('aria-live','polite');n.append('État ',Object.assign(document.createElement('i'),{className:'fdc-sync-led'}));return n;}
+ const nav=document.getElementById('navigationVersion');if(nav){const wrap=document.createElement('span');wrap.className='fdc-sync-version';nav.before(wrap);wrap.append(nav);indicator=makeIndicator();wrap.append(indicator);}
+ const card=document.querySelector('#fdcCampaignStart .fdc-campaign-card');if(card){const box=document.createElement('div');box.className='fdc-sync-home';homeIndicator=makeIndicator();box.append(homeIndicator);card.append(box);}
+ observeLocalChanges();show(loadConfig()?.token?'unknown':'unconfigured',loadConfig()?.token?'En attente de vérification.':'Synchronisation non configurée.');
+ let style=document.createElement('style');style.textContent='.fdc-sync-die{display:inline-grid;place-items:center;width:23px;height:23px;margin-right:4px;color:inherit;vertical-align:middle}.fdc-sync-die.rolling{animation:fdc-sync-roll .66s cubic-bezier(.36,.1,.62,.9) infinite}.fdc-sync-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.fdc-sync-gear{padding-inline:7px}#headerTransferButton[data-sync=busy]{opacity:1}#headerTransferButton[data-sync=busy] .fdc-sync-die{color:#e7c56e}.fdc-sync-caption{vertical-align:middle}#headerTransferButton[data-sync=ok] .fdc-sync-die{color:#8fdb9f;animation:fdc-sync-land .4s ease-out}#headerTransferButton[data-sync=error] .fdc-sync-die{color:#ff9292}@keyframes fdc-sync-land{0%{transform:translateY(-5px) rotate(-20deg)}50%{transform:translateY(1px) rotate(5deg)}100%{transform:translateY(0) rotate(0)}}@keyframes fdc-sync-roll{0%{transform:rotate(0) scale(.93)}50%{transform:rotate(180deg) scale(1.08)}100%{transform:rotate(360deg) scale(.93)}}@media(prefers-reduced-motion:reduce){.fdc-sync-die.rolling{animation-duration:1.6s}}';style.textContent+=' .fdc-sync-version{display:inline-flex;flex-direction:column;align-items:flex-end;justify-content:center;line-height:1.15;gap:3px;white-space:nowrap}.fdc-sync-indicator{font-size:10px;font-weight:650;color:#aab1bb;white-space:nowrap}.fdc-sync-indicator[data-state=ok]{color:#8fdb9f}.fdc-sync-indicator[data-state=busy],.fdc-sync-indicator[data-state=recovering],.fdc-sync-indicator[data-state=dirty],.fdc-sync-indicator[data-state=deferred],.fdc-sync-indicator[data-state=initial]{color:#e7c56e}.fdc-sync-indicator[data-state=conflict],.fdc-sync-indicator[data-state=error]{color:#ff9292}.fdc-sync-home{display:grid;grid-template-columns:1fr auto;gap:5px 10px;margin-top:18px;border-top:1px solid #554b4e;padding-top:12px;align-items:center}.fdc-sync-home .fdc-sync-indicator{font-size:12px}.fdc-sync-home small{grid-column:1;min-width:0;font-size:11px;line-height:1.4;color:#aab1bb}.fdc-sync-home-check{grid-column:2;grid-row:1/3;min-height:32px!important;width:auto!important;font-size:12px!important;background:transparent!important;border:0!important;text-decoration:underline;color:#d4c2b9!important;padding:4px 6px!important}.fdc-sync-home-check:disabled{opacity:.5}.fdc-sync-version #navigationVersion{margin:0}.fdc-sync-indicator{display:inline-flex;align-items:center;gap:4px;color:#aab1bb!important}.fdc-sync-led{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e7a950;box-shadow:0 0 0 1px #ffffff18}.fdc-sync-indicator[data-state=ok] .fdc-sync-led{background:#75cb86}.fdc-sync-indicator[data-state=conflict] .fdc-sync-led,.fdc-sync-indicator[data-state=error] .fdc-sync-led,.fdc-sync-indicator[data-state=offline] .fdc-sync-led{background:#f58181}.fdc-sync-indicator[data-state=unconfigured] .fdc-sync-led{background:#f58181}.fdc-sync-home{display:flex;justify-content:center;margin-top:12px;padding-top:6px;border:0}';document.head.append(style);
  // At startup wait until the existing application has initialized its storage.
  window.addEventListener('load',()=>{if(sessionStorage.getItem('fdc-sync-restored-v1')==='1'){sessionStorage.removeItem('fdc-sync-restored-v1');finish('Version GitHub récupérée');}run('startup');},{once:true});
  window.addEventListener('pageshow',e=>{if(e.persisted)run('startup');});
  window.addEventListener('fdc-campaign-home',()=>run('startup'));
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!document.querySelector('#overlay.show')&&!document.querySelector('dialog[open]'))run('startup');});
+ // Check for new versions only in the idle campaign menu; no repeated conflict/first-time prompts.
+ setInterval(()=>{if(!busy&&navigator.onLine&&document.visibilityState==='visible'&&startupSafe()&&loadConfig()?.token&&!['conflict','initial','first'].includes(modeNow))run('startup');},30000);
+ window.addEventListener('fdc-campaign-entered',()=>{if(!busy&&modeNow!=='ok')run('read');});
+ window.addEventListener('offline',()=>{if(!busy)show('offline','Hors ligne : les données restent sur cet appareil.');});window.addEventListener('online',()=>run(startupSafe()?'startup':'read'));
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!document.querySelector('#overlay.show')&&!document.querySelector('dialog[open]'))run(startupSafe()?'startup':'read');});
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={eligible,cleanKeys,logicalState,pack,unpack,manifestCheck,decision,API,hash,REPO,STATE};
 else install();
