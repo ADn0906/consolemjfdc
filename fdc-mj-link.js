@@ -482,9 +482,9 @@ function lootArea(ctx){
  for(const [kind,label] of [['potion','Potions'],['scroll','Parchemins'],['gold','Or'],['custom','Objet personnalisé']]){
   const b=button(label,()=>showCategory(kind));b.dataset.category=kind;categories.append(b);
  }
- const group=el('input',{type:'number',min:0,max:999,step:1,value:0,'aria-label':'Quantité pour tout le groupe PJ'});
+ const group=el('input',{type:'number',min:0,max:999,step:1,placeholder:'0',inputmode:'numeric','aria-label':'Quantité pour tout le groupe PJ'});
  const groupLabel=el('label',{class:'fdc-mj-loot-row'},'Tout le groupe (PJ)');groupLabel.append(group);rows.append(groupLabel);
- for(const x of linked){x.qty=el('input',{type:'number',min:0,max:999,step:1,value:0,'aria-label':'Quantité pour '+x.p.name});const l=el('label',{class:'fdc-mj-loot-row'});l.append(el('span',{},x.p.name+(x.p.isPNJ?' · PNJ':'')+' ('+x.remote.username+')'),x.qty);rows.append(l);}
+ for(const x of linked){x.qty=el('input',{type:'number',min:0,max:999,step:1,placeholder:'0',inputmode:'numeric','aria-label':'Quantité pour '+x.p.name});const l=el('label',{class:'fdc-mj-loot-row'});l.append(el('span',{},x.p.name+(x.p.isPNJ?' · PNJ':'')+' ('+x.remote.username+')'),x.qty);rows.append(l);}
  group.addEventListener('input',()=>{linked.filter(x=>!x.p.isPNJ).forEach(x=>x.qty.value=group.value);});
  groupLabel.hidden=!linked.some(x=>!x.p.isPNJ);showCategory(category);
  function amount(x){const n=Number(x.qty.value);if(!Number.isSafeInteger(n)||n<0||n>Number(x.qty.max))throw Error('Quantité invalide pour '+x.p.name+'.');return n;}
@@ -503,6 +503,7 @@ function lootArea(ctx){
    const targets=chosen.map(x=>({ownerId:x.m.ownerId,id:x.m.id,grants:[item(amount(x))]}));
    const summary=category==='potion'?POTIONS.find(x=>x[0]===selection.value)[1]:category==='scroll'?'Parchemin niveau '+selection.value:category==='gold'?'Monnaie '+currency.value:customName.value.trim();
    const payloadKey=JSON.stringify({admin,campaign:ctx.key,targets});
+   document.activeElement?.blur();
    if(!await confirmStyled('Confirmer le butin',summary,chosen.map(x=>x.p.name+' ('+x.remote.username+') · '+amount(x))))return;
    if(!section.isConnected||JSON.stringify({admin,campaign:ctx.key,targets:chosen.map(x=>({ownerId:x.m.ownerId,id:x.m.id,grants:[item(amount(x))]}))})!==payloadKey)throw Error('Le butin a changé.');
    validateRecipients(ctx,chosen,admin,true);
@@ -516,6 +517,21 @@ function lootArea(ctx){
   finally{if(started){uploading=false;dialog?.querySelectorAll('button,input,select').forEach(n=>n.disabled=false);}send.disabled=false;}
  },'blue');
  section.append(categories,fields,rows,send);return section;
+}
+function fitLootViewport(box){
+ const vv=window.visualViewport;let queued=0;
+ const fit=()=>{queued=0;if(!box.open)return;
+  const h=vv?.height||window.innerHeight,w=vv?.width||window.innerWidth,top=vv?.offsetTop||0,left=vv?.offsetLeft||0;
+  box.style.setProperty('--fdc-loot-height',h+'px');box.style.setProperty('--fdc-loot-width',w+'px');
+  box.style.setProperty('--fdc-loot-top',top+'px');box.style.setProperty('--fdc-loot-left',left+'px');
+  const input=document.activeElement,body=box.querySelector('.fdc-mj-link-body');
+  if(!body?.contains(input)||!input.matches('input,textarea,select'))return;
+  const a=input.getBoundingClientRect(),b=body.getBoundingClientRect(),send=body.querySelector('.fdc-mj-loot>button.blue'),bottom=Math.min(b.bottom,send?.getBoundingClientRect().top??b.bottom);
+  if(a.bottom>bottom-6)body.scrollTop+=a.bottom-bottom+10;else if(a.top<b.top+6)body.scrollTop-=b.top-a.top+10;
+ };
+ const schedule=()=>{if(!queued)queued=requestAnimationFrame(fit);};
+ vv?.addEventListener('resize',schedule);vv?.addEventListener('scroll',schedule);window.addEventListener('resize',schedule);box.addEventListener('focusin',schedule);schedule();
+ box.addEventListener('close',()=>{cancelAnimationFrame(queued);vv?.removeEventListener('resize',schedule);vv?.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);box.removeEventListener('focusin',schedule);},{once:true});
 }
 function syncLootButton(){const b=$('fdcMjLootButton');if(b)b.hidden=!isNolragCampaign();}
 function render(){
@@ -546,6 +562,7 @@ async function open({initialView='links',file=null,source=''}={}){
  const body=el('div',{id:'fdcMjLinkBody',class:'fdc-mj-link-body'}), status=el('div',{id:'fdcMjLinkStatus',role:'status','aria-live':'polite',class:'fdc-mj-link-status'});
  dialog.append(head,body,status);document.body.append(dialog);dialog.addEventListener('cancel',e=>{if(uploading)e.preventDefault();});const created=dialog;dialog.addEventListener('close',()=>{created.remove();if(dialog===created){dialog=null;deliveryFile=null;deliverySource='';}});
  dialog.showModal();
+ if(view==='loot'){dialog.classList.add('fdc-mj-loot-dialog');fitLootViewport(dialog);}
  if(connected()){const ctx=current();if(ctx)dialog.querySelector('#fdcMjLinkCampaign').textContent=ctx.title;setMessage('Actualisation…');try{await fetchDirectory();await refreshLinked({force:true});}catch(e){errorText=e.message;}if(dialog===created&&dialog.open)render();}else render();
 }
 function install(){
