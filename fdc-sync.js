@@ -9,30 +9,31 @@ const eligible=k=>KEYS.has(k)||/^fdc-combat-(?:v12-demo-3|racines-v1|emeraude-v1
 const utf8=new TextEncoder(), decoder=new TextDecoder();
 const hex=u=>Array.from(new Uint8Array(u),x=>x.toString(16).padStart(2,'0')).join('');
 const hash=async b=>hex(await crypto.subtle.digest('SHA-256',b));
-const from64=s=>Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0));
+const from64=s=>{const raw=atob(s.replace(/\s/g,'')),out=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);return out;};
 function to64(a){let s='';for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode(...a.subarray(i,i+32768));return btoa(s);}
 function cleanKeys(storage){const o=Object.create(null);for(let i=0;i<storage.length;i++){let k=storage.key(i);if(eligible(k))o[k]=storage.getItem(k);}return Object.fromEntries(Object.entries(o).sort(([a],[b])=>a.localeCompare(b)));}
 function txDone(tx){return new Promise((ok,no)=>{tx.oncomplete=ok;tx.onabort=tx.onerror=()=>no(tx.error||Error('Stockage local indisponible'));});}
 async function filesRead(){const database=await db(), tx=database.transaction('files','readonly'), taken=txDone(tx), st=tx.objectStore('files');let rows=[];await new Promise((ok,no)=>{let r=st.openCursor();r.onerror=()=>no(r.error);r.onsuccess=()=>{let c=r.result;if(!c)return ok();if(typeof c.key!=='string'||!(c.value instanceof Blob)){no(Error('Fichier local non reconnu'));return;}rows.push([c.key,c.value]);c.continue();};});await taken;return rows.sort(([a],[b])=>a.localeCompare(b));}
 async function filesWrite(rows){const database=await db(),tx=database.transaction('files','readwrite'),done=txDone(tx),st=tx.objectStore('files');st.clear();for(const [k,v] of rows)st.put(v,k);await done;}
 function logicalState(ls){const out=Object.fromEntries(Object.entries(ls).sort(([a],[b])=>a.localeCompare(b)));if(Object.hasOwn(out,STATE)){const root=JSON.parse(out[STATE]);delete root.campaign;delete root.table;delete root.visualTab;out[STATE]=JSON.stringify(root);}return out;}
-async function pack(ls,rows){
- ls=logicalState(ls);const pieces=new Map();
- async function chunks(blob){let list=[];for(let i=0;i<blob.size;i+=CHUNK){let a=new Uint8Array(await blob.slice(i,i+CHUNK).arrayBuffer()),h=await hash(a);list.push(h);pieces.set(h,a);}return list;}
- const data=await chunks(new Blob([JSON.stringify(ls)]));
+async function pack(ls,rows,{keepPieces=true,progress=null}={}){
+ ls=logicalState(ls);const pieces=new Map(),dataBlob=new Blob([JSON.stringify(ls)]);let n=0;const total=Math.ceil(dataBlob.size/CHUNK)+rows.reduce((sum,[,b])=>sum+Math.ceil(b.size/CHUNK),0);
+ async function chunks(blob){let list=[];for(let i=0;i<blob.size;i+=CHUNK){let a=new Uint8Array(await blob.slice(i,i+CHUNK).arrayBuffer()),h=await hash(a);list.push(h);if(keepPieces&&!pieces.has(h))pieces.set(h,a);progress?.(++n,total);}return list;}
+ const data=await chunks(dataBlob);
  const files=[];for(const [id,b] of rows)files.push({id,name:typeof b.name==='string'?b.name:null,mime:b.type||'',lastModified:b.lastModified||0,size:b.size,chunks:await chunks(b)});
  const manifest={format:'fdc-private-sync',version:1,data,files};
  return {manifest,pieces,digest:await hash(utf8.encode(JSON.stringify(manifest)))};
 }
-async function capture(){const values=cleanKeys(localStorage);if(!Object.hasOwn(values,STATE))values[STATE]=JSON.stringify(state);return pack(Object.fromEntries(Object.entries(values).sort(([a],[b])=>a.localeCompare(b))),await filesRead());}
+async function capture(progress=null,keepPieces=true){const values=cleanKeys(localStorage);if(!Object.hasOwn(values,STATE))values[STATE]=JSON.stringify(state);const rows=await filesRead(),p=await pack(Object.fromEntries(Object.entries(values).sort(([a],[b])=>a.localeCompare(b))),rows,{keepPieces,progress});if(keepPieces)p.localRows=new Map(rows);return p;}
 function manifestCheck(m){const valid=h=>typeof h==='string'&&/^[a-f0-9]{64}$/.test(h);if(!m||m.format!=='fdc-private-sync'||m.version!==1||!Array.isArray(m.data)||!m.data.length||!m.data.every(valid)||!Array.isArray(m.files)||m.files.length>25000||new Set(m.files.map(f=>f.id)).size!==m.files.length||m.files.some(f=>!f||typeof f.id!=='string'||!Number.isSafeInteger(f.size)||f.size<0||typeof f.mime!=='string'||!Array.isArray(f.chunks)||!f.chunks.every(valid)||f.chunks.length!==Math.ceil(f.size/CHUNK)))throw Error('Sauvegarde distante invalide');return m;}
-async function unpack(m,get){
- manifestCheck(m);
- async function parts(ids){let out=[];for(let h of ids){let a=await get(h);if(!(a instanceof Uint8Array)||a.length>CHUNK||await hash(a)!==h)throw Error('Fichier de sauvegarde incomplet ou altéré');out.push(a);}return out;}
+async function unpack(m,get,localPack=null){
+ manifestCheck(m);const verified=new Map(),localMeta=new Map((localPack?.manifest?.files||[]).map(f=>[f.id,f]));
+ async function parts(ids){let out=[];for(let h of ids){let a=verified.get(h);if(!a){a=await get(h);if(!(a instanceof Uint8Array)||a.length>CHUNK||await hash(a)!==h)throw Error('Fichier de sauvegarde incomplet ou altéré');verified.set(h,a);}out.push(a);}return out;}
  const ls=JSON.parse(await new Blob(await parts(m.data)).text());
  if(!ls||!Object.hasOwn(ls,STATE)||Object.entries(ls).some(([k,v])=>!eligible(k)||typeof v!=='string'))throw Error('Données de console invalides');
  let main=JSON.parse(ls[STATE]);if(!main||typeof main.notes!=='object'||!Array.isArray(main.visuals)||!Array.isArray(main.tables))throw Error('Données de console incomplètes');
- const files=[];for(let f of m.files){let p=await parts(f.chunks),b=f.name===null?new Blob(p,{type:f.mime}):new File(p,f.name,{type:f.mime,lastModified:f.lastModified});if(b.size!==f.size)throw Error('Taille de fichier incorrecte');files.push([f.id,b]);}
+ const files=[];for(let f of m.files){const p=await parts(f.chunks),old=localMeta.get(f.id),local=localPack?.localRows?.get(f.id);const reuse=local instanceof Blob&&old&&old.name===f.name&&old.mime===f.mime&&old.lastModified===f.lastModified&&old.size===f.size&&old.chunks.length===f.chunks.length&&old.chunks.every((h,i)=>h===f.chunks[i])&&local.size===f.size;
+ const b=reuse?local:(f.name===null?new Blob(p,{type:f.mime}):new File(p,f.name,{type:f.mime,lastModified:f.lastModified}));if(b.size!==f.size)throw Error('Taille de fichier incorrecte');files.push([f.id,b]);}
  return {ls,files};
 }
 function loadConfig(){try{return JSON.parse(localStorage.getItem(CONFIG)||'null');}catch{return null;}}
@@ -60,7 +61,15 @@ function API(token,fetcher=fetch){
   await privateRepo();await req('PATCH','/git/refs/heads/'+encodeURIComponent(h.branch),{sha:c.sha,force:false});
   const verified=await head();if(verified.digest!==p.digest)throw Error('La sauvegarde n’a pas pu être confirmée');return verified;
  }
- async function pull(h,progress){if(!h.manifest)throw Error('Aucune sauvegarde disponible');const total=h.manifest.data.length+h.manifest.files.reduce((sum,f)=>sum+f.chunks.length,0);let n=0;return unpack(h.manifest,async digest=>{let sha=h.map.get(path(digest));if(!sha)throw Error('Fichier absent de la sauvegarde');const blob=await readBlob(sha);progress?.(++n,total);return blob;});}
+ async function pull(h,localPack=null,progress){if(!h.manifest)throw Error('Aucune sauvegarde disponible');manifestCheck(h.manifest);
+  const wanted=new Set(h.manifest.data);for(const f of h.manifest.files)for(const digest of f.chunks)wanted.add(digest);for(const digest of wanted)if(!h.map.has(path(digest)))throw Error('Fichier absent de la sauvegarde');
+  const local=localPack?.pieces||new Map(),missing=[...wanted].filter(digest=>!local.has(digest)),downloaded=new Map(),total=missing.length,reused=wanted.size-total;let n=0,next=0,failed=false;
+  progress?.(0,total,reused,'download');
+  async function worker(){try{while(!failed&&next<total){const digest=missing[next++],sha=h.map.get(path(digest));if(!sha)throw Error('Fichier absent de la sauvegarde');const blob=await readBlob(sha);if(!(blob instanceof Uint8Array)||blob.length>CHUNK)throw Error('Fichier de sauvegarde incomplet ou altéré');downloaded.set(digest,blob);if(!failed)progress?.(++n,total,reused,'download');}}catch(e){failed=true;throw e;}}
+  await Promise.all(Array.from({length:Math.min(3,total)},()=>worker()));
+  progress?.(n,total,reused,'verify');
+  return unpack(h.manifest,async digest=>local.get(digest)||downloaded.get(digest),localPack);
+ }
  return {head,push,pull};
 }
 function decision(local,remote,base){if(!remote)return 'first';if(local===remote)return 'same';if(!base)return 'initial';if(local===base&&remote!==base)return 'pull';if(remote===base)return 'push';return 'conflict';}
@@ -70,7 +79,7 @@ async function safetySave(ls,rows){
 }
 async function safetyLoad(){const d=await new Promise((ok,no)=>{const r=indexedDB.open('fdc-sync-recovery-v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('snapshots');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});try{return await new Promise((ok,no)=>{const r=d.transaction('snapshots','readonly').objectStore('snapshots').get('before-restore');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});}finally{d.close();}}
 function replaceKeys(next){for(let k of Object.keys(cleanKeys(localStorage)))if(!Object.hasOwn(next,k))localStorage.removeItem(k);for(let [k,v] of Object.entries(next))localStorage.setItem(k,v);}
-async function apply(next,expected){const before=cleanKeys(localStorage),rows=await filesRead();if((await capture()).digest!==expected)throw Error('La console a changé pendant le chargement. Rien n’a été remplacé.');
+async function apply(next,expected){const before=cleanKeys(localStorage),rows=await filesRead();if((await capture(null,false)).digest!==expected)throw Error('La console a changé pendant le chargement. Rien n’a été remplacé.');
  await safetySave(before,rows);
  try{const root=JSON.parse(next.ls[STATE]),previous=JSON.parse(before[STATE]||'{}');const visible=Object.keys(root.notes).filter(n=>!(root.campaignPreferences||[]).some(p=>p.name===n&&p.deleted));root.campaign=visible.includes(previous.campaign)?previous.campaign:(visible[0]||Object.keys(root.notes)[0]||'La Nuit des Morts-Vivants');root.table=root.tables.find(t=>t.name===root.campaign)?.id||root.tables[0]?.id||'';root.visualTab=['PJ','PNJ','Lieux','Indices'].includes(previous.visualTab)?previous.visualTab:'PJ';next.ls[STATE]=JSON.stringify(root);await filesWrite(next.files);replaceKeys(next.ls);}
  catch(e){await filesWrite(rows);replaceKeys(before);throw e;}
@@ -138,7 +147,7 @@ function renderQueue(notice=''){if(!queuePanel)return;const q=getQueue();queuePa
 function deferredRestore(){show('deferred','Nouvelle sauvegarde disponible. Retourne au menu des campagnes avant de modifier.');}
 async function restore(c,api,h,p,automatic=false,lock=()=>{}){
  if(automatic&&!startupSafe()){deferredRestore();return;}
- show('recovering','Récupération de la sauvegarde GitHub…');const data=await api.pull(h,(n,total)=>show('recovering','Récupération de la sauvegarde · '+n+'/'+total));
+ show('recovering','Recherche des fichiers à récupérer…');const data=await api.pull(h,p,(n,total,reused,phase)=>show('recovering',phase==='verify'?'Vérification et application des fichiers…':total?'Récupération · '+n+'/'+total+' nouveaux morceaux · '+reused+' déjà présents':'Aucun nouveau morceau à télécharger · '+reused+' déjà présents')); 
  // Le MJ a pu ouvrir une campagne pendant le téléchargement. Ne rien appliquer.
  if(automatic&&!startupSafe()){deferredRestore();return;}
  lock();
@@ -154,9 +163,9 @@ async function run(mode='save'){
  function lock(){if(captureLocked)return;captureLocked=true;for(const el of document.body.children){if(!['SCRIPT','STYLE'].includes(el.tagName)&&!el.inert){el.inert=true;locked.push(el);}}}
  function unlock(){if(!captureLocked)return;captureLocked=false;for(const el of locked)el.inert=false;locked=[];}
  const progress=(n,total)=>show('busy','Sauvegarde en cours · '+n+'/'+total);
- async function pushSnapshot(api,h,p){unlock();const verified=await api.push(h,p,progress);setConfig({...c,base:verified.digest});recordConfirmed(verified);lock();if((await capture()).digest===verified.digest)finish('Sauvegarde confirmée sur GitHub');else show('dirty','Sauvegarde effectuée ; de nouvelles modifications restent à sauvegarder.');}
+ async function pushSnapshot(api,h,p){unlock();const verified=await api.push(h,p,progress);setConfig({...c,base:verified.digest});recordConfirmed(verified);lock();if((await capture(null,false)).digest===verified.digest)finish('Sauvegarde confirmée sur GitHub');else show('dirty','Sauvegarde effectuée ; de nouvelles modifications restent à sauvegarder.');}
  try{
-  const abort=activeAbort;const fetcher=abort?(url,options)=>{const signals=[abort.signal,options.signal].filter(Boolean);if(typeof AbortSignal.any==='function')return fetch(url,{...options,signal:AbortSignal.any(signals)});const local=new AbortController(),stop=()=>local.abort();for(const signal of signals){if(signal.aborted)local.abort();else signal.addEventListener('abort',stop,{once:true});}return fetch(url,{...options,signal:local.signal});}:fetch;const api=API(c.token,fetcher), h=await api.head();recordRemote(h);if(mode==='startup'&&!startupSafe())mode='read';const before=changes;if(mode!=='read')lock();const p=await capture(), d=decision(p.digest,h.digest,c.base);
+  const abort=activeAbort;const fetcher=abort?(url,options)=>{const signals=[abort.signal,options.signal].filter(Boolean);if(typeof AbortSignal.any==='function')return fetch(url,{...options,signal:AbortSignal.any(signals)});const local=new AbortController(),stop=()=>local.abort();for(const signal of signals){if(signal.aborted)local.abort();else signal.addEventListener('abort',stop,{once:true});}return fetch(url,{...options,signal:local.signal});}:fetch;const api=API(c.token,fetcher), h=await api.head();recordRemote(h);if(mode==='startup'&&!startupSafe())mode='read';const before=changes;if(mode!=='read')lock();let lastProgress=0;const p=await capture((n,total)=>{const now=Date.now();if(n===1||n===total||now-lastProgress>=180){lastProgress=now;show('busy','Vérification des fichiers locaux · '+n+'/'+total);}},mode!=='read'), d=decision(p.digest,h.digest,c.base);
   if(mode==='read'){if(before!==changes){show('unknown','Des données ont changé pendant la vérification : retourne au menu pour vérifier.');return;}if(d==='same'){setConfig({...c,base:p.digest});recordConfirmed(h);finish('La version locale correspond à GitHub.');}else if(d==='pull'||d==='initial')deferredRestore();else if(d==='conflict')show('conflict','Modifications locales et distantes : aucune donnée écrasée.');else if(d==='push')show('dirty','Modifications locales à sauvegarder.');else show('first','Aucune sauvegarde distante.');return;}
   if(mode==='force-remote'){await restore(c,api,h,p);return;}
   if(mode==='force-local'){await pushSnapshot(api,h,p);return;}
@@ -180,7 +189,7 @@ async function run(mode='save'){
 function install(){
  button=document.getElementById('headerTransferButton');if(!button)return;
  button.removeAttribute('onclick');button.innerHTML='<span class="fdc-sync-die" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none"><path d="M12 1.5 22 7.25v9.5L12 22.5 2 16.75v-9.5L12 1.5Z" stroke="currentColor" stroke-width="1.5"/><path d="M12 1.5 7 8.5 2 16.75M12 1.5 17 8.5 22 16.75M7 8.5h10L12 18 7 8.5ZM2 16.75 12 18l10-1.25M12 18v4.5" stroke="currentColor" stroke-width="1.1"/><text x="12" y="14.6" text-anchor="middle" fill="currentColor" font-size="6.4" font-weight="800"></text></svg></span><span class="fdc-sync-caption">Sauvegarder</span>';button.onclick=()=>run('save');die=button.querySelector('.fdc-sync-die');txt=button.querySelector('.fdc-sync-caption');
- gear=document.createElement('button');gear.className='small fdc-sync-gear';gear.type='button';gear.textContent='⚙';gear.title='Paramètres de sauvegarde';gear.setAttribute('aria-label',gear.title);gear.onclick=setup;button.after(gear);window.fdcSyncRecover=async()=>{if(busy)return;try{const backup=await safetyLoad();if(!backup){alert('Aucune copie de secours locale pour le moment.');return;}if(!confirm('Récupérer la version locale conservée avant la dernière restauration ? Une copie de la version actuelle sera gardée.'))return;await apply({ls:backup.ls,files:backup.rows},(await capture()).digest);location.reload();}catch(e){alert(e.message);}};window.fdcSyncResolve=kind=>{if(kind!=='local'&&kind!=='remote')return;if(!confirm(kind==='local'?'Confirmer la sauvegarde de cet appareil comme version principale ?':'Confirmer la récupération GitHub ? Une copie de secours de cet appareil sera conservée.'))return;closeDialog();run(kind==='local'?'force-local':'force-remote');};
+ gear=document.createElement('button');gear.className='small fdc-sync-gear';gear.type='button';gear.textContent='⚙';gear.title='Paramètres de sauvegarde';gear.setAttribute('aria-label',gear.title);gear.onclick=setup;button.after(gear);window.fdcSyncRecover=async()=>{if(busy)return;try{const backup=await safetyLoad();if(!backup){alert('Aucune copie de secours locale pour le moment.');return;}if(!confirm('Récupérer la version locale conservée avant la dernière restauration ? Une copie de la version actuelle sera gardée.'))return;await apply({ls:backup.ls,files:backup.rows},(await capture(null,false)).digest);location.reload();}catch(e){alert(e.message);}};window.fdcSyncResolve=kind=>{if(kind!=='local'&&kind!=='remote')return;if(!confirm(kind==='local'?'Confirmer la sauvegarde de cet appareil comme version principale ?':'Confirmer la récupération GitHub ? Une copie de secours de cet appareil sera conservée.'))return;closeDialog();run(kind==='local'?'force-local':'force-remote');};
  status=document.createElement('span');status.className='fdc-sync-sr';status.setAttribute('role','status');status.setAttribute('aria-live','polite');button.after(status);
  function makeIndicator(id){const n=document.createElement('button');n.type='button';n.className='fdc-sync-indicator';n.setAttribute('aria-expanded','false');n.setAttribute('aria-controls',id);n.append('État ',Object.assign(document.createElement('i'),{className:'fdc-sync-led'}),Object.assign(document.createElement('span'),{className:'fdc-sync-progress',textContent:'Synchronisation…'}));const tip=document.createElement('div');tip.id=id;tip.className='fdc-sync-tip';tip.hidden=true;tip.setAttribute('role','status');tip.append(document.createElement('strong'),document.createElement('p'));n._syncTip=tip;const position=()=>{if(tip.hidden)return;const r=n.getBoundingClientRect(),width=tip.offsetWidth,height=tip.offsetHeight,w=innerWidth,h=innerHeight;tip.style.left=Math.max(8,Math.min(w-width-8,r.right-width))+'px';tip.style.top=Math.max(8,Math.min(h-height-8,r.bottom+6))+'px';};n._syncPosition=position;window.addEventListener('resize',position);window.addEventListener('scroll',position,{passive:true,capture:true});const close=()=>{tip.hidden=true;n.setAttribute('aria-expanded','false');};n.onclick=()=>{if(!tip.hidden){close();return;}tip.hidden=false;n.setAttribute('aria-expanded','true');position();};n.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close();}});document.addEventListener('pointerdown',e=>{if(!n.contains(e.target)&&!tip.contains(e.target))close();});return n;}
  const nav=document.getElementById('navigationVersion');if(nav){const wrap=document.createElement('span');wrap.className='fdc-sync-version';nav.before(wrap);wrap.append(nav);indicator=makeIndicator('fdcSyncTipHeader');wrap.append(indicator,indicator._syncTip);}
