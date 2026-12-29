@@ -493,7 +493,6 @@ function fdcCampaignMode(name){
 function fdcIsHomebrewCampaign(name){return fdcCampaignMode(name)==='nt';}
 function fdcIsHomebrew(){return fdcIsHomebrewCampaign(state.campaign);}
 function fdcSpiesCombat(){
- fdcHomeMonsterLibrary();
  const campaign=[EMERAUDE,HERITAGE,SPIES].find(item=>item.name===state.campaign);
  const combatKey=fdcCombatKey(state.campaign);
  const defaults=campaign?.combat||{pj:[],bestiary:[],mobs:[],done:[],current:null,round:1,history:[]};
@@ -501,6 +500,8 @@ function fdcSpiesCombat(){
  const start=doc.indexOf('const defaults=()=>('),end=doc.indexOf(';try{state=',start);
  doc=doc.slice(0,start)+'const defaults=()=>('+JSON.stringify(defaults)+')'+doc.slice(end);
  doc=doc.replace("const LIBKEY='fdc-global-monster-library-v1'","const LIBKEY='fdc-homebrew-monster-library-v1'");
+ // Build merged reference catalogue in memory; no write on open.
+ doc=doc.replace("let library;\ntry{library=JSON.parse(localStorage.getItem(LIBKEY))}catch(e){}", "let library=window.parent.fdcHomeMonsterLibrary();");
  doc=doc.replace(/const fdcOneShotMonsters=\[[\s\S]*?\];/,'const fdcOneShotMonsters=[];');
  if(campaign)doc=doc.replaceAll('La Nuit des Morts-Vivants',campaign.name);
  doc=doc.replace('Les fiches du PDF fourni et les fiches de campagne sont partagées entre tes campagnes.','Les fiches de ton mode maison sont partagées entre ses campagnes.');
@@ -577,7 +578,7 @@ function fdcHomeSpellLibrary(){
   if(existing){if(needsMigration){delete existing.status;delete existing.origin;Object.assign(existing,structuredClone(spell));}continue;}
   if(!entries.some(x=>String(x.name).toLocaleLowerCase('fr')===spell.name.toLocaleLowerCase('fr')))entries.push(structuredClone(spell));
  }
- try{localStorage.setItem(storageKey,JSON.stringify(entries));localStorage.setItem(migrationKey,'4');}catch(e){}
+ // La consultation du catalogue ne modifie pas une sauvegarde.
  return entries;
 }
 
@@ -591,7 +592,7 @@ function fdcHomeMonsterLibrary(){
   if(profile.id==='maison-heritage-gobelin-chaman' && (String(existing.abilities||'').includes('Sort mineur : malédiction légère (désavantage narratif 1 tour).') || (String(existing.abilities||'').includes('Malédiction du mauvais œil (1/combat') && String(existing.abilities||'').includes('Fumée protectrice (1/combat'))))Object.assign(existing,structuredClone(profile));
   if(profile.id==='maison-heritage-reine-araignees' && (existing.name==='Reine des araignées' || existing.name==='Matriarche des étoiles'))Object.assign(existing,structuredClone(profile));
  }
- try{localStorage.setItem('fdc-homebrew-monster-library-v1',JSON.stringify(entries));}catch(e){}
+ // Les entrées intégrées sont des données de référence, calculées en mémoire.
  return entries;
 }
 
