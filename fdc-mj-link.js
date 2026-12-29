@@ -282,7 +282,7 @@ function showAuth(body){
 }
 function rowFor(ctx,p){
  const row=el('section',{class:'fdc-mj-pj-row'});
- const title=el('div',{class:'fdc-mj-pj-title'});title.append(el('strong',{},(p.isPNJ?'PNJ · ':'PJ · ')+p.name));if(p.nickname)title.append(el('small',{class:'fdc-mj-dim'},p.nickname));row.append(title);
+ const title=el('div',{class:'fdc-mj-pj-title'}),alias=p.nickname.trim()&&p.nickname.trim()!==p.name.trim()?p.nickname.trim():'';title.append(el('strong',{},alias||p.name),el('small',{class:'fdc-mj-dim'},(alias?p.name+' · ':'')+(p.isPNJ?'PNJ':'PJ')));row.append(title);
  const linked=linkFor(ctx,p.id), info=el('div',{'data-fdc-mj-pj-live':p.id});info.append(statNode(linked));row.append(info);
  const options=directory.filter(d=>(p.isPNJ||d.kind!=='PNJ')&&(showAll||campaignMatches(ctx,d)));
  const choose=el('select',{'aria-label':'Choisir la fiche de '+p.name});

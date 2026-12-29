@@ -22,8 +22,8 @@ dialog.fdc-mj-link-dialog::backdrop{background:#070a10c4}
 .fdc-mj-actions button{white-space:nowrap}
 .fdc-mj-filter,.fdc-mj-recipients label{display:flex!important;gap:9px;align-items:center;font-size:13px;line-height:1.4;padding:8px 0;cursor:pointer}
 .fdc-mj-pj-row{border:1px solid #344451;border-radius:12px;margin:9px 0;padding:12px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;background:#1c2530}
-.fdc-mj-pj-title{display:flex;gap:8px;align-items:baseline;overflow-wrap:anywhere}
-.fdc-mj-pj-title strong{font-size:15px}
+.fdc-mj-pj-title{display:flex;flex-direction:column;gap:2px;align-items:flex-start;overflow-wrap:anywhere}
+.fdc-mj-pj-title strong{font-size:15px;color:#fff;font-weight:800}.fdc-mj-pj-title small{font-size:11px;color:#9ba8b7;font-weight:400}
 .fdc-mj-live{display:grid;gap:5px;font-size:13px;color:#dfede9;background:#152727;border:1px solid #356c65;border-radius:9px;padding:10px;overflow-wrap:anywhere}
 .fdc-mj-live[data-state=offline]{background:#2c2823;border-color:#796953;color:#f0dba9}
 .fdc-mj-live-line{color:inherit;font-weight:750}
