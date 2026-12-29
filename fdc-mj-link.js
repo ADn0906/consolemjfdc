@@ -320,6 +320,25 @@ function mediaFile(blob,name,hint=''){
  return new File([blob],safeName,{type});
 }
 function fileSize(bytes){return bytes>=1024*1024?(bytes/(1024*1024)).toFixed(1).replace('.',',')+' Mo':Math.max(1,Math.round(bytes/1024))+' Ko';}
+function confirmStyled(title,summary,recipients){
+ return new Promise(resolve=>{
+  const box=el('dialog',{class:'fdc-mj-link-dialog fdc-mj-confirm','aria-labelledby':'fdcMjConfirmTitle'}),head=el('header',{class:'fdc-mj-link-head'}),h=el('h2',{id:'fdcMjConfirmTitle'},title);
+  head.append(h);const body=el('div',{class:'fdc-mj-link-body'});body.append(el('strong',{},summary));
+  const list=el('ul',{class:'fdc-mj-confirm-list'});recipients.forEach(x=>list.append(el('li',{},x)));body.append(list);
+  const footer=el('div',{class:'fdc-mj-confirm-actions'});let accepted=false;footer.append(button('Annuler',()=>box.close()),button('Envoyer',()=>{accepted=true;box.close();},'blue'));
+  box.append(head,body,footer);document.body.append(box);box.addEventListener('close',()=>{box.remove();resolve(accepted);},{once:true});box.showModal();
+ });
+}
+function validateRecipients(ctx,chosen,admin,loot=false){
+ const now=current();if(now?.key!==ctx.key||!connected()||owner!==admin)throw Error('La campagne ou le compte a changé. Rouvre la liaison.');
+ if(loot&&!isNolragCampaign())throw Error('Le butin est réservé à Nolrag Tales.');
+ const still=mappings(now);for(const x of chosen){
+  if(!still.some(m=>m.pjId===x.p.id&&pair(m.ownerId,m.id)===pair(x.m.ownerId,x.m.id))||!now.pjs.some(p=>p.id===x.p.id&&p.isPNJ===x.p.isPNJ))throw Error('Une liaison a changé. Actualise les destinataires.');
+  const latest=directory.find(d=>pair(d.ownerId,d.id)===pair(x.m.ownerId,x.m.id));if(!latest||loot&&!isNolragSheet(latest))throw Error('Une fiche est indisponible ou incompatible.');
+ }
+}
+const isNolragCampaign=()=>typeof window.fdcIsHomebrew==='function'&&window.fdcIsHomebrew();
+const isNolragSheet=r=>['nolrag tales','nt','nrt'].includes(norm(r.mode));
 function deliveryArea(ctx){
  const section=el('section',{class:'fdc-mj-delivery'});
  
@@ -357,13 +376,16 @@ function deliveryArea(ctx){
    if(!f)throw Error('Choisis d’abord un document.');
    const now=current();if(now?.key!==ctx.key)throw Error('La campagne a changé ; rouvre la liaison.');
    const still=mappings(now);if(chosen.some(x=>!still.some(m=>m.pjId===x.p.id&&pair(m.ownerId,m.id)===pair(x.m.ownerId,x.m.id))))throw Error('Une liaison a changé. Actualise les destinataires.');
-   if(!confirm('Envoyer « '+(deliverySource||f.name)+' » à :\n'+chosen.map(x=>x.p.name+' ('+x.remote.username+')').join('\n')+' ?'))return;
+   const admin=owner;send.disabled=true;
+   if(!await confirmStyled('Confirmer l’envoi',deliverySource||f.name,chosen.map(x=>x.p.name+' ('+x.remote.username+')'))){update();return;}
+   if(!section.isConnected||deliveryFile!==f)throw Error('Le document a changé.');
+   validateRecipients(ctx,chosen,admin);
    uploading=true;started=true;send.disabled=true;const controls=dialog.querySelectorAll('button,input,select');controls.forEach(n=>n.disabled=true);
    await upload(f,chosen.map(x=>({ownerId:x.m.ownerId,id:x.m.id})));
    deliveryFile=null;deliverySource='';
    errorText='Envoi terminé vers '+chosen.length+' carnet'+(chosen.length>1?'s':'')+'.';
   }catch(e){errorText=e.message;}
-  finally{if(started){uploading=false;const close=dialog?.querySelector('.fdc-mj-link-head button');if(close)close.disabled=false;render();}else setMessage(errorText);}
+  finally{if(started){uploading=false;const close=dialog?.querySelector('.fdc-mj-link-head button');if(close)close.disabled=false;render();}else{update();setMessage(errorText);}}
  },'blue');
  section.append(selectedFile,fileLabel,groupLabel,checks);if(missing)section.append(notice);section.append(send);update();return section;
 }
@@ -413,11 +435,13 @@ function installVisualSharing(){
  }
  shareVisual.fdcMjShare=true;window.showVisual=shareVisual;
 }
+let pendingDocument=null;
 async function upload(file,targets){
  let uploadId=null;
+ const key=JSON.stringify({owner,targets});if(pendingDocument?.file!==file||pendingDocument.key!==key)pendingDocument={file,key,requestId:crypto.randomUUID()};
  try{
   setMessage('Préparation de l’envoi…');
-  const args={targets,name:file.name,mime:file.type,bytes:file.size,requestId:crypto.randomUUID()}; let a; try{a=await req('/admin/mj/deliveries/init','POST',args);}catch(e){if(e.status&&e.status<500)throw e;a=await req('/admin/mj/deliveries/init','POST',args);}
+  const args={targets,name:file.name,mime:file.type,bytes:file.size,requestId:pendingDocument.requestId}; let a; try{a=await req('/admin/mj/deliveries/init','POST',args);}catch(e){if(e.status&&e.status<500)throw e;a=await req('/admin/mj/deliveries/init','POST',args);}
   if(!validId(a.uploadId)||a.chunkSize!==CHUNK||a.chunks!==Math.ceil(file.size/CHUNK))throw Error('Paramètres d’envoi invalides.');
   uploadId=a.uploadId;const path='/admin/mj/deliveries/'+encodeURIComponent(uploadId);
   for(let i=0;a.status!=='complete'&&i<a.chunks;i++){
@@ -428,16 +452,80 @@ async function upload(file,targets){
   }
   let done;try{done=await req(path+'/complete','POST',{});}catch(e){if(e.status&&e.status<500)throw e;done=await req(path+'/complete','POST',{});}
   if(done.ok!==true||done.recipientCount!==targets.length)throw Error('Envoi non confirmé.');
-  uploadId=null;
- }catch(e){if(uploadId&&connected())try{await req('/admin/mj/deliveries/'+encodeURIComponent(uploadId),'DELETE',{});}catch{}throw e;}
+  uploadId=null;pendingDocument=null;
+ }catch(e){throw e;}
 }
+const POTIONS=[
+ ['mineure','Potion de soins mineure','1D4+2 PV',20],['majeure','Potion de soins majeure','2D4+2 PV',50],['superieure','Potion de soins supérieure','3D4+4 PV',100],
+ ['heroisme','Potion d’héroïsme','+10 PV',200],['invisibilite','Potion d’invisibilité','1 h, jusqu’à une attaque ou un sort',250],['verite','Potion de vérité','1 h : personne ou bête ne dit que la vérité',250],
+ ['peau-de-pierre','Potion de peau de pierre','+2 CA pendant 1 h ; désavantage en discrétion',280],['vitesse','Potion de vitesse','Déplacement doublé pendant 10 min',200],['vol-stationnaire','Potion de vol stationnaire','Hauteur égale au déplacement, 30 min ; chute à l’expiration',400],['invulnerabilite','Potion d’invulnérabilité','Immunité pendant 3 tours',1500]
+];
+const SCROLL_PRICES=[50,200,500,1500,3000];
+let pendingLoot=null;try{pendingLoot=JSON.parse(sessionStorage.getItem('fdc-mj-pending-loot-v1')||'null');}catch{}
+function lootArea(ctx){
+ const section=el('section',{class:'fdc-mj-delivery fdc-mj-loot'});
+ if(!isNolragCampaign()){section.append(el('p',{},'Le butin est réservé à Nolrag Tales.'));return section;}
+ const categories=el('div',{class:'fdc-mj-tabs fdc-mj-loot-tabs'}),fields=el('div',{class:'fdc-mj-loot-fields'}),rows=el('div',{class:'fdc-mj-loot-rows'});
+ let category='potion',selection=null,description=null,customName=null,properties=null,value=null,currency=null;
+ const linked=mappings(ctx).map(m=>{const p=ctx.pjs.find(x=>x.id===m.pjId),remote=directory.find(d=>pair(d.ownerId,d.id)===pair(m.ownerId,m.id))||live.get(pair(m.ownerId,m.id))?.data;return {m,p,remote};}).filter(x=>x.remote&&isNolragSheet(x.remote)).sort((a,b)=>Number(a.p.isPNJ)-Number(b.p.isPNJ));
+ if(!linked.length){section.append(el('p',{},'Rattache d’abord des fiches Nolrag Tales.'));return section;}
+ function input(label,type='text',attrs={}){const field=el('label',{},label),node=el('input',{type,'aria-label':label,...attrs});field.append(node);fields.append(field);return node;}
+ function select(label,opts){const field=el('label',{},label),node=el('select',{'aria-label':label});opts.forEach(([val,name])=>node.append(el('option',{value:val},name)));field.append(node);fields.append(field);return node;}
+ function showCategory(kind){
+  category=kind;categories.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.category===kind)));fields.replaceChildren();
+  if(kind==='potion'){selection=select('Potion',POTIONS.map(([key,name,effect,price])=>[key,name+' · '+price+' PO']));description=el('p',{class:'fdc-mj-dim'});const update=()=>{description.textContent=POTIONS.find(p=>p[0]===selection.value)?.[2]||'';};selection.addEventListener('change',update);fields.append(description);update();}
+  else if(kind==='scroll'){selection=select('Niveau du parchemin',SCROLL_PRICES.map((price,i)=>[String(i+1),'Niveau '+(i+1)+' · '+price+' PO']));fields.append(el('p',{class:'fdc-mj-dim'},'Le sort est choisi à l’utilisation, au niveau indiqué.'));}
+  else if(kind==='gold'){currency=select('Monnaie',[['PO','Pièces d’or (PO)'],['PA','Pièces d’argent (PA)'],['PC','Pièces de cuivre (PC)']]);}
+  else {customName=input('Nom de l’objet','text',{maxlength:100,placeholder:'Nom de l’objet'});properties=input('Effets / propriétés (facultatif)','text',{maxlength:500});value=input('Valeur indicative (facultatif)','text',{maxlength:40,placeholder:'20 PO'});}
+  group.max=kind==='gold'?'1000000':'999';linked.forEach(x=>{x.qty.max=group.max;});
+ }
+ for(const [kind,label] of [['potion','Potions'],['scroll','Parchemins'],['gold','Or'],['custom','Objet personnalisé']]){
+  const b=button(label,()=>showCategory(kind));b.dataset.category=kind;categories.append(b);
+ }
+ const group=el('input',{type:'number',min:0,max:999,step:1,value:0,'aria-label':'Quantité pour tout le groupe PJ'});
+ const groupLabel=el('label',{class:'fdc-mj-loot-row'},'Tout le groupe (PJ)');groupLabel.append(group);rows.append(groupLabel);
+ for(const x of linked){x.qty=el('input',{type:'number',min:0,max:999,step:1,value:0,'aria-label':'Quantité pour '+x.p.name});const l=el('label',{class:'fdc-mj-loot-row'});l.append(el('span',{},x.p.name+(x.p.isPNJ?' · PNJ':'')+' ('+x.remote.username+')'),x.qty);rows.append(l);}
+ group.addEventListener('input',()=>{linked.filter(x=>!x.p.isPNJ).forEach(x=>x.qty.value=group.value);});
+ groupLabel.hidden=!linked.some(x=>!x.p.isPNJ);showCategory(category);
+ function amount(x){const n=Number(x.qty.value);if(!Number.isSafeInteger(n)||n<0||n>Number(x.qty.max))throw Error('Quantité invalide pour '+x.p.name+'.');return n;}
+ function item(q){
+  if(category==='gold')return {kind:'gold',amount:q,currency:currency.value};
+  if(category==='potion')return {kind:'potion',key:selection.value,quantity:q};
+  if(category==='scroll')return {kind:'scroll',level:Number(selection.value),quantity:q};
+  if(!customName.value.trim())throw Error('Indique le nom de l’objet.');
+  return {kind:'custom',name:customName.value.trim(),properties:properties.value.trim(),value:value.value.trim(),quantity:q};
+ }
+ const send=button('Envoyer le butin',async()=>{
+  if(uploading||send.disabled)return;
+  send.disabled=true;errorText='';setMessage('');let started=false;try{
+   const chosen=linked.filter(x=>amount(x)>0),admin=owner;if(!chosen.length)throw Error('Choisis au moins un destinataire et une quantité.');
+   if(chosen.length>30)throw Error('Sélectionne 30 destinataires au maximum.');
+   const targets=chosen.map(x=>({ownerId:x.m.ownerId,id:x.m.id,grants:[item(amount(x))]}));
+   const summary=category==='potion'?POTIONS.find(x=>x[0]===selection.value)[1]:category==='scroll'?'Parchemin niveau '+selection.value:category==='gold'?'Monnaie '+currency.value:customName.value.trim();
+   const payloadKey=JSON.stringify({admin,campaign:ctx.key,targets});
+   if(!await confirmStyled('Confirmer le butin',summary,chosen.map(x=>x.p.name+' ('+x.remote.username+') · '+amount(x))))return;
+   if(!section.isConnected||JSON.stringify({admin,campaign:ctx.key,targets:chosen.map(x=>({ownerId:x.m.ownerId,id:x.m.id,grants:[item(amount(x))]}))})!==payloadKey)throw Error('Le butin a changé.');
+   validateRecipients(ctx,chosen,admin,true);
+   if(pendingLoot?.key!==payloadKey){pendingLoot={key:payloadKey,requestId:crypto.randomUUID()};try{sessionStorage.setItem('fdc-mj-pending-loot-v1',JSON.stringify(pendingLoot));}catch{}}
+   const payload={requestId:pendingLoot.requestId,targets};
+   uploading=true;started=true;dialog.querySelectorAll('button,input,select').forEach(n=>n.disabled=true);setMessage('Envoi du butin…');
+   let result;try{result=await req('/admin/mj/loot','POST',payload);}catch(e){if(e.status&&e.status<500)throw e;result=await req('/admin/mj/loot','POST',payload);}
+   if(result?.ok!==true||result.recipientCount!==targets.length||!validId(result.grantId))throw Error('Envoi non confirmé. Réessaie sans modifier le butin.');
+   pendingLoot=null;try{sessionStorage.removeItem('fdc-mj-pending-loot-v1');}catch{}errorText='Butin envoyé à '+targets.length+' personnage'+(targets.length>1?'s':'')+'.';uploading=false;render();
+  }catch(e){errorText=e.message;setMessage(errorText);}
+  finally{if(started){uploading=false;dialog?.querySelectorAll('button,input,select').forEach(n=>n.disabled=false);}send.disabled=false;}
+ },'blue');
+ section.append(categories,fields,rows,send);return section;
+}
+function syncLootButton(){const b=$('fdcMjLootButton');if(b)b.hidden=!isNolragCampaign();}
 function render(){
  if(!dialog?.open||uploading)return;
  const body=dialog.querySelector('#fdcMjLinkBody'),ctx=current();body.replaceChildren();setMessage(errorText);
  if(!ctx){body.append(el('p',{},'Ouvre une campagne et attends le chargement des PJ.'));return;}
  dialog.querySelector('#fdcMjLinkCampaign').textContent=ctx.title;
  if(!connected()){showAuth(body);return;}
- dialog.querySelector('#fdcMjLinkTitle').textContent=shareOnly?'Partager au carnet':'Fiches PJ et PNJ';
+ dialog.querySelector('#fdcMjLinkTitle').textContent=view==='loot'?'Butin':shareOnly?'Partager au carnet':'Fiches PJ et PNJ';
+ if(view==='loot'){body.append(lootArea(ctx));return;}
  if(shareOnly&&view==='delivery'){body.append(deliveryArea(ctx));return;}
  const top=el('div',{class:'fdc-mj-actions'});
  top.append(el('span',{class:'fdc-mj-dim'},'Administrateur : '+username),button('Actualiser',async()=>{errorText='';setMessage('Actualisation…');try{await fetchDirectory();await refreshLinked({force:true});}catch(e){errorText=e.message;}render();}),button('Déconnexion',signOut));
@@ -451,9 +539,9 @@ function render(){
 }
 async function open({initialView='links',file=null,source=''}={}){
  if(dialog?.open)return;
- errorText='';showAll=false;view=initialView==='delivery'?'delivery':'links';shareOnly=view==='delivery';deliveryFile=file;deliverySource=source;
+ errorText='';showAll=false;view=initialView==='loot'?'loot':initialView==='delivery'?'delivery':'links';shareOnly=view==='delivery';deliveryFile=file;deliverySource=source;
  dialog=el('dialog',{class:'fdc-mj-link-dialog','aria-labelledby':'fdcMjLinkTitle'});
- const head=el('header',{class:'fdc-mj-link-head'}), titles=el('div');titles.append(el('h2',{id:'fdcMjLinkTitle'},shareOnly?'Partager au carnet':'Fiches PJ et PNJ'),el('p',{id:'fdcMjLinkCampaign',class:'fdc-mj-dim'}));
+ const head=el('header',{class:'fdc-mj-link-head'}), titles=el('div');titles.append(el('h2',{id:'fdcMjLinkTitle'},view==='loot'?'Butin':shareOnly?'Partager au carnet':'Fiches PJ et PNJ'),el('p',{id:'fdcMjLinkCampaign',class:'fdc-mj-dim'}));
  const close=button('Fermer',()=>{if(!uploading)dialog.close();});head.append(titles,close);
  const body=el('div',{id:'fdcMjLinkBody',class:'fdc-mj-link-body'}), status=el('div',{id:'fdcMjLinkStatus',role:'status','aria-live':'polite',class:'fdc-mj-link-status'});
  dialog.append(head,body,status);document.body.append(dialog);dialog.addEventListener('cancel',e=>{if(uploading)e.preventDefault();});const created=dialog;dialog.addEventListener('close',()=>{created.remove();if(dialog===created){dialog=null;deliveryFile=null;deliverySource='';}});
@@ -466,10 +554,12 @@ function install(){
  const b=button('Fiches PJ et PNJ',()=>open(),'small fdc-mj-link-button');b.id='fdcMjLinkButton';b.title='Rattacher les fiches Mes personnages FDC et envoyer au carnet';host.prepend(b);
  const visualHost=document.querySelector('#visual > .head .actions');if(visualHost&&!$('fdcMjShareButton')){const share=button('Partager',()=>open({initialView:'delivery'}),'small fdc-mj-link-button');share.id='fdcMjShareButton';share.title='Envoyer une image ou un PDF au carnet des PJ';visualHost.prepend(share);}
  installVisualSharing();
- const frame=$('combatFrame');frame?.addEventListener('load',()=>{scheduleBadges();if(connected())refreshLinked({force:true});});
- const select=$('campaign');select?.addEventListener('change',()=>{if(dialog?.open&&!uploading)dialog.close();scheduleBadges();});
+ const info=$('combatInfoButton');if(info&&!$('fdcMjLootButton')){const loot=button('',()=>{if(isNolragCampaign())open({initialView:'loot'});},'fdc-mj-loot-button');loot.id='fdcMjLootButton';loot.title='Butin';loot.setAttribute('aria-label','Butin');loot.innerHTML='<svg viewBox="0 0 24 24" class="fdc-nav-glyph" aria-hidden="true"><path class="solid" d="M7 3h10l-2 5c4 3 6 6 6 10 0 3-4 4-9 4s-9-1-9-4c0-4 2-7 6-10Z"/><path class="negative" d="M8 9h8M12 12v7m-2-5h3l1 1-1 1h-2l-1 1 1 1h3"/></svg>';info.after(loot);}
+ syncLootButton();
+ const frame=$('combatFrame');frame?.addEventListener('load',()=>{syncLootButton();scheduleBadges();if(connected())refreshLinked({force:true});});
+ const select=$('campaign');select?.addEventListener('change',()=>{syncLootButton();if(dialog?.open&&!uploading)dialog.close();scheduleBadges();});
  scheduleBadges();
- setInterval(()=>{if(!document.hidden){scheduleBadges();refreshLinked();}},INTERVAL);
+ setInterval(()=>{if(!document.hidden){syncLootButton();scheduleBadges();refreshLinked();}},INTERVAL);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshLinked({force:true});});
  window.addEventListener('online',()=>refreshLinked({force:true}));
 }
