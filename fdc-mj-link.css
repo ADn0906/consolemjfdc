@@ -63,3 +63,8 @@ dialog.fdc-mj-loot-dialog[open]{inset:auto!important;top:calc(var(--fdc-loot-top
 
 /* D&D : effets accessibles, références discrètes. */
 .fdc-mj-catalog-description{display:grid;gap:4px;padding:4px 0}.fdc-mj-catalog-description p{margin:0;line-height:1.45}.fdc-mj-catalog-description b{color:#e8edf2}.fdc-mj-catalog-reference{font-size:12px;text-decoration:underline;color:#aec6df;justify-self:start}.fdc-mj-catalog-reference[hidden]{display:none}.fdc-mj-catalog-notice summary{cursor:pointer;text-decoration:underline;display:list-item}.fdc-mj-catalog-notice div{padding:5px 0;line-height:1.45}
+
+/* Carnet : état explicite des PJ et PNJ non liés, sans rendre leur sélection possible. */
+.fdc-mj-recipient-name{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}.fdc-mj-recipient-name strong{font-weight:550}.fdc-mj-recipient-name small{font-size:11px;line-height:1.3}.fdc-mj-recipients label[data-state=unlinked],.fdc-mj-recipients label[data-state=unavailable]{cursor:default;border:1px solid #38424c;opacity:.72}.fdc-mj-recipient-notice{display:grid;gap:5px}.fdc-mj-recipient-notice button{justify-self:start}
+
+.fdc-mj-loot-row[data-state=unavailable]{opacity:.72;border:1px solid #38424c;cursor:default}

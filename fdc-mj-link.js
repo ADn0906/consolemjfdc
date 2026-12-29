@@ -11,7 +11,7 @@ const $=(id)=>document.getElementById(id);
 const pair=(owner,id)=>JSON.stringify([String(owner),String(id)]);
 const validId=v=>typeof v==='string' && /^[A-Za-z0-9_-]{1,160}$/.test(v);
 let token=null, owner=null, username='', expires=0, directory=[];
-let live=new Map(), refreshing=false, dialog=null, uploading=false, showAll=false, view='links', shareOnly=false, errorText='', requestSeq=0;
+let live=new Map(), refreshing=false, dialog=null, uploading=false, showAll=false, view='links', shareOnly=false, backToLoot=false, errorText='', requestSeq=0;
 let badgeObserver=null, observedFrame=null, badgeQueued=false, sheetView=null;
 let deliveryFile=null,deliverySource='';
 const el=(tag,attrs={},content='')=>{
@@ -343,17 +343,20 @@ const isNolragSheet=r=>['nolrag tales','nt','nrt'].includes(norm(r.mode));
 function deliveryArea(ctx){
  const section=el('section',{class:'fdc-mj-delivery'});
  
- const rows=mappings(ctx).sort((a,b)=>Number(!!ctx.pjs.find(p=>p.id===a.pjId)?.isPNJ)-Number(!!ctx.pjs.find(p=>p.id===b.pjId)?.isPNJ));
- if(!rows.length){section.append(el('p',{class:'fdc-mj-dim'},'Rattache d’abord au moins une fiche.'),button('Rattacher un personnage',()=>{view='links';shareOnly=false;render();},'small'));return section;}
+ // Use the entire campaign roster, never the active combat roster. Unlinked actors remain visible but cannot receive a document.
+ const links=mappings(ctx),rows=ctx.pjs.map(p=>({p,m:links.find(x=>x.pjId===p.id)||null})).sort((a,b)=>Number(a.p.isPNJ)-Number(b.p.isPNJ));
+ if(!rows.length){section.append(el('p',{class:'fdc-mj-dim'},'Aucun PJ ni PNJ dans cette campagne.'));return section;}
  const checks=el('div',{class:'fdc-mj-recipients'}), selections=[];
- rows.forEach(m=>{
-  const p=ctx.pjs.find(x=>x.id===m.pjId),remote=live.get(pair(m.ownerId,m.id))?.data||directory.find(d=>pair(d.ownerId,d.id)===pair(m.ownerId,m.id));
-  const cb=el('input',{type:'checkbox'}), label=el('label');label.append(cb,el('span',{},p.name+(p.isPNJ?' · PNJ':'')+(remote?'':' · indisponible')));
-  cb.disabled=!remote;checks.append(label);selections.push({cb,m,p,remote});
+ rows.forEach(({p,m})=>{
+  // The current directory confirms availability. A cached or similarly named character alone never authorizes delivery.
+  const remote=m?directory.find(d=>pair(d.ownerId,d.id)===pair(m.ownerId,m.id)):null,reason=!m?'Non rattaché sur cet appareil':!remote?'Fiche indisponible':'';
+  const cb=el('input',{type:'checkbox','aria-label':p.name+(p.isPNJ?' · PNJ':'')+(reason?' · '+reason:'')}),label=el('label',{'data-fdc-recipient':p.id,'data-state':!m?'unlinked':!remote?'unavailable':'linked'}),name=el('span',{class:'fdc-mj-recipient-name'});
+  name.append(el('strong',{},p.name+(p.isPNJ?' · PNJ':'')));if(reason)name.append(el('small',{class:'fdc-mj-dim'},reason));label.append(cb,name);
+  cb.disabled=!m||!remote;checks.append(label);selections.push({cb,m,p,remote});
  });
- const available=selections.filter(x=>x.remote),groupPlayers=available.filter(x=>!x.p.isPNJ),missing=Math.max(0,ctx.pjs.length-available.length);
+ const available=selections.filter(x=>x.m&&x.remote),groupPlayers=available.filter(x=>!x.p.isPNJ),missing=selections.filter(x=>!x.m),unavailable=selections.filter(x=>x.m&&!x.remote);
  const group=el('input',{type:'checkbox'}),groupLabel=el('label',{class:'fdc-mj-group-choice'});groupLabel.append(group,el('strong',{},'Tout le groupe (PJ)'));group.disabled=!groupPlayers.length;groupLabel.hidden=!groupPlayers.length;
- const notice=el('p',{class:'fdc-mj-dim','aria-live':'polite'});notice.textContent=missing?missing+' personnage'+(missing>1?'s':'')+' sans fiche liée disponible.':'';
+ const notice=el('div',{class:'fdc-mj-dim fdc-mj-recipient-notice','aria-live':'polite'});if(missing.length){notice.append(el('p',{},'Les rattachements sont propres à cet appareil. Rattache une fiche pour envoyer un document à ce personnage.'),button('Rattacher un personnage',()=>{view='links';shareOnly=false;render();},'small'));}if(unavailable.length){notice.append(el('p',{},'Une fiche liée est indisponible. Actualise les fiches avant l’envoi.'),button('Actualiser les fiches',async()=>{errorText='';setMessage('Actualisation…');try{await fetchDirectory();await refreshLinked({force:true});}catch(e){errorText=e.message;}render();},'small'));}
  const selectedFile=el('div',{class:'fdc-mj-file-choice','aria-live':'polite'});
  const file=el('input',{type:'file',accept:'image/jpeg,image/png,image/webp,image/gif,application/pdf','aria-label':'Image ou PDF à envoyer'});
  const fileLabel=el('label',{class:'fdc-mj-file-picker'},'Choisir une image ou un PDF (10 Mo max.)');fileLabel.append(file);
@@ -388,7 +391,7 @@ function deliveryArea(ctx){
   }catch(e){errorText=e.message;}
   finally{if(started){uploading=false;const close=dialog?.querySelector('.fdc-mj-link-head button');if(close)close.disabled=false;render();}else{update();setMessage(errorText);}}
  },'blue');
- section.append(selectedFile,fileLabel,groupLabel,checks);if(missing)section.append(notice);section.append(send);update();return section;
+ section.append(selectedFile,fileLabel,groupLabel,checks);if(missing.length||unavailable.length)section.append(notice);section.append(send);update();return section;
 }
 /* Sharing an existing campaign visual uses the already-associated file, read only. */
 function visualTransferName(title,type){const name=String(title||'Document').trim()||'Document';return (typeFromName(name)===type?name.replace(/\.[^.]+$/,''):name)+(MEDIA_EXT[type]||'');}
@@ -478,9 +481,13 @@ function initialDndLootEdition(ctx,linked){
  try{const p=state.campaignPreferences?.find(x=>x.name===ctx.name);const explicit=String(p?.edition||p?.version||'');if(['2014','2024'].includes(explicit))return explicit;}catch{}
  const modes=new Set(linked.map(x=>dndSheetEdition(x.remote)).filter(Boolean));return modes.size===1?[...modes][0]:'2014';
 }
+function lootRecipientRoster(ctx,compatible){const links=mappings(ctx);return ctx.pjs.map(p=>{const m=links.find(x=>x.pjId===p.id)||null,remote=m?directory.find(d=>pair(d.ownerId,d.id)===pair(m.ownerId,m.id)):null;return {p,m,remote,reason:!m?'Non rattaché sur cet appareil':!remote?'Fiche indisponible':!compatible(remote)?'Fiche incompatible avec le système de jeu':''};}).sort((a,b)=>Number(a.p.isPNJ)-Number(b.p.isPNJ));}
+function renderLootRecipientRows(rows,roster){for(const x of roster){const label=el('label',{class:'fdc-mj-loot-row','data-state':x.reason?'unavailable':'linked'}),name=el('span',{class:'fdc-mj-recipient-name'});name.append(el('strong',{},x.p.name+(x.p.isPNJ?' · PNJ':'')+(x.remote?' ('+x.remote.username+')':'')));if(x.reason)name.append(el('small',{class:'fdc-mj-dim'},x.reason));x.qty=el('input',{type:'number',min:0,max:999,step:1,placeholder:'0',inputmode:'numeric','aria-label':'Quantité pour '+x.p.name,disabled:!!x.reason});label.append(name,x.qty);rows.append(label);}
+ if(!roster.length)rows.append(el('p',{class:'fdc-mj-dim'},'Aucun PJ ni PNJ dans cette campagne.'));
+ if(roster.some(x=>x.reason)){const notice=el('div',{class:'fdc-mj-dim fdc-mj-recipient-notice'});notice.append(el('p',{},'Seules les fiches liées et compatibles peuvent recevoir du butin.'),button('Rattacher un personnage',()=>{backToLoot=true;view='links';shareOnly=false;dialog.classList.remove('fdc-mj-loot-dialog');dialog.querySelector('.fdc-mj-edition-switch')?.remove();render();},'small'));rows.append(notice);}}
 function lootDndArea(ctx){
  const section=el('section',{class:'fdc-mj-delivery fdc-mj-loot fdc-mj-dnd-loot'});
- const linked=mappings(ctx).map(m=>{const p=ctx.pjs.find(x=>x.id===m.pjId),remote=directory.find(d=>pair(d.ownerId,d.id)===pair(m.ownerId,m.id))||live.get(pair(m.ownerId,m.id))?.data;return {m,p,remote};}).filter(x=>x.remote&&dndSheetEdition(x.remote)).sort((a,b)=>Number(a.p.isPNJ)-Number(b.p.isPNJ));
+ const roster=lootRecipientRoster(ctx,dndSheetEdition),linked=roster.filter(x=>!x.reason);
  dndLootEdition=dndLootEdition||initialDndLootEdition(ctx,linked);
  const head=dialog.querySelector('.fdc-mj-link-head'),toggle=el('div',{class:'fdc-mj-edition-switch',role:'group','aria-label':'Édition du catalogue D&D'});
  head.querySelector('.fdc-mj-edition-switch')?.remove();head.insertBefore(toggle,head.lastElementChild);
@@ -489,9 +496,9 @@ function lootDndArea(ctx){
  let category='potion',selection=null,description=null,spellSelect=null,customName=null,properties=null,value=null,currency=null,catalog=null,spells=null;
  const group=el('input',{type:'number',min:0,max:999,step:1,placeholder:'0',inputmode:'numeric','aria-label':'Quantité pour tout le groupe PJ'});
  const groupLabel=el('label',{class:'fdc-mj-loot-row'},'Tout le groupe (PJ)');groupLabel.append(group);rows.append(groupLabel);
- for(const x of linked){x.qty=el('input',{type:'number',min:0,max:999,step:1,placeholder:'0',inputmode:'numeric','aria-label':'Quantité pour '+x.p.name});const l=el('label',{class:'fdc-mj-loot-row'});l.append(el('span',{},x.p.name+(x.p.isPNJ?' · PNJ':'')+' ('+x.remote.username+')'),x.qty);rows.append(l);}
+ renderLootRecipientRows(rows,roster);
  group.addEventListener('input',()=>{linked.filter(x=>!x.p.isPNJ).forEach(x=>x.qty.value=group.value);});groupLabel.hidden=!linked.some(x=>!x.p.isPNJ);
- if(!linked.length)rows.append(el('p',{class:'fdc-mj-dim'},'Rattache d’abord des fiches D&D 2014 ou 2024.'));
+ 
  function input(label,type='text',attrs={}){const field=el('label',{},label),node=el('input',{type,'aria-label':label,...attrs});field.append(node);fields.append(field);return node;}
  function select(label,opts=[]){const field=el('label',{},label),node=el('select',{'aria-label':label});opts.forEach(([val,name])=>node.append(el('option',{value:val},name)));field.append(node);fields.append(field);return node;}
  function updateToggle(){toggle.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.edition===dndLootEdition)));}
@@ -541,7 +548,7 @@ function lootDndArea(ctx){
  }
  function payloadTargets(chosen){return chosen.map(x=>({ownerId:x.m.ownerId,id:x.m.id,mode:dndSheetEdition(x.remote),grants:[item(amount(x))]}));}
  const send=button('Envoyer le butin',async()=>{
-  if(uploading||send.disabled)return;send.disabled=true;errorText='';setMessage('');let started=false;
+  if(uploading||send.disabled)return;send.disabled=true;errorText='';setMessage('');let started=false,previousControls=[];
   try{
    const chosen=linked.filter(x=>amount(x)>0),admin=owner,edition=dndLootEdition;if(!chosen.length)throw Error('Choisis au moins un destinataire et une quantité.');if(chosen.length>30)throw Error('Sélectionne 30 destinataires au maximum.');
    const targets=payloadTargets(chosen),picked=selectedItem();const summary=category==='gold'?'Monnaie '+currency.value:category==='custom'?customName.value.trim():category==='scroll'?picked.name+' · '+(spells[edition]||[]).find(x=>x.id===spellSelect.value)?.name:picked.name;
@@ -550,14 +557,14 @@ function lootDndArea(ctx){
    if(!section.isConnected||dndLootEdition!==edition||JSON.stringify({admin,campaign:ctx.key,edition,targets:payloadTargets(chosen)})!==payloadKey)throw Error('Le butin a changé.');
    validateRecipients(ctx,chosen,admin,'dnd');
    if(pendingLoot?.key!==payloadKey){pendingLoot={key:payloadKey,requestId:crypto.randomUUID()};try{sessionStorage.setItem('fdc-mj-pending-loot-v1',JSON.stringify(pendingLoot));}catch{}}
-   const payload={requestId:pendingLoot.requestId,targets};uploading=true;started=true;dialog.querySelectorAll('button,input,select').forEach(n=>n.disabled=true);setMessage('Envoi du butin…');
+   const payload={requestId:pendingLoot.requestId,targets};uploading=true;started=true;previousControls=Array.from(dialog.querySelectorAll('button,input,select'),n=>[n,n.disabled]);previousControls.forEach(([n])=>n.disabled=true);setMessage('Envoi du butin…');
    let result;try{result=await req('/admin/mj/loot','POST',payload);}catch(e){if(e.status&&e.status<500)throw e;result=await req('/admin/mj/loot','POST',payload);}
    if(result?.ok!==true||result.recipientCount!==targets.length||!validId(result.grantId))throw Error('Envoi non confirmé. Réessaie sans modifier le butin.');
    pendingLoot=null;try{sessionStorage.removeItem('fdc-mj-pending-loot-v1');}catch{}errorText='Butin envoyé à '+targets.length+' personnage'+(targets.length>1?'s':'')+'.';uploading=false;render();
   }catch(e){errorText=e.message;setMessage(errorText);}
-  finally{if(started){uploading=false;dialog?.querySelectorAll('button,input,select').forEach(n=>n.disabled=false);}send.disabled=false;}
+  finally{if(started){uploading=false;previousControls.forEach(([n,was])=>{if(n.isConnected)n.disabled=was;});}send.disabled=!linked.length;}
  },'blue');
- section.append(categories,fields,rows,send);showCategory(category);
+ send.disabled=!linked.length;section.append(categories,fields,rows,send);showCategory(category);
  const notice=el('details',{class:'fdc-mj-dim fdc-mj-catalog-notice'});notice.append(el('summary',{},'Sources et licence'));const credits=el('div');for(const ed of ['2014','2024']){const source=catalog?.sources?.[ed];if(source)credits.append(el('p',{},source.attribution));}credits.append(el('p',{},'System Reference Documents 5.1 et 5.2.1 — Wizards of the Coast LLC, adaptés et résumés par Fumble Dice Club. '),el('a',{href:'https://creativecommons.org/licenses/by/4.0/',target:'_blank',rel:'noopener noreferrer'},'Licence CC BY 4.0'),document.createTextNode(' · '),el('a',{href:'https://www.dndbeyond.com/srd',target:'_blank',rel:'noopener noreferrer'},'SRD officiels'),el('p',{},'Règles et variantes complètes dans la référence de chaque objet. Les références manquantes peuvent être ajoutées comme objets personnalisés.'));notice.append(credits);section.insertBefore(notice,rows);
  loadDndLoot().then(data=>{if(!section.isConnected)return;catalog=data.catalog;spells=data.spells;for(const ed of ['2024','2014']){const source=catalog?.sources?.[ed];if(source?.attribution)credits.prepend(el('p',{},source.attribution));}showCategory(category);}).catch(e=>{if(section.isConnected){fields.replaceChildren(el('p',{},e.message),button('Réessayer',()=>render()));}});
  return section;
@@ -567,8 +574,7 @@ function lootArea(ctx){
  if(!isNolragCampaign())return lootDndArea(ctx);
  const categories=el('div',{class:'fdc-mj-tabs fdc-mj-loot-tabs'}),fields=el('div',{class:'fdc-mj-loot-fields'}),rows=el('div',{class:'fdc-mj-loot-rows'});
  let category='potion',selection=null,description=null,customName=null,properties=null,value=null,currency=null;
- const linked=mappings(ctx).map(m=>{const p=ctx.pjs.find(x=>x.id===m.pjId),remote=directory.find(d=>pair(d.ownerId,d.id)===pair(m.ownerId,m.id))||live.get(pair(m.ownerId,m.id))?.data;return {m,p,remote};}).filter(x=>x.remote&&isNolragSheet(x.remote)).sort((a,b)=>Number(a.p.isPNJ)-Number(b.p.isPNJ));
- if(!linked.length){section.append(el('p',{},'Rattache d’abord des fiches Nolrag Tales.'));return section;}
+ const roster=lootRecipientRoster(ctx,isNolragSheet),linked=roster.filter(x=>!x.reason);
  function input(label,type='text',attrs={}){const field=el('label',{},label),node=el('input',{type,'aria-label':label,...attrs});field.append(node);fields.append(field);return node;}
  function select(label,opts){const field=el('label',{},label),node=el('select',{'aria-label':label});opts.forEach(([val,name])=>node.append(el('option',{value:val},name)));field.append(node);fields.append(field);return node;}
  function showCategory(kind){
@@ -584,7 +590,7 @@ function lootArea(ctx){
  }
  const group=el('input',{type:'number',min:0,max:999,step:1,placeholder:'0',inputmode:'numeric','aria-label':'Quantité pour tout le groupe PJ'});
  const groupLabel=el('label',{class:'fdc-mj-loot-row'},'Tout le groupe (PJ)');groupLabel.append(group);rows.append(groupLabel);
- for(const x of linked){x.qty=el('input',{type:'number',min:0,max:999,step:1,placeholder:'0',inputmode:'numeric','aria-label':'Quantité pour '+x.p.name});const l=el('label',{class:'fdc-mj-loot-row'});l.append(el('span',{},x.p.name+(x.p.isPNJ?' · PNJ':'')+' ('+x.remote.username+')'),x.qty);rows.append(l);}
+ renderLootRecipientRows(rows,roster);
  group.addEventListener('input',()=>{linked.filter(x=>!x.p.isPNJ).forEach(x=>x.qty.value=group.value);});
  groupLabel.hidden=!linked.some(x=>!x.p.isPNJ);showCategory(category);
  function amount(x){const n=Number(x.qty.value);if(!Number.isSafeInteger(n)||n<0||n>Number(x.qty.max))throw Error('Quantité invalide pour '+x.p.name+'.');return n;}
@@ -597,7 +603,7 @@ function lootArea(ctx){
  }
  const send=button('Envoyer le butin',async()=>{
   if(uploading||send.disabled)return;
-  send.disabled=true;errorText='';setMessage('');let started=false;try{
+  send.disabled=true;errorText='';setMessage('');let started=false,previousControls=[];try{
    const chosen=linked.filter(x=>amount(x)>0),admin=owner;if(!chosen.length)throw Error('Choisis au moins un destinataire et une quantité.');
    if(chosen.length>30)throw Error('Sélectionne 30 destinataires au maximum.');
    const targets=chosen.map(x=>({ownerId:x.m.ownerId,id:x.m.id,grants:[item(amount(x))]}));
@@ -609,14 +615,14 @@ function lootArea(ctx){
    validateRecipients(ctx,chosen,admin,true);
    if(pendingLoot?.key!==payloadKey){pendingLoot={key:payloadKey,requestId:crypto.randomUUID()};try{sessionStorage.setItem('fdc-mj-pending-loot-v1',JSON.stringify(pendingLoot));}catch{}}
    const payload={requestId:pendingLoot.requestId,targets};
-   uploading=true;started=true;dialog.querySelectorAll('button,input,select').forEach(n=>n.disabled=true);setMessage('Envoi du butin…');
+   uploading=true;started=true;previousControls=Array.from(dialog.querySelectorAll('button,input,select'),n=>[n,n.disabled]);previousControls.forEach(([n])=>n.disabled=true);setMessage('Envoi du butin…');
    let result;try{result=await req('/admin/mj/loot','POST',payload);}catch(e){if(e.status&&e.status<500)throw e;result=await req('/admin/mj/loot','POST',payload);}
    if(result?.ok!==true||result.recipientCount!==targets.length||!validId(result.grantId))throw Error('Envoi non confirmé. Réessaie sans modifier le butin.');
    pendingLoot=null;try{sessionStorage.removeItem('fdc-mj-pending-loot-v1');}catch{}errorText='Butin envoyé à '+targets.length+' personnage'+(targets.length>1?'s':'')+'.';uploading=false;render();
   }catch(e){errorText=e.message;setMessage(errorText);}
-  finally{if(started){uploading=false;dialog?.querySelectorAll('button,input,select').forEach(n=>n.disabled=false);}send.disabled=false;}
+  finally{if(started){uploading=false;previousControls.forEach(([n,was])=>{if(n.isConnected)n.disabled=was;});}send.disabled=!linked.length;}
  },'blue');
- section.append(categories,fields,rows,send);return section;
+ send.disabled=!linked.length;section.append(categories,fields,rows,send);return section;
 }
 function fitLootViewport(box){
  const vv=window.visualViewport;let queued=0;
@@ -645,7 +651,7 @@ function render(){
  if(shareOnly&&view==='delivery'){body.append(deliveryArea(ctx));return;}
  const top=el('div',{class:'fdc-mj-actions'});
  top.append(el('span',{class:'fdc-mj-dim'},'Administrateur : '+username),button('Actualiser',async()=>{errorText='';setMessage('Actualisation…');try{await fetchDirectory();await refreshLinked({force:true});}catch(e){errorText=e.message;}render();}),button('Déconnexion',signOut));
- const tabs=el('div',{class:'fdc-mj-tabs',role:'group','aria-label':'Liaison joueurs'});for(const [id,label] of [['links','Rattachements'],['delivery','Envoyer au carnet']]){const tab=button(label,()=>{view=id;errorText='';render();},'small');tab.setAttribute('aria-pressed',String(view===id));tabs.append(tab);}body.append(top,tabs);
+ if(backToLoot)top.append(button('Retour au butin',()=>{view='loot';dialog.classList.add('fdc-mj-loot-dialog');render();},'small'));const tabs=el('div',{class:'fdc-mj-tabs',role:'group','aria-label':'Liaison joueurs'});for(const [id,label] of [['links','Rattachements'],['delivery','Envoyer au carnet']]){const tab=button(label,()=>{view=id;errorText='';render();},'small');tab.setAttribute('aria-pressed',String(view===id));tabs.append(tab);}body.append(top,tabs);
  if(view==='delivery'){body.append(deliveryArea(ctx));return;}
  body.append(el('p',{class:'fdc-mj-dim'},'Rattache les fiches à tes PJ ou PNJ. Une fiche classique peut aussi être liée à un PNJ de ta campagne. Les valeurs en ligne sont affichées séparément de tes fiches MJ. Tes campagnes ne sont pas modifiées. Les liaisons sont conservées sur cet appareil.'));
  const filters=el('label',{class:'fdc-mj-filter'});const toggle=el('input',{type:'checkbox'});toggle.checked=showAll;toggle.addEventListener('change',()=>{showAll=toggle.checked;render();});filters.append(toggle,el('span',{},'Voir toutes les fiches (autres campagnes comprises)'));body.append(filters);
@@ -655,7 +661,7 @@ function render(){
 }
 async function open({initialView='links',file=null,source=''}={}){
  if(dialog?.open)return;
- errorText='';showAll=false;dndLootEdition=null;view=initialView==='loot'?'loot':initialView==='delivery'?'delivery':'links';shareOnly=view==='delivery';deliveryFile=file;deliverySource=source;
+ errorText='';showAll=false;backToLoot=false;dndLootEdition=null;view=initialView==='loot'?'loot':initialView==='delivery'?'delivery':'links';shareOnly=view==='delivery';deliveryFile=file;deliverySource=source;
  dialog=el('dialog',{class:'fdc-mj-link-dialog','aria-labelledby':'fdcMjLinkTitle'});
  const head=el('header',{class:'fdc-mj-link-head'}), titles=el('div');titles.append(el('h2',{id:'fdcMjLinkTitle'},view==='loot'?'Butin':shareOnly?'Partager au carnet':'Fiches PJ et PNJ'),el('p',{id:'fdcMjLinkCampaign',class:'fdc-mj-dim'}));
  const close=button('Fermer',()=>{if(!uploading)dialog.close();});head.append(titles,close);
@@ -669,7 +675,7 @@ function install(){
  restoreAuth();
  const host=document.querySelector('#combat > .head .actions');if(!host||$('fdcMjLinkButton'))return;
  const b=button('Fiches PJ et PNJ',()=>open(),'small fdc-mj-link-button');b.id='fdcMjLinkButton';b.title='Rattacher les fiches Mes personnages FDC et envoyer au carnet';host.prepend(b);
- const visualHost=document.querySelector('#visual > .head .actions');if(visualHost&&!$('fdcMjShareButton')){const share=button('Partager',()=>open({initialView:'delivery'}),'small fdc-mj-link-button');share.id='fdcMjShareButton';share.title='Envoyer une image ou un PDF au carnet des PJ';visualHost.prepend(share);}
+ const visualHost=document.querySelector('#visual > .head .actions');if(visualHost&&!$('fdcMjShareButton')){const share=button('Partager',()=>open({initialView:'delivery'}),'small fdc-mj-link-button');share.id='fdcMjShareButton';share.title='Envoyer une image ou un PDF au carnet des PJ et PNJ rattachés';visualHost.prepend(share);}
  installVisualSharing();
  const info=$('combatInfoButton');if(info&&!$('fdcMjLootButton')){const loot=button('',()=>{open({initialView:'loot'});},'fdc-mj-loot-button');loot.id='fdcMjLootButton';loot.title='Butin';loot.setAttribute('aria-label','Butin');loot.innerHTML='<svg viewBox="0 0 24 24" class="fdc-nav-glyph" aria-hidden="true"><path class="solid" d="M7 3h10l-2 5c4 3 6 6 6 10 0 3-4 4-9 4s-9-1-9-4c0-4 2-7 6-10Z"/><path class="negative" d="M8 9h8M12 12v7m-2-5h3l1 1-1 1h-2l-1 1 1 1h3"/></svg>';info.after(loot);}
  syncLootButton();
