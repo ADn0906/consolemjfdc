@@ -2,7 +2,7 @@
 (function(root){
 'use strict';
 const PREFIX='fdc-encounter-local-v1:',FOLD='fdc-bestiary-fold-v1:';
-const ACTIVE=['mobs','done','current','round','initiativeScores','initiativeMode'];
+const ACTIVE=['mobs','done','current','round','initiativeScores','initiativeMode','encounterLocked'];
 const combatKey=k=>typeof k==='string'&&k.startsWith('fdc-combat-');
 const parse=raw=>{const v=JSON.parse(raw);if(!v||typeof v!=='object'||Array.isArray(v))throw Error('État de combat invalide');return v;};
 function durable(value){const out={...value};for(const k of ACTIVE)delete out[k];return out;}
