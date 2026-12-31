@@ -53,6 +53,7 @@ function record(r){
  for(const k of ['species','speciesVariant','background','className','subclass'])clean[k]=typeof r[k]==='string'?r[k].trim().slice(0,200):'';
  clean.derived=r.derived===true; const keys=new Set(['str','strength','force','dex','dexterity','dexterite','adresse','con','constitution','int','intelligence','wis','wisdom','sagesse','cha','charisma','charisme','esprit','for','sag']);
  if(r.stats&&typeof r.stats==='object')for(const [k,v] of Object.entries(r.stats))if(keys.has(norm(k))&&n(v)!==null)clean.stats[k]=v;
+ if(clean.kind==='Familier'&&typeof r.familiarPortrait==='string'&&r.familiarPortrait.length<=350000&&/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(r.familiarPortrait))clean.familiarPortrait=r.familiarPortrait;
  return clean;
 }
 function saveAuth(){if(!scopedToken(token)||!validId(owner)||expires<=Date.now())return;try{localStorage.setItem(SESSION_KEY,JSON.stringify({token,owner,username,expires}));}catch{}}
@@ -299,8 +300,65 @@ function updateEncounterGauge(ctx){if(clearHomebrewEncounterGauge())return;const
  const snap=ctx.combat,home=window.fdcIsHomebrew();if(!home)refreshEncounterCatalog();const pjs=(snap.pj||[]).filter(p=>!p.fdcEncounterFamiliar&&!(p.outOfCombat??!!p.isPNJ)),players=pjs.map(p=>{const link=linkFor(ctx,p.id),d=link&&connected()&&(live.get(pair(link.ownerId,link.id))?.data||directory.find(x=>pair(x.ownerId,x.id)===pair(link.ownerId,link.id)));return {name:p.nickname||p.name,level:firstEncounterNum(d?.level,p.sheet?.level,p.level,p.niveau),hpMax:firstEncounterNum(d?.maxHp,p.sheet?.hpMax,p.sheet?.maxHp,p.maxHp,p.hpMax,p.pvMax),edition:dndSheetEdition(d)||dndSheetEdition(p.sheet)||dndSheetEdition(p)};});const monsters=(snap.mobs||[]).map(m=>{const t=snap.bestiary?.find(t=>t.id===m.type);return {name:m.name||t?.name,type:home?t:encounterProfile(t),hpMax:firstEncounterNum(t?.hp,t?.hpMax,t?.maxHp,t?.pvMax)};});const edition=initialDndLootEdition(ctx,players.map(p=>({remote:{mode:p.edition}})));const modes=new Set(players.map(p=>p.edition).filter(Boolean));const r=encounterRating(players,monsters,edition,home),marker=gauge.querySelector('.fdc-difficulty-marker');marker.hidden=r.score===null;marker.style.left=(r.label.startsWith('Facile')?12:r.label.startsWith('Équilibré')?37:r.label.startsWith('Difficile')?62:r.label.startsWith('Mortel')?84:r.label.startsWith('Très au-delà')?96:0)+'%';gauge.querySelector('.fdc-difficulty-label').textContent=r.label;const missingLevels=players.filter(p=>!Number.isInteger(p.level)||p.level<1||p.level>20),missingXP=monsters.filter(m=>encounterXP(m.type)===null),missingHP=players.filter(p=>!p.hpMax).concat(monsters.filter(m=>!m.hpMax));gauge.title=r.detail+(!home&&missingLevels.length?' Niveaux absents : '+missingLevels.map(x=>x.name).join(', ')+'.':'')+(!home&&missingXP.length?' FP/XP absents : '+missingXP.map(x=>x.name).join(', ')+'.':'')+(missingHP.length?' PV max absents : '+missingHP.map(x=>x.name).join(', ')+'.':'')+(!home&&modes.size>1?' Éditions mixtes : référence 2014 par défaut.':!home&&!modes.size?' Édition de référence 2014 sauf préférence de campagne.':'');gauge.setAttribute('aria-label','Difficulté : '+r.label+'. '+r.detail);
 }
 
+// Campaign familiar cards are a read-only projection, not encounter actors or saved PJ records.
+let familiarDirectoryAt=0,familiarDirectoryPending=false;
+async function refreshFamiliarDirectory(){
+ if(familiarDirectoryPending||!connected()||Date.now()-familiarDirectoryAt<60000)return;
+ familiarDirectoryPending=true;try{await fetchDirectory();familiarDirectoryAt=Date.now();scheduleBadges();}catch{}finally{familiarDirectoryPending=false;}
+}
+function familiarDetail(ctx,r,parent){
+ const w=ctx.frame.contentWindow,d=ctx.frame.contentDocument,now=current();
+ if(!now||now.key!==ctx.key||!connected()||!campaignFamiliars(now).some(x=>pair(x.r.ownerId,x.r.id)===pair(r.ownerId,r.id)))return;
+ const root=d.createElement('div'),heading=d.createElement('h3');heading.textContent=r.name;root.append(heading);
+ const sub=d.createElement('p');sub.textContent='Familier'+(parent?' · '+parent:'');root.append(sub);
+ const grid=d.createElement('div');grid.className='pj-sheet-grid';
+ for(const [label,value] of [['PV actuels',r.hp],['PV maximum',r.maxHp],['CA',r.ac],['Espèce',r.species||'—'],['Perception passive',r.passivePerception]]){
+  const cell=d.createElement('div');cell.className='pj-read-stat';const span=d.createElement('span'),b=d.createElement('strong');span.textContent=label;b.textContent=typeof value==='number'?fmt(value):value||'—';cell.append(span,b);grid.append(cell);
+ }root.append(grid);
+ const stats=d.createElement('div');stats.className='pj-ability-grid';
+ for(const [label,key] of [['FOR','Force'],['DEX','Dextérité'],['CON','Constitution'],['INT','Intelligence'],['SAG','Sagesse'],['CHA','Charisme']]){
+  const cell=d.createElement('div');cell.className='pj-ability';cell.textContent=label;const b=d.createElement('strong');b.textContent=fmt(remoteStat(r,key));cell.append(b);stats.append(cell);
+ }root.append(stats);
+ w.openModal('Fiche MJ · '+r.name,root.innerHTML,w.closeModal);d.getElementById('modalSave').textContent='Fermer';
+}
+function renderFamiliarCards(ctx){
+ const doc=ctx.frame.contentDocument,host=doc.querySelector('#pjCards'),w=ctx.frame.contentWindow;if(!host)return;
+ const eligible=connected()&&!window.fdcIsHomebrew()?campaignFamiliars(ctx):[];
+ const existing=new Map([...host.querySelectorAll(':scope > [data-fdc-campaign-familiar]')].map(e=>[e.dataset.fdcCampaignFamiliar,e]));
+ for(const {r,parent} of eligible){
+  const assoc=familiarAssociation(ctx,r),name=assoc?.p.name||parent;
+  if(!name||familiarInCombat(ctx,r))continue;
+  const key=pair(r.ownerId,r.id),sig=JSON.stringify([r.name,r.hp,r.maxHp,r.ac,r.stats,r.species,r.passivePerception,name,r.familiarPortrait||'']);
+  let card=existing.get(key);existing.delete(key);
+  if(card?.dataset.fdcSignature===sig)continue;
+  if(card)card.remove();
+  const fake=familiarProfile(r,name);fake.id='fdc-preview-familiar';fake.outOfCombat=true;fake.photo=r.familiarPortrait||'';
+  const wrap=doc.createElement('div');wrap.innerHTML=w.fdcPJCard(fake);card=wrap.firstElementChild;
+  card.dataset.fdcCampaignFamiliar=key;card.dataset.fdcSignature=sig;card.classList.remove('fdc-participation-inactive');card.classList.add('fdc-mj-linked-card','fdc-familiar-card');
+  card.querySelector('.pj-pencil')?.remove();
+  for(const b of card.querySelectorAll('button')){b.removeAttribute('onclick');b.onclick=()=>familiarDetail(ctx,r,name);}
+  const info=card.querySelector('.pj-info');info.querySelector('.fdc-pj-preview-badges')?.remove();info.querySelector('.ca')?.remove();
+  const title=doc.createElement('small');title.className='fdc-familiar-subtitle';title.textContent='Familier';info.append(title);
+  const mini=statNode(r,{compact:true});card.append(mini);
+  if(r.familiarPortrait){const portrait=card.querySelector('.pj-edit-photo');portrait.replaceChildren();const img=doc.createElement('img');img.src=r.familiarPortrait;img.alt='Portrait de '+r.name;portrait.append(img);}
+  host.append(card);
+ }
+ for(const card of existing.values())card.remove();
+ // Existing encounter cards retain their own live combat values. Give them the same clear label and HP gauge.
+ for(const p of ctx.combat.pj.filter(p=>p.fdcEncounterFamiliar)){
+  const card=[...host.querySelectorAll('.pj')].find(x=>x.querySelector('.pj-open-sheet')?.getAttribute('onclick')==="fdcPJSheet('"+p.id+"')");
+  if(!card||card.dataset.fdcFamiliarEnhanced==='1')continue;
+  card.dataset.fdcFamiliarEnhanced='1';card.classList.add('fdc-familiar-card');
+  const current=p.sheet?.hpCurrent,max=p.sheet?.hpMax,info=card.querySelector('.pj-info');
+  info.querySelector('.fdc-pj-preview-badges')?.remove();const ca=info.querySelector('.ca');ca?.querySelectorAll('.pj-npc-badge').forEach(x=>x.remove());
+  const title=doc.createElement('small');title.className='fdc-familiar-subtitle';title.textContent='Familier';info.querySelector('.pj-card-name')?.after(title);
+  if(Number.isFinite(current)&&max>0){const bar=doc.createElement('div');bar.className='fdc-mj-bar';bar.setAttribute('role','progressbar');bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax',String(max));bar.setAttribute('aria-valuenow',String(current));const fill=doc.createElement('span');fill.style.width=Math.max(0,Math.min(100,current/max*100))+'%';fill.style.background='#65cbb1';bar.append(fill);info.append(bar);}
+ }
+ if(!doc.getElementById('fdc-familiar-style')){const style=doc.createElement('style');style.id='fdc-familiar-style';style.textContent='.fdc-familiar-card .fdc-familiar-subtitle{display:block;color:#abc6bc;font-size:10px;line-height:1.15;white-space:normal;max-width:100%;margin-top:2px}.fdc-familiar-card .ca{white-space:normal!important;overflow-wrap:anywhere}.fdc-familiar-card .pj-info{min-width:0}.fdc-familiar-card .fdc-mj-bar{margin-top:3px}';doc.head.append(style);}
+}
 function renderBadges(){
  const ctx=current();if(!ctx)return;
+ void refreshFamiliarDirectory();
  try{
   attachBadgeObserver(ctx.frame);
   updateEncounterGauge(ctx);
@@ -309,9 +367,10 @@ function renderBadges(){
    const match=card.querySelector('.pj-open-sheet[onclick]')?.getAttribute('onclick')?.match(/^fdcPJSheet\('([A-Za-z0-9_-]+)'\)$/);
    const id=match?.[1], info=card.querySelector('.pj-info');if(!info)return;
    const prev=card.querySelector('.fdc-mj-live.compact'), link=id&&rows.find(x=>x.pjId===id);
-   if(prev)prev.remove();card.classList.toggle('fdc-mj-linked-card',!!link);if(link){const mini=statNode(link,{compact:true});card.dataset.fdcMjState=mini.dataset.state;card.append(mini);}else delete card.dataset.fdcMjState;
+   if(card.dataset.fdcCampaignFamiliar)return;if(prev)prev.remove();card.classList.toggle('fdc-mj-linked-card',!!link);if(link){const mini=statNode(link,{compact:true});card.dataset.fdcMjState=mini.dataset.state;card.append(mini);}else delete card.dataset.fdcMjState;
    const cached=link&&connected()&&live.get(pair(link.ownerId,link.id))?.data;setCardLocalCA(info,!!cached&&typeof cached.ac==='number'&&Number.isFinite(cached.ac));
   });
+  renderFamiliarCards(ctx);
  }catch{}
 }
 function scheduleBadges(){if(badgeQueued)return;badgeQueued=true;requestAnimationFrame(()=>{badgeQueued=false;renderBadges();updateSheetView();});}
@@ -412,7 +471,7 @@ function familiarAssociationControls(ctx,r,parent){
    const choice=campaignFamiliars(now).find(x=>pair(x.r.ownerId,x.r.id)===pair(r.ownerId,r.id));
    if(!choice)throw Error('Ce familier ne figure plus dans cette campagne.');
    if(setFamiliarAssociation(now,choice.r,selected))errorText=selected?'Lien MJ enregistré. Sauvegarde la console.':'Lien MJ retiré. Sauvegarde la console.';
-   render();
+   render();scheduleBadges();
   }catch(e){setMessage(e.message);saveLink.disabled=false;}
  },'small');
  saveLink.disabled=!targets.length&&!target;
@@ -426,7 +485,7 @@ function familiarReady(r){return Number.isInteger(r.hp)&&r.hp>=0&&Number.isInteg
 function combatLocked(ctx){return !!(ctx.combat.encounterLocked||ctx.combat.current||ctx.combat.done?.length||ctx.combat.round>1||Array.isArray(ctx.combat.initiativeScores));}
 function familiarProfile(r,parent){
  const stats={};for(const k of ['FOR','DEX','CON','INT','SAG','CHA']){const labels={FOR:'Force',DEX:'Dextérité',CON:'Constitution',INT:'Intelligence',SAG:'Sagesse',CHA:'Charisme'};const n=remoteStat(r,labels[k]);if(n!==null)stats[k]=n;}
- return {id:crypto.randomUUID(),fdcEncounterFamiliar:{ownerId:r.ownerId,id:r.id},identityVersion:1,name:r.name,nickname:'',photo:'',crop:{},ca:r.ac,isPNJ:true,outOfCombat:false,sheet:{race:r.species||'',className:'Familier',hpMax:r.maxHp,hpCurrent:r.hp,stats,passive:r.passivePerception,controller:parent}};
+ return {id:crypto.randomUUID(),fdcEncounterFamiliar:{ownerId:r.ownerId,id:r.id},identityVersion:1,name:r.name,nickname:'',photo:r.familiarPortrait||'',crop:{},ca:r.ac,isPNJ:true,outOfCombat:false,sheet:{race:r.species||'',className:'Familier',hpMax:r.maxHp,hpCurrent:r.hp,stats,passive:r.passivePerception,controller:parent}};
 }
 function familiarArea(ctx){
  const box=el('section',{class:'fdc-mj-pj-row','aria-label':'Familiers'});
