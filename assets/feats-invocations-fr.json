@@ -1132,6 +1132,19 @@
           "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
         },
         {
+          "id": "asi",
+          "title": "Amélioration de caractéristiques",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4"
+          ],
+          "lines": [
+            "Augmente une caractéristique de 2 ou deux caractéristiques différentes de 1, jusqu’à 20 chacune. Ce don peut être choisi plusieurs fois."
+          ],
+          "source": "SRD 5.2.1 / règles 2024",
+          "sourceUrl": "https://www.dndbeyond.com/sources/dnd/br-2024/feats"
+        },
+        {
           "id": "style-archery",
           "title": "Archerie",
           "type": "Style de combat",
@@ -1170,19 +1183,6 @@
           "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
         },
         {
-          "id": "lightly24",
-          "title": "Armures légères",
-          "type": "Don général",
-          "prerequisites": [
-            "Niveau 4"
-          ],
-          "lines": [
-            "Passif : tu maîtrises les armures légères et les boucliers. +1 à Force ou Dextérité."
-          ],
-          "source": "Manuel des joueurs 2024",
-          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
-        },
-        {
           "id": "heavily24",
           "title": "Armures lourdes",
           "type": "Don général",
@@ -1192,6 +1192,19 @@
           ],
           "lines": [
             "Passif : tu maîtrises les armures lourdes. Le bonus de caractéristique se choisit séparément. +1 à Force ou Constitution."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "lightly24",
+          "title": "Armures légères",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4"
+          ],
+          "lines": [
+            "Passif : tu maîtrises les armures légères et les boucliers. +1 à Force ou Dextérité."
           ],
           "source": "Manuel des joueurs 2024",
           "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
@@ -1290,6 +1303,30 @@
           "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
         },
         {
+          "id": "style-throw",
+          "title": "Combat avec armes de jet",
+          "type": "Style de combat",
+          "prerequisites": [
+            "Aptitude Style de combat"
+          ],
+          "lines": [
+            "+2 aux dégâts d’une arme lancée."
+          ],
+          "source": "Règles D&D 2024"
+        },
+        {
+          "id": "style-blind",
+          "title": "Combat aveugle",
+          "type": "Style de combat",
+          "prerequisites": [
+            "Aptitude Style de combat"
+          ],
+          "lines": [
+            "Vision aveugle à 3 m."
+          ],
+          "source": "Règles D&D 2024"
+        },
+        {
           "id": "dual24",
           "title": "Combat à deux armes",
           "type": "Don général",
@@ -1328,30 +1365,6 @@
           "source": "Règles D&D 2024"
         },
         {
-          "id": "style-throw",
-          "title": "Combat avec armes de jet",
-          "type": "Style de combat",
-          "prerequisites": [
-            "Aptitude Style de combat"
-          ],
-          "lines": [
-            "+2 aux dégâts d’une arme lancée."
-          ],
-          "source": "Règles D&D 2024"
-        },
-        {
-          "id": "style-blind",
-          "title": "Combat aveugle",
-          "type": "Style de combat",
-          "prerequisites": [
-            "Aptitude Style de combat"
-          ],
-          "lines": [
-            "Vision aveugle à 3 m."
-          ],
-          "source": "Règles D&D 2024"
-        },
-        {
           "id": "mounted24",
           "title": "Combattant monté",
           "type": "Don général",
@@ -1363,18 +1376,6 @@
           ],
           "source": "Manuel des joueurs 2024",
           "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
-        },
-        {
-          "id": "style-defense",
-          "title": "Défense",
-          "type": "Style de combat",
-          "prerequisites": [
-            "Aptitude Style de combat"
-          ],
-          "lines": [
-            "+1 CA lorsque tu portes une armure."
-          ],
-          "source": "Règles D&D 2024"
         },
         {
           "id": "origin-doue",
@@ -1414,6 +1415,18 @@
           ],
           "source": "Guide officiel D&D 2024",
           "sourceUrl": "https://www.dndbeyond.com/posts/1822-12-best-ranger-feats-in-the-2024-players-handbook"
+        },
+        {
+          "id": "style-defense",
+          "title": "Défense",
+          "type": "Style de combat",
+          "prerequisites": [
+            "Aptitude Style de combat"
+          ],
+          "lines": [
+            "+1 CA lorsque tu portes une armure."
+          ],
+          "source": "Règles D&D 2024"
         },
         {
           "id": "grappler",
@@ -1497,19 +1510,6 @@
           "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
         },
         {
-          "id": "24-feat-faveurdattaqueirresistible",
-          "title": "Faveur d’attaque irrésistible",
-          "type": "Faveur épique",
-          "prerequisites": [
-            "Niveau 19"
-          ],
-          "lines": [
-            "Tes attaques ignorent les résistances aux dégâts contondants, perforants et tranchants. Sur un 20 naturel à une attaque, dégâts supplémentaires égaux au score augmenté par ce don. +1 Force ou Dextérité (maximum 30)."
-          ],
-          "source": "SRD 5.2.1 / règles 2024",
-          "sourceUrl": ""
-        },
-        {
           "id": "boonskill24",
           "title": "Faveur de compétence",
           "type": "Faveur épique",
@@ -1576,6 +1576,19 @@
           "sourceUrl": ""
         },
         {
+          "id": "boonfortitude24",
+          "title": "Faveur de robustesse",
+          "type": "Faveur épique",
+          "prerequisites": [
+            "Niveau 19"
+          ],
+          "lines": [
+            "PV maximum +40. Une fois par tour, ajoute ton modificateur de Constitution aux PV récupérés. +1 à une caractéristique, maximum 30."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
           "id": "boonrecover24",
           "title": "Faveur de récupération",
           "type": "Faveur épique",
@@ -1597,19 +1610,6 @@
           ],
           "lines": [
             "Choisis deux résistances parmi acide, froid, feu, foudre, nécrotique, poison, psychique, radiant et tonnerre. Réaction : lorsque tu reçois des dégâts d’un de ces types, redirige une partie des dégâts vers une autre créature à 18 m, selon la règle. +1 à une caractéristique, maximum 30."
-          ],
-          "source": "Manuel des joueurs 2024",
-          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
-        },
-        {
-          "id": "boonfortitude24",
-          "title": "Faveur de robustesse",
-          "type": "Faveur épique",
-          "prerequisites": [
-            "Niveau 19"
-          ],
-          "lines": [
-            "PV maximum +40. Une fois par tour, ajoute ton modificateur de Constitution aux PV récupérés. +1 à une caractéristique, maximum 30."
           ],
           "source": "Manuel des joueurs 2024",
           "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
@@ -1649,6 +1649,19 @@
           ],
           "lines": [
             "Après qu’une créature visible à 18 m a réussi ou raté un test de D20, lance 2D4 et ajoute ou soustrais le total au résultat. Une fois par initiative ou repos court ou long. +1 caractéristique (maximum 30)."
+          ],
+          "source": "SRD 5.2.1 / règles 2024",
+          "sourceUrl": ""
+        },
+        {
+          "id": "24-feat-faveurdattaqueirresistible",
+          "title": "Faveur d’attaque irrésistible",
+          "type": "Faveur épique",
+          "prerequisites": [
+            "Niveau 19"
+          ],
+          "lines": [
+            "Tes attaques ignorent les résistances aux dégâts contondants, perforants et tranchants. Sur un 20 naturel à une attaque, dégâts supplémentaires égaux au score augmenté par ce don. +1 Force ou Dextérité (maximum 30)."
           ],
           "source": "SRD 5.2.1 / règles 2024",
           "sourceUrl": ""
@@ -1747,33 +1760,6 @@
           "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
         },
         {
-          "id": "weaponmaster24",
-          "title": "Maître d’armes",
-          "type": "Don général",
-          "prerequisites": [
-            "Niveau 4"
-          ],
-          "lines": [
-            "Choisis une arme courante ou de guerre que tu maîtrises ; tu peux utiliser sa propriété de maîtrise. Change ce choix après un repos long. +1 Force ou Dextérité."
-          ],
-          "source": "Manuel des joueurs 2024",
-          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
-        },
-        {
-          "id": "polearm24",
-          "title": "Maître d’armes d’hast",
-          "type": "Don général",
-          "prerequisites": [
-            "Niveau 4",
-            "Force ou Dextérité 13"
-          ],
-          "lines": [
-            "Après l’action Attaquer avec un bâton, une lance ou une arme avec Allonge et Lourde, frappe avec l’autre extrémité en action bonus (1D4 contondant). Tu peux réagir par une attaque de mêlée contre une créature qui entre dans ton allonge. +1 Force ou Dextérité."
-          ],
-          "source": "Manuel des joueurs 2024",
-          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
-        },
-        {
           "id": "greatweapon24",
           "title": "Maître des armes lourdes",
           "type": "Don général",
@@ -1825,6 +1811,33 @@
           ],
           "lines": [
             "Avec un bouclier équipé, après une touche en mêlée durant l’action Attaquer, tu peux imposer à la cible une sauvegarde de Force pour la pousser ou la mettre à terre, une fois par tour. Réaction : sur réussite d’une sauvegarde de Dextérité qui n’inflige que la moitié des dégâts, ne subis aucun dégât. +1 Force."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "weaponmaster24",
+          "title": "Maître d’armes",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4"
+          ],
+          "lines": [
+            "Choisis une arme courante ou de guerre que tu maîtrises ; tu peux utiliser sa propriété de maîtrise. Change ce choix après un repos long. +1 Force ou Dextérité."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "polearm24",
+          "title": "Maître d’armes d’hast",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4",
+            "Force ou Dextérité 13"
+          ],
+          "lines": [
+            "Après l’action Attaquer avec un bâton, une lance ou une arme avec Allonge et Lourde, frappe avec l’autre extrémité en action bonus (1D4 contondant). Tu peux réagir par une attaque de mêlée contre une créature qui entre dans ton allonge. +1 Force ou Dextérité."
           ],
           "source": "Manuel des joueurs 2024",
           "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
@@ -1910,19 +1923,6 @@
           "sourceUrl": "https://www.dndbeyond.com/posts/1822-12-best-ranger-feats-in-the-2024-players-handbook"
         },
         {
-          "id": "resilient24",
-          "title": "Résilient",
-          "type": "Don général",
-          "prerequisites": [
-            "Niveau 4"
-          ],
-          "lines": [
-            "Passif : augmente de 1 une caractéristique pour laquelle ta sauvegarde n’est pas maîtrisée, puis maîtrise cette sauvegarde. +1 à Force ou Dextérité ou Constitution ou Intelligence ou Sagesse ou Charisme."
-          ],
-          "source": "Manuel des joueurs 2024",
-          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
-        },
-        {
           "id": "origin-robuste",
           "title": "Robuste",
           "type": "Don d’origine",
@@ -1934,6 +1934,19 @@
           ],
           "source": "Origines 2024",
           "sourceUrl": ""
+        },
+        {
+          "id": "resilient24",
+          "title": "Résilient",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4"
+          ],
+          "lines": [
+            "Passif : augmente de 1 une caractéristique pour laquelle ta sauvegarde n’est pas maîtrisée, puis maîtrise cette sauvegarde. +1 à Force ou Dextérité ou Constitution ou Intelligence ou Sagesse ou Charisme."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
         },
         {
           "id": "origin-sauvageriemartiale",
@@ -1976,27 +1989,15 @@
           "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
         },
         {
-          "id": "telekinetic24",
-          "title": "Télékinésiste",
+          "id": "spellsniper24",
+          "title": "Tireur de sorts",
           "type": "Don général",
           "prerequisites": [
-            "Niveau 4"
+            "Niveau 4",
+            "Aptitude Sorts ou Magie de pacte"
           ],
           "lines": [
-            "Main du mage sans composantes verbales ni somatiques, invisible ; portée accrue de 9 m si déjà connu. Action bonus : pousse ou attire de 1,5 m une créature visible à 9 m, si elle rate sa sauvegarde de Force ou consent. +1 Intelligence, Sagesse ou Charisme."
-          ],
-          "source": "Manuel des joueurs 2024",
-          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
-        },
-        {
-          "id": "telepathic24",
-          "title": "Télépathe",
-          "type": "Don général",
-          "prerequisites": [
-            "Niveau 4"
-          ],
-          "lines": [
-            "Parole mentale à une créature visible à 18 m dans une langue qu’elle comprend ; elle ne gagne pas la capacité de répondre mentalement. Détection des pensées toujours préparée, lancement gratuit une fois par repos long. +1 Intelligence, Sagesse ou Charisme."
+            "Les jets d’attaque de sort ignorent les couverts partiels et importants, ainsi que le désavantage dû à un ennemi à 1,5 m. Si le sort demande un jet d’attaque et a une portée d’au moins 3 m, augmente sa portée de 18 m. +1 à Intelligence ou Sagesse ou Charisme."
           ],
           "source": "Manuel des joueurs 2024",
           "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
@@ -2014,20 +2015,6 @@
           ],
           "source": "Guide officiel D&D 2024",
           "sourceUrl": "https://www.dndbeyond.com/posts/1822-12-best-ranger-feats-in-the-2024-players-handbook"
-        },
-        {
-          "id": "spellsniper24",
-          "title": "Tireur de sorts",
-          "type": "Don général",
-          "prerequisites": [
-            "Niveau 4",
-            "Aptitude Sorts ou Magie de pacte"
-          ],
-          "lines": [
-            "Les jets d’attaque de sort ignorent les couverts partiels et importants, ainsi que le désavantage dû à un ennemi à 1,5 m. Si le sort demande un jet d’attaque et a une portée d’au moins 3 m, augmente sa portée de 18 m. +1 à Intelligence ou Sagesse ou Charisme."
-          ],
-          "source": "Manuel des joueurs 2024",
-          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
         },
         {
           "id": "fey24",
@@ -2064,6 +2051,32 @@
           ],
           "lines": [
             "Quand tu blesses une créature qui maintient un sort, elle a le désavantage à son jet pour garder la concentration. Une fois par repos court ou long, transforme un échec à une sauvegarde d’Intelligence, Sagesse ou Charisme en réussite. +1 Force ou Dextérité."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "telekinetic24",
+          "title": "Télékinésiste",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4"
+          ],
+          "lines": [
+            "Main du mage sans composantes verbales ni somatiques, invisible ; portée accrue de 9 m si déjà connu. Action bonus : pousse ou attire de 1,5 m une créature visible à 9 m, si elle rate sa sauvegarde de Force ou consent. +1 Intelligence, Sagesse ou Charisme."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "telepathic24",
+          "title": "Télépathe",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4"
+          ],
+          "lines": [
+            "Parole mentale à une créature visible à 18 m dans une langue qu’elle comprend ; elle ne gagne pas la capacité de répondre mentalement. Détection des pensées toujours préparée, lancement gratuit une fois par repos long. +1 Intelligence, Sagesse ou Charisme."
           ],
           "source": "Manuel des joueurs 2024",
           "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
