@@ -357,6 +357,70 @@ function campaignFamiliars(ctx){
  return directory.filter(r=>r.kind==='Familier'&&r.fdcSheetType==='familiar'&&dndSheetEdition(r)&&(campaignMatches(ctx,r)||parents.has(pair(r.ownerId,r.id))))
  .map(r=>({r,parent:parents.get(pair(r.ownerId,r.id))||''}));
 }
+// Explicit campaign-only association. Never edit the online player sheet or encounter roster.
+function familiarAssociationRows(){
+ const a=state.fdcMjFamiliarAssociations;
+ if(!Array.isArray(a))return [];
+ return a.filter(x=>x&&typeof x.campaignKey==='string'&&validId(x.ownerId)&&validId(x.id)&&validId(x.pjId)&&validId(x.characterId)&&(!x.linkId||validGeneration(x.linkId)));
+}
+function familiarTargets(ctx,r){
+ return mappings(ctx).filter(l=>l.ownerId===r.ownerId).flatMap(l=>{
+  const p=ctx.pjs.find(x=>x.id===l.pjId);
+  const remote=directory.find(d=>d.ownerId===l.ownerId&&d.id===l.id);
+  if(!p||!remote||remote.kind==='Familier'||dndSheetEdition(remote)!==dndSheetEdition(r)||!dndSheetEdition(remote))return [];
+  return [{p,l,remote}];
+ });
+}
+function familiarAssociation(ctx,r){
+ const row=familiarAssociationRows().find(x=>x.campaignKey===ctx.key&&x.ownerId===r.ownerId&&x.id===r.id);
+ return row&&familiarTargets(ctx,r).find(t=>t.p.id===row.pjId&&t.l.id===row.characterId&&(t.l.linkId||'')===(row.linkId||''))||null;
+}
+function setFamiliarAssociation(ctx,r,pjId){
+ if(current()?.key!==ctx.key||!connected())throw Error('La campagne ou la connexion a changé.');
+ const rows=familiarAssociationRows(),previous=rows.find(x=>x.campaignKey===ctx.key&&x.ownerId===r.ownerId&&x.id===r.id);
+ const next=rows.filter(x=>!(x.campaignKey===ctx.key&&x.ownerId===r.ownerId&&x.id===r.id));
+ if(pjId){
+  const t=familiarTargets(ctx,r).find(x=>x.p.id===pjId);
+  if(!t)throw Error('Ce personnage ne peut plus recevoir ce familier.');
+  const row={campaignKey:ctx.key,ownerId:r.ownerId,id:r.id,pjId:t.p.id,characterId:t.l.id,...(t.l.linkId?{linkId:t.l.linkId}:{})};
+  if(previous&&JSON.stringify(previous)===JSON.stringify(row))return false;
+  next.push(row);
+ }else if(!previous)return false;
+ const old=state.fdcMjFamiliarAssociations;
+ if(next.length)state.fdcMjFamiliarAssociations=next;else delete state.fdcMjFamiliarAssociations;
+ save();
+ try{
+  const stored=JSON.parse(localStorage.getItem('fdc-console-nuit-v12-restauree-v1')||'{}');
+  if(JSON.stringify(stored.fdcMjFamiliarAssociations||[])!==JSON.stringify(next))throw Error('Rattachement non sauvegardé.');
+ }catch(e){if(old===undefined)delete state.fdcMjFamiliarAssociations;else state.fdcMjFamiliarAssociations=old;throw e;}
+ return true;
+}
+function familiarAssociationControls(ctx,r,parent){
+ const target=familiarAssociation(ctx,r),targets=familiarTargets(ctx,r);
+ const wrap=el('div',{class:'fdc-mj-actions','data-fdc-familiar-association':r.id});
+ const label=el('label',{class:'fdc-mj-dim'},'Personnage associé (MJ)');
+ const select=el('select',{'aria-label':'Personnage associé à '+r.name});
+ select.append(el('option',{value:''},'Non associé par le MJ'));
+ for(const t of targets)select.append(el('option',{value:t.p.id},(t.p.nickname||t.p.name)+(t.p.isPNJ?' · PNJ':' · PJ')));
+ select.value=target?.p.id||'';label.append(select);wrap.append(label);
+ const saveLink=button('Valider le lien',async()=>{
+  saveLink.disabled=true;const selected=select.value,admin=owner;
+  try{
+   if(!connected()||!navigator.onLine)throw Error('Connexion requise pour vérifier les fiches.');
+   await fetchDirectory();
+   const now=current();if(!now||now.key!==ctx.key||!connected()||owner!==admin)throw Error('La campagne ou la connexion a changé.');
+   const choice=campaignFamiliars(now).find(x=>pair(x.r.ownerId,x.r.id)===pair(r.ownerId,r.id));
+   if(!choice)throw Error('Ce familier ne figure plus dans cette campagne.');
+   if(setFamiliarAssociation(now,choice.r,selected))errorText=selected?'Lien MJ enregistré. Sauvegarde la console.':'Lien MJ retiré. Sauvegarde la console.';
+   render();
+  }catch(e){setMessage(e.message);saveLink.disabled=false;}
+ },'small');
+ saveLink.disabled=!targets.length&&!target;
+ wrap.append(saveLink);
+ if(parent)wrap.append(el('small',{class:'fdc-mj-dim'},'Lien sur la fiche du joueur : '+parent+' (inchangé).'));
+ if(target)wrap.append(el('small',{class:'fdc-mj-dim'},'Lien MJ : '+(target.p.nickname||target.p.name)));
+ return wrap;
+}
 function familiarInCombat(ctx,r){return (ctx.combat.pj||[]).find(p=>p.fdcEncounterFamiliar?.ownerId===r.ownerId&&p.fdcEncounterFamiliar?.id===r.id);}
 function familiarReady(r){return Number.isInteger(r.hp)&&r.hp>=0&&Number.isInteger(r.maxHp)&&r.maxHp>=1&&r.hp<=r.maxHp&&Number.isInteger(r.ac)&&r.ac>=1;}
 function combatLocked(ctx){return !!(ctx.combat.encounterLocked||ctx.combat.current||ctx.combat.done?.length||ctx.combat.round>1||Array.isArray(ctx.combat.initiativeScores));}
@@ -366,7 +430,7 @@ function familiarProfile(r,parent){
 }
 function familiarArea(ctx){
  const box=el('section',{class:'fdc-mj-pj-row','aria-label':'Familiers'});
- box.append(el('strong',{},'Familiers'),el('small',{class:'fdc-mj-dim'},'Seuls les familiers rattachés ou inscrits dans cette campagne. Ajout local, sans modifier la fiche du joueur.'));
+ box.append(el('strong',{},'Familiers'),el('small',{class:'fdc-mj-dim'},'Seuls les familiers rattachés ou inscrits dans cette campagne. Le lien MJ est indépendant du combat et de la fiche du joueur.'));
  const choices=campaignFamiliars(ctx);if(!choices.length)box.append(el('p',{class:'fdc-mj-dim'},'Aucun familier disponible.'));
  for(const {r,parent} of choices){
   const row=el('div',{class:'fdc-mj-actions'}),added=familiarInCombat(ctx,r);row.append(el('span',{},r.name+(parent?' · '+parent:'')+' · PV '+fmt(r.hp)+'/'+fmt(r.maxHp)+' · CA '+fmt(r.ac)));
@@ -381,12 +445,12 @@ function familiarArea(ctx){
     if(!choice)throw Error('Ce familier ne figure plus dans cette campagne.');
     const existing=familiarInCombat(now,choice.r),w=now.frame.contentWindow;
     if(added){if(existing&&!w.fdcRemoveEncounterFamiliar?.(existing.id))throw Error('Retrait impossible.');}
-    else if(!existing){if(!familiarReady(choice.r)||!w.fdcAddEncounterFamiliar?.(familiarProfile(choice.r,choice.parent)))throw Error('PV ou CA manquants, ou ajout impossible.');}
+    else if(!existing){if(!familiarReady(choice.r)||!w.fdcAddEncounterFamiliar?.(familiarProfile(choice.r,familiarAssociation(now,choice.r)?.p.name||choice.parent)))throw Error('PV ou CA manquants, ou ajout impossible.');}
     errorText=added?'Familier retiré du combat.':'Familier ajouté au combat.';
     render();scheduleBadges();
    }catch(e){setMessage(e.message);action.disabled=false;}
   },'small');
-  action.disabled=combatLocked(ctx)||(!added&&!familiarReady(r));row.append(action);box.append(row);
+  action.disabled=combatLocked(ctx)||(!added&&!familiarReady(r));row.append(action);box.append(row,familiarAssociationControls(ctx,r,parent));
  }
  if(combatLocked(ctx))box.append(el('small',{class:'fdc-mj-dim'},'Termine le combat avant de modifier les participants.'));
  return box;
