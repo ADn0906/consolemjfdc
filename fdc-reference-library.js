@@ -41,8 +41,35 @@ function fdcPolishInfoTabs(tabs){tabs.classList.add('fdc-info-polished');for(con
 const FDC_REFERENCE_ICONS={"armes":"<path d=\"M7 39 38 8l5-3-3 9L10 43M11 31l9 9M6 38l4 4\"/><path d=\"M30 33 8 11 5 5l7 3 22 22m-5 7 9-9m-3 8 6 6\"/>","armures":"<path d=\"M24 5 41 11v12c0 11-7 17-17 22C14 40 7 34 7 23V11Z\"/><path d=\"M24 12v25m-10-17h20\"/>","equipement":"<rect x=\"10\" y=\"12\" width=\"28\" height=\"31\" rx=\"6\"/><path d=\"M18 12V8a6 6 0 0 1 12 0v4M10 24h28M18 24v6m12-6v6M9 35H5V19h5m29 16h4V19h-4\"/>","potions":"<path d=\"M18 5h12v8l-3 3v6c9 3 13 9 13 15 0 6-7 8-16 8S8 43 8 37c0-6 4-12 13-15v-6l-3-3Z\"/><path d=\"M15 31q9-5 18 0M18 5h12M16 13h16\"/><circle cx=\"23\" cy=\"36\" r=\"2\"/><circle cx=\"30\" cy=\"39\" r=\"1.5\"/>","magiques":"<path d=\"m24 5 5 13 14 6-14 6-5 13-5-13-14-6 14-6Z\"/><path d=\"M37 5v8m-4-4h8M9 36v8m-4-4h8\"/>","conditions":"<circle cx=\"24\" cy=\"24\" r=\"19\"/><path d=\"M24 10v17m0 8v1\"/><path d=\"M10 24h4m20 0h4\"/>","combat":"<path d=\"m24 4 19 11v19L24 45 5 34V15Z\"/><path d=\"M24 4 14 29 5 15m38 0-9 14L24 4M14 29h20L24 45Z\"/><path d=\"M5 34l9-5m29 5-9-5\"/>","dangers":"<path d=\"M24 5 46 43H2Z\"/><path d=\"M24 18v12m0 6v2\"/>","services":"<path d=\"M4 13h40v18H4zM10 13l4-7h20l4 7M7 31v7m34-7v7\"/><path d=\"M11 19h26m-26 6h12\"/><circle cx=\"8\" cy=\"41\" r=\"3\"/><circle cx=\"40\" cy=\"41\" r=\"3\"/>","tables":"<rect x=\"7\" y=\"5\" width=\"34\" height=\"38\" rx=\"3\"/><path d=\"M7 15h34M7 24h34M7 33h34M20 15v28\"/><path d=\"M14 10h20\"/>"};
 function fdcReferenceIcon(id){return '<svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(FDC_REFERENCE_ICONS[id]||FDC_REFERENCE_ICONS.tables)+'</svg>';}
 const FDC_REFERENCE_CATEGORIES=[
- ['armes','⚔','Armes'],['armures','🛡','Armures et boucliers'],['equipement','🎒','Équipement'],['potions','⚗','Potions'],['magiques','🔮','Objets magiques'],['conditions','☠','États et conditions'],['combat','🎲','Combat et jets'],['dangers','⚠','Pièges et dangers'],['services','🪙','Voyages et services'],['tables','📜','Tables aléatoires']
+ ['armes','⚔','Armes'],['armures','🛡','Armures et boucliers'],['equipement','🎒','Équipement'],['potions','⚗','Potions'],['magiques','🔮','Objets magiques'],['conditions','☠','États et conditions'],['combat','🎲','Combat et jets'],['dangers','⚠','Pièges et dangers'],['services','🪙','Voyages et services'],['tables','📜','Tables aléatoires'],['dons','✦','Dons'],['manifestations','✧','Manifestations occultes']
 ];
+let fdcFeatInvPromise;
+function fdcFeatInvData(){return fdcFeatInvPromise||(fdcFeatInvPromise=fetch('assets/feats-invocations-fr.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Références indisponibles');return r.json();}).catch(()=>{fdcFeatInvPromise=null;return null;}));}
+async function fdcDrawFeatInv(body,category,isCurrent){
+ const status=document.createElement('p');status.className='muted';status.textContent='Chargement…';body.append(status);
+ const data=await fdcFeatInvData();if(!isCurrent())return;status.remove();
+ if(!data){status.textContent='Références indisponibles. Réessaie après actualisation.';body.append(status);return;}
+ const search=document.createElement('input');search.type='search';search.placeholder=category==='dons'?'Rechercher un don…':'Rechercher une manifestation…';search.setAttribute('aria-label',search.placeholder);search.style.width='100%';
+ const counts=document.createElement('p');counts.className='muted';counts.setAttribute('role','status');
+ const container=document.createElement('div');body.append(search,counts,container);
+ let edition='2014';
+ const tabs=document.createElement('div');tabs.className='fdc-ref-head';tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Édition des règles');
+ for(const year of ['2014','2024']){const b=document.createElement('button');b.type='button';b.textContent='D&D '+year;b.setAttribute('aria-pressed',String(year===edition));b.classList.toggle('blue',year===edition);b.onclick=()=>{edition=year;for(const x of tabs.children){x.setAttribute('aria-pressed',String(x===b));x.classList.toggle('blue',x===b);}render();};tabs.append(b);}body.insertBefore(tabs,search);
+ function render(){
+  const q=norm(search.value),rows=(data.editions?.[edition]?.[category]||[]).filter(x=>!q||norm([x.title,x.type,...(x.prerequisites||[]),...(x.lines||[])].join(' ')).includes(q));
+  counts.textContent=rows.length+' résultat'+(rows.length===1?'':'s')+' · D&D '+edition;container.replaceChildren();
+  for(const item of rows){
+   const d=document.createElement('details');d.className='fdc-ref-item';d.dataset.referenceId=item.id;
+   const summary=document.createElement('summary');summary.style.cursor='pointer';summary.style.fontWeight='700';summary.textContent=item.title;const type=document.createElement('small');type.className='muted';type.style.marginLeft='8px';type.textContent=item.type;summary.append(type);d.append(summary);
+   const p=document.createElement('p');p.textContent='Prérequis : '+((item.prerequisites||[]).length?item.prerequisites.join(' · '):'Aucun prérequis particulier dans la source indexée.');d.append(p);
+   for(const line of item.lines||[]){const p=document.createElement('p');p.textContent=line;d.append(p);}
+   const src=document.createElement('details');src.className='fdc-ref-sources';const heading=document.createElement('summary');heading.textContent='Source';src.append(heading);const p2=document.createElement('p');p2.className='muted';p2.textContent=String(item.source||'Règles D&D').replace(/ · index officiel/,'');src.append(p2);if(/^https:\/\//.test(item.sourceUrl||'')){const a=document.createElement('a');a.href=item.sourceUrl;a.target='_blank';a.rel='noopener';a.textContent='Consulter la référence';src.append(a);}d.append(src);container.append(d);
+  }
+  if(!rows.length){const p=document.createElement('p');p.textContent='Aucun résultat dans cette édition.';container.append(p);}
+ }
+ search.addEventListener('input',render);render();
+ const sources=document.createElement('details');sources.className='fdc-ref-sources';const summary=document.createElement('summary');summary.textContent='Sources et périmètre';sources.append(summary);const note=document.createElement('p');note.textContent=data.notes;sources.append(note);for(const year of ['2014','2024']){const a=document.createElement('a');a.href=category==='dons'?data.sources[year]:data.sources['invocations'+year];a.target='_blank';a.rel='noopener';a.style.display='block';a.textContent='Règles officielles D&D '+year;sources.append(a);}const credit=document.createElement('p');credit.className='muted';credit.textContent='Règles D&D / Wizards of the Coast LLC ; SRD 5.1 et 5.2.1 sous licence CC BY 4.0, résumés adaptés en français ; options complémentaires selon leur source.';sources.append(credit);body.append(sources);
+}
 let fdcRefPromise;
 function fdcReferenceData(){return fdcRefPromise||(fdcRefPromise=fetch('assets/references.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({}))); }
 function appendReferences(info,tabs,docPanel,docBtn,reference){if(info.querySelector('.fdc-ref-tab'))return;
@@ -53,6 +80,7 @@ function appendReferences(info,tabs,docPanel,docBtn,reference){if(info.querySele
  const body=document.createElement('div');body.className='fdc-ref-body';panel.append(body);
  if(!category){body.classList.add('fdc-ref-grid');for(const [id,icon,label] of FDC_REFERENCE_CATEGORIES){const card=document.createElement('button');card.type='button';card.className='fdc-ref-card';const pict=document.createElement('span');pict.innerHTML=fdcReferenceIcon(id);pict.setAttribute('aria-hidden','true');const title=document.createElement('strong');title.textContent=label;card.append(pict,title);card.onclick=()=>{category=id;draw();};body.append(card);}return;}
  const title=document.createElement('h3');title.textContent=FDC_REFERENCE_CATEGORIES.find(c=>c[0]===category)[2];body.append(title);
+ if(category==='dons'||category==='manifestations'){await fdcDrawFeatInv(body,category,()=>token===request&&!panel.hidden);return;}
  const status=document.createElement('p');status.className='muted';status.textContent='Chargement…';body.append(status);const data=await fdcReferenceData();if(token!==request||panel.hidden)return;status.remove();
  const groups=new Map();for(const year of ['2014','2024'])for(const item of data.editions?.[year]?.[category]||[]){const key=norm(item.title||'Référence');if(!groups.has(key))groups.set(key,{title:item.title||'Référence',entries:[]});groups.get(key).entries.push({year,item});}
  if(!groups.size){const unavailable=document.createElement('p');unavailable.textContent='Fiche en cours de préparation.';body.append(unavailable);}

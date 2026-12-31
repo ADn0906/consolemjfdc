@@ -1,0 +1,2441 @@
+{
+  "format": "fdc-refs-dons-manifestations-v1",
+  "editions": {
+    "2014": {
+      "dons": [
+        {
+          "id": "adepte-de-la-metamagie",
+          "title": "Adepte de métamagie",
+          "type": "Don",
+          "prerequisites": [
+            "Aptitude Sorts ou Magie de pacte"
+          ],
+          "lines": [
+            "Prérequis Sorts ou Magie de pacte. Deux Métamagies et 2 points de sorcellerie réservés à celles-ci, récupérés au repos long."
+          ],
+          "source": "Tasha · avec le MJ",
+          "sourceUrl": ""
+        },
+        {
+          "id": "adepte-occulte",
+          "title": "Adepte occulte",
+          "type": "Don",
+          "prerequisites": [
+            "Aptitude Sorts ou Magie de pacte"
+          ],
+          "lines": [
+            "Prérequis Sorts ou Magie de pacte. Une manifestation occulte ; si elle a un prérequis, tu dois être occultiste et le satisfaire. INT/SAG/CHA au choix pour cette manifestation."
+          ],
+          "source": "Tasha · avec le MJ",
+          "sourceUrl": ""
+        },
+        {
+          "id": "adepte-de-l-artifice",
+          "title": "Artificier en herbe",
+          "type": "Don",
+          "prerequisites": [],
+          "lines": [
+            "Un tour de magie d’artificier et un sort d’artificier de niveau 1, utilisant INT. Le sort de niveau 1 est gratuit une fois/repos long et peut aussi coûter un emplacement. Maîtrise d’un outil d’artisan, utilisable comme focaliseur pour tes sorts utilisant INT."
+          ],
+          "source": "Tasha · avec le MJ",
+          "sourceUrl": ""
+        },
+        {
+          "id": "artilleur",
+          "title": "Artilleur",
+          "type": "Don",
+          "prerequisites": [],
+          "lines": [
+            "DEX +1 ; maîtrise des armes à feu, ignore chargement des armes à feu ; pas de désavantage à distance du seul fait d’un ennemi adjacent."
+          ],
+          "source": "Tasha · avec le MJ",
+          "sourceUrl": ""
+        },
+        {
+          "id": "broyeur",
+          "title": "Broyeur",
+          "type": "Don",
+          "prerequisites": [],
+          "lines": [
+            "FOR ou CON +1. Une touche contondante par tour : déplace une cible d’une taille supérieure maximum de 1,50 m. Critique contondant : attaques contre cette cible avec avantage jusqu’à ton prochain tour."
+          ],
+          "source": "Tasha · avec le MJ",
+          "sourceUrl": ""
+        },
+        {
+          "id": "xanathar-chanceabondante",
+          "title": "Chance abondante",
+          "type": "Don",
+          "prerequisites": [
+            "Halfelin"
+          ],
+          "lines": [
+            "Permet de faire relancer un 1 naturel à un allié proche en réaction."
+          ],
+          "source": "Xanathar · avec le MJ",
+          "sourceUrl": ""
+        },
+        {
+          "id": "chef-cuisinier",
+          "title": "Chef cuisinier",
+          "type": "Don",
+          "prerequisites": [],
+          "lines": [
+            "CON ou SAG +1, outils de cuisinier. Repos court : 1D8 PV supplémentaires à BM+4 convives qui dépensent un dé de vie ; 1 h de cuisine ou repos long : BM friandises, action bonus pour BM PV temporaires, valables 8 h."
+          ],
+          "source": "Tasha · avec le MJ",
+          "sourceUrl": ""
+        },
+        {
+          "id": "initie-au-combat",
+          "title": "Combattant de talent",
+          "type": "Don",
+          "prerequisites": [
+            "Maîtrise d’une arme de guerre"
+          ],
+          "lines": [
+            "Prérequis maîtrise d’une arme de guerre. Un style de combat de guerrier, différent de ceux déjà connus."
+          ],
+          "source": "Tasha · avec le MJ",
+          "sourceUrl": ""
+        },
+        {
+          "id": "xanathar-constitutioninfernale",
+          "title": "Constitution infernale",
+          "type": "Don",
+          "prerequisites": [
+            "Tieffelin"
+          ],
+          "lines": [
+            "Résistance au froid et au poison, meilleure sauvegarde contre le poison. · +1 caractéristique au choix autorisé."
+          ],
+          "source": "Xanathar · avec le MJ",
+          "sourceUrl": ""
+        },
+        {
+          "id": "xanathar-cuirdedragon",
+          "title": "Cuir de dragon",
+          "type": "Don",
+          "prerequisites": [
+            "Sangdragon"
+          ],
+          "lines": [
+            "Écailles protectrices et griffes rétractiles naturelles. · +1 caractéristique au choix autorisé."
+          ],
+          "source": "Xanathar · avec le MJ",
+          "sourceUrl": ""
+        },
+        {
+          "id": "xanathar-deuxiemechance",
+          "title": "Deuxième chance",
+          "type": "Don",
+          "prerequisites": [
+            "Halfelin"
+          ],
+          "lines": [
+            "Une réaction permet d’obliger un adversaire à relancer une attaque réussie. · +1 caractéristique au choix autorisé."
+          ],
+          "source": "Xanathar · avec le MJ",
+          "sourceUrl": ""
+        },
+        {
+          "id": "xanathar-effacement",
+          "title": "Effacement",
+          "type": "Don",
+          "prerequisites": [
+            "Gnome"
+          ],
+          "lines": [
+            "Réaction d’invisibilité temporaire après avoir subi des dégâts. · +1 caractéristique au choix autorisé."
+          ],
+          "source": "Xanathar · avec le MJ",
+          "sourceUrl": ""
+        },
+        {
+          "id": "grappler",
+          "title": "Empoigneur",
+          "type": "Don",
+          "prerequisites": [
+            "Force 13"
+          ],
+          "lines": [
+            "Avantage contre la cible agrippée; immobilisation par une action supplémentaire."
+          ],
+          "source": "SRD 5.1 / règles 2014",
+          "sourceUrl": ""
+        },
+        {
+          "id": "empoisonneur",
+          "title": "Empoisonneur",
+          "type": "Don",
+          "prerequisites": [],
+          "lines": [
+            "Maîtrise kit d’empoisonneur ; ignore résistance poison. 50 PO et 1 h : BM doses, application en action bonus ; JS CON DD14 ou 2D8 poison et empoisonné jusqu’à fin de ton prochain tour."
+          ],
+          "source": "Tasha · avec le MJ",
+          "sourceUrl": ""
+        },
+        {
+          "id": "expert-en-competences",
+          "title": "Expert",
+          "type": "Don",
+          "prerequisites": [],
+          "lines": [
+            "Une caractéristique +1, une compétence maîtrisée et expertise dans une compétence maîtrisée."
+          ],
+          "source": "Tasha · avec le MJ",
+          "sourceUrl": ""
+        },
+        {
+          "id": "touche-par-les-ombres",
+          "title": "Faveur de l’ombre",
+          "type": "Don",
+          "prerequisites": [],
+          "lines": [
+            "INT, SAG ou CHA +1 ; Invisibilité et un sort de niveau 1 illusion/nécromancie ; chacun gratuit une fois/repos long, et lançable avec des emplacements."
+          ],
+          "source": "Tasha · avec le MJ",
+          "sourceUrl": ""
+        },
+        {
+          "id": "touche-par-les-fees",
+          "title": "Faveur des fées",
+          "type": "Don",
+          "prerequisites": [],
+          "lines": [
+            "INT, SAG ou CHA +1 ; Foulée brumeuse et un sort de niveau 1 divination/enchantement ; chacun gratuit une fois/repos long, et lançable avec des emplacements."
+          ],
+          "source": "Tasha · avec le MJ",
+          "sourceUrl": ""
+        },
+        {
+          "id": "xanathar-flammesdephlegethos",
+          "title": "Flammes de phlégethos",
+          "type": "Don",
+          "prerequisites": [
+            "Tieffelin"
+          ],
+          "lines": [
+            "Renforce les dégâts de feu et crée un halo de flammes. · +1 caractéristique au choix autorisé."
+          ],
+          "source": "Xanathar · avec le MJ",
+          "sourceUrl": ""
+        },
+        {
+          "id": "xanathar-fureurorc",
+          "title": "Fureur orc",
+          "type": "Don",
+          "prerequisites": [
+            "Demi-ore"
+          ],
+          "lines": [
+            "Dégâts d’arme renforcés et riposte après Acharnement. · +1 caractéristique au choix autorisé."
+          ],
+          "source": "Xanathar · avec le MJ",
+          "sourceUrl": ""
+        },
+        {
+          "id": "xanathar-hautemagiedrow",
+          "title": "Haute magie drow",
+          "type": "Don",
+          "prerequisites": [
+            "Elfe (drow)"
+          ],
+          "lines": [
+            "Détection de la magie à volonté; lévitation et dissipation de la magie."
+          ],
+          "source": "Xanathar · avec le MJ",
+          "sourceUrl": ""
+        },
+        {
+          "id": "legacy-magic-initiate",
+          "title": "Initié à la magie",
+          "type": "Don",
+          "prerequisites": [],
+          "lines": [
+            "Choisis barde, clerc, druide, ensorceleur, occultiste ou magicien : deux tours et un sort de niveau 1 de cette liste. Le sort de niveau 1 peut être lancé une fois par repos long ; caractéristique d’incantation de la classe choisie."
+          ],
+          "source": "Règles 2014",
+          "sourceUrl": ""
+        },
+        {
+          "id": "xanathar-magiedeselfessylvestres",
+          "title": "Magie des elfes sylvestres",
+          "type": "Don",
+          "prerequisites": [
+            "Elfe (elfe sylvestre)"
+          ],
+          "lines": [
+            "Un tour de druide, grande foulée et passage sans trace."
+          ],
+          "source": "Xanathar · avec le MJ",
+          "sourceUrl": ""
+        },
+        {
+          "id": "perforateur",
+          "title": "Perforateur",
+          "type": "Don",
+          "prerequisites": [],
+          "lines": [
+            "FOR ou DEX +1. Une fois/tour sur dégâts perforants, relance un dé de dégâts ; critique perforant : un dé supplémentaire de l’arme."
+          ],
+          "source": "Tasha · avec le MJ",
+          "sourceUrl": ""
+        },
+        {
+          "id": "xanathar-peurdudragon",
+          "title": "Peur du dragon",
+          "type": "Don",
+          "prerequisites": [
+            "Sangdragon"
+          ],
+          "lines": [
+            "Transforme le souffle draconique en rugissement terrifiant. · +1 caractéristique au choix autorisé."
+          ],
+          "source": "Xanathar · avec le MJ",
+          "sourceUrl": ""
+        },
+        {
+          "id": "xanathar-precisionelfe",
+          "title": "Précision elfe",
+          "type": "Don",
+          "prerequisites": [
+            "Elfe ou demi-elfe"
+          ],
+          "lines": [
+            "Relance d’un dé lors d’une attaque avec avantage utilisant DEX, INT, SAG ou CHA. · +1 caractéristique au choix autorisé."
+          ],
+          "source": "Xanathar · avec le MJ",
+          "sourceUrl": ""
+        },
+        {
+          "id": "xanathar-prodige",
+          "title": "Prodige",
+          "type": "Don",
+          "prerequisites": [
+            "Demi-elfe, demi-ore ou humain"
+          ],
+          "lines": [
+            "Maîtrise d’une compétence et d’un outil, langue supplémentaire et expertise."
+          ],
+          "source": "Xanathar · avec le MJ",
+          "sourceUrl": ""
+        },
+        {
+          "id": "legacy-tough",
+          "title": "Robuste",
+          "type": "Don",
+          "prerequisites": [],
+          "lines": [
+            "2 PV maximum supplémentaires par niveau."
+          ],
+          "source": "Don 2014 · avec le MJ",
+          "sourceUrl": ""
+        },
+        {
+          "id": "telekinesiste",
+          "title": "Télékinésiste",
+          "type": "Don",
+          "prerequisites": [],
+          "lines": [
+            "INT, SAG ou CHA +1 ; Main du mage invisible sans V/S, portée +9 m si déjà connu. Action bonus : cible visible à 9 m, JS FOR ou déplacée de 1,50 m vers toi ou loin de toi ; consentant peut rater volontairement."
+          ],
+          "source": "Tasha · avec le MJ",
+          "sourceUrl": ""
+        },
+        {
+          "id": "telepathe",
+          "title": "Télépathe",
+          "type": "Don",
+          "prerequisites": [],
+          "lines": [
+            "INT, SAG ou CHA +1 ; parole télépathique à 18 m dans une langue connue de la cible. Détection des pensées sans composantes/emplacement une fois/repos long, et lançable avec des emplacements."
+          ],
+          "source": "Tasha · avec le MJ",
+          "sourceUrl": ""
+        },
+        {
+          "id": "xanathar-teleportationfeerique",
+          "title": "Téléportation féerique",
+          "type": "Don",
+          "prerequisites": [
+            "Elfe (haut-elfe)"
+          ],
+          "lines": [
+            "Langue sylvestre et foulée brumeuse utilisable gratuitement une fois par repos. · +1 caractéristique au choix autorisé."
+          ],
+          "source": "Xanathar · avec le MJ",
+          "sourceUrl": ""
+        },
+        {
+          "id": "tailladeur",
+          "title": "Trancheur",
+          "type": "Don",
+          "prerequisites": [],
+          "lines": [
+            "FOR ou DEX +1. Une touche tranchante par tour : vitesse de la cible −3 m jusqu’à ton prochain tour. Critique tranchant : attaques de la cible désavantagées jusque-là."
+          ],
+          "source": "Tasha · avec le MJ",
+          "sourceUrl": ""
+        },
+        {
+          "id": "xanathar-trapumaisagile",
+          "title": "Trapu mais agile",
+          "type": "Don",
+          "prerequisites": [
+            "Nain ou race de Petite taille"
+          ],
+          "lines": [
+            "Meilleur déplacement, maîtrise d’acrobaties ou athlétisme et échappée aux étreintes. · +1 caractéristique au choix autorisé."
+          ],
+          "source": "Xanathar · avec le MJ",
+          "sourceUrl": ""
+        },
+        {
+          "id": "legacy-alert",
+          "title": "Vigilant",
+          "type": "Don",
+          "prerequisites": [],
+          "lines": [
+            "+5 à l’initiative. Tu ne peux pas être surpris tant que tu es conscient ; les créatures que tu ne vois pas n’obtiennent pas l’avantage aux attaques contre toi du seul fait de ne pas être vues."
+          ],
+          "source": "Don 2014 · avec le MJ",
+          "sourceUrl": ""
+        },
+        {
+          "id": "xanathar-vigueurnaine",
+          "title": "Vigueur naine",
+          "type": "Don",
+          "prerequisites": [
+            "Nain"
+          ],
+          "lines": [
+            "Dé de vie dépensable pour se soigner pendant l’action Esquiver. · +1 caractéristique au choix autorisé."
+          ],
+          "source": "Xanathar · avec le MJ",
+          "sourceUrl": ""
+        }
+      ],
+      "manifestations": [
+        {
+          "id": "xanathar-armedepacteamelioree",
+          "title": "Arme de pacte améliorée",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 2",
+            "Pacte de la lame"
+          ],
+          "lines": [
+            "Ton arme de pacte sert de focaliseur ; +1 aux jets d’attaque et dégâts sauf si l’arme possède déjà ce type de bonus. Tu peux aussi invoquer un arc court, arc long, arbalète légère ou lourde."
+          ],
+          "source": "Xanathar · 2014"
+        },
+        {
+          "id": "armor",
+          "title": "Armure d’ombres",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 2",
+            "Alternative : don Adepte occulte si ses conditions sont remplies"
+          ],
+          "lines": [
+            "Armure du mage sur soi, à volonté."
+          ],
+          "source": "Règles D&D 2014"
+        },
+        {
+          "id": "xanathar-aspectdelalune",
+          "title": "Aspect de la lune",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 2",
+            "Pacte du grimoire"
+          ],
+          "lines": [
+            "Tu n’as plus besoin de dormir et ne peux pas être endormi. Pendant les 8 heures de repos long, tu peux effectuer des activités légères."
+          ],
+          "source": "Xanathar · 2014"
+        },
+        {
+          "id": "xanathar-attaqueocculte",
+          "title": "Attaque occulte",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 5",
+            "Pacte de la lame"
+          ],
+          "lines": [
+            "Une fois par tour, lorsque ton arme de pacte touche, dépense un emplacement de pacte : 1D8 + 1D8 par niveau de l’emplacement, dégâts de force ; renverse une cible de taille Très Grande ou inférieure."
+          ],
+          "source": "Xanathar · 2014"
+        },
+        {
+          "id": "slow",
+          "title": "Avachissement",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 5"
+          ],
+          "lines": [
+            "Lenteur, 1/repos long via emplacement."
+          ],
+          "source": "Règles D&D 2014"
+        },
+        {
+          "id": "life",
+          "title": "Buveuse de vie",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 12",
+            "Pacte de la lame"
+          ],
+          "lines": [
+            "Ajoute le Charisme aux dégâts nécrotiques de l’arme du pacte (minimum 1)."
+          ],
+          "source": "Règles D&D 2014"
+        },
+        {
+          "id": "carceri",
+          "title": "Chaînes des Carcères",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 15",
+            "Pacte de la chaîne"
+          ],
+          "lines": [
+            "Immobilisation de monstre sur céleste, fiélon ou élémentaire, sans emplacement, 1/repos long par cible."
+          ],
+          "source": "Règles D&D 2014"
+        },
+        {
+          "id": "agonizing",
+          "title": "Décharge déchirante",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 2",
+            "Décharge occulte connue"
+          ],
+          "lines": [
+            "Ajoute le Charisme aux dégâts de Décharge occulte."
+          ],
+          "source": "Règles D&D 2014"
+        },
+        {
+          "id": "repelling",
+          "title": "Décharge répulsive",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 2",
+            "Décharge occulte connue"
+          ],
+          "lines": [
+            "Repousse la cible de Décharge occulte de 3 m."
+          ],
+          "source": "Règles D&D 2014"
+        },
+        {
+          "id": "xanathar-dondesimmortels",
+          "title": "Don des immortels",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 2",
+            "Pacte de la chaîne"
+          ],
+          "lines": [
+            "Si tu récupères des PV et que ton familier est à 30 m ou moins, les dés de soins te concernant donnent leur maximum."
+          ],
+          "source": "Xanathar · 2014"
+        },
+        {
+          "id": "xanathar-dondesprofondeurs",
+          "title": "Don des profondeurs",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 5"
+          ],
+          "lines": [
+            "Respire sous l’eau, nage aussi vite que tu marches; Respiration aquatique sans emplacement une fois par repos long."
+          ],
+          "source": "Xanathar · 2014"
+        },
+        {
+          "id": "manifestation-occulte-engagement-du-maitre-des-chaines",
+          "title": "Engagement du maître des chaînes",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 3",
+            "Pacte de la chaîne"
+          ],
+          "lines": [
+            "Familier : vol ou nage 12 m ; commande Attaquer en action bonus ; attaques magiques, ton DD pour ses sauvegardes ; réaction pour lui donner résistance à des dégâts."
+          ],
+          "source": "Tasha · 2014"
+        },
+        {
+          "id": "manifestation-occulte-esprit-occulte",
+          "title": "Esprit occulte",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 2",
+            "Alternative : don Adepte occulte si ses conditions sont remplies"
+          ],
+          "lines": [
+            "Avantage aux sauvegardes de Constitution pour maintenir la concentration."
+          ],
+          "source": "Tasha · 2014"
+        },
+        {
+          "id": "xanathar-etreintedehadar",
+          "title": "Étreinte de hadar",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 2",
+            "Décharge occulte connue"
+          ],
+          "lines": [
+            "Une fois par tour, une touche de Décharge occulte peut rapprocher une cible de 3 m en ligne droite."
+          ],
+          "source": "Xanathar · 2014"
+        },
+        {
+          "id": "xanathar-fuitedelescamoteur",
+          "title": "Fuite de l'escamoteur",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 7"
+          ],
+          "lines": [
+            "Liberté de mouvement sur toi sans emplacement, une fois par repos long."
+          ],
+          "source": "Xanathar · 2014"
+        },
+        {
+          "id": "thirst",
+          "title": "Lame assoiffée",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 5",
+            "Pacte de la lame"
+          ],
+          "lines": [
+            "Deux attaques par action Attaquer avec l’arme du pacte."
+          ],
+          "source": "Règles D&D 2014"
+        },
+        {
+          "id": "xanathar-lancedelethargie",
+          "title": "Lance de léthargie",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 2",
+            "Décharge occulte connue"
+          ],
+          "lines": [
+            "Une fois par tour, une touche de Décharge occulte réduit la vitesse de la cible de 3 m jusqu’à la fin de ton prochain tour."
+          ],
+          "source": "Xanathar · 2014"
+        },
+        {
+          "id": "spear",
+          "title": "Lance occulte",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 2",
+            "Décharge occulte connue"
+          ],
+          "lines": [
+            "Portée de Décharge occulte : 90 m."
+          ],
+          "source": "Règles D&D 2014"
+        },
+        {
+          "id": "beast",
+          "title": "Langage animal",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 2",
+            "Alternative : don Adepte occulte si ses conditions sont remplies"
+          ],
+          "lines": [
+            "Communication avec les animaux à volonté."
+          ],
+          "source": "Règles D&D 2014"
+        },
+        {
+          "id": "manifestation-occulte-lien-du-talisman",
+          "title": "Lien du talisman",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 12",
+            "Pacte du talisman"
+          ],
+          "lines": [
+            "Action : toi et le porteur du talisman pouvez vous téléporter l’un près de l’autre sur le même plan. BM utilisations/repos long."
+          ],
+          "source": "Tasha · 2014"
+        },
+        {
+          "id": "book",
+          "title": "Livre des secrets anciens",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 2",
+            "Pacte du grimoire"
+          ],
+          "lines": [
+            "Deux rituels du niveau 1 parmi toutes classes ; hors quota."
+          ],
+          "source": "Règles D&D 2014"
+        },
+        {
+          "id": "forms",
+          "title": "Maître des formes",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 15"
+          ],
+          "lines": [
+            "Modification d’apparence à volonté."
+          ],
+          "source": "Règles D&D 2014"
+        },
+        {
+          "id": "shadows",
+          "title": "Maître des ombres",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 5"
+          ],
+          "lines": [
+            "Invisibilité en faible lumière ou ténèbres jusqu’à mouvement, action ou réaction."
+          ],
+          "source": "Règles D&D 2014"
+        },
+        {
+          "id": "xanathar-maleficeaccablant",
+          "title": "Maléfice accablant",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 5",
+            "Maléfice ou aptitude de malédiction"
+          ],
+          "lines": [
+            "Action bonus : inflige des dégâts psychiques égaux à ton modificateur de Charisme (minimum 1) à une cible maudite visible à 9 m et aux créatures de ton choix autour d’elle (1,5 m). Repos court ou long."
+          ],
+          "source": "Xanathar · 2014"
+        },
+        {
+          "id": "xanathar-maleficeimplacable",
+          "title": "Maléfice implacable",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 7",
+            "Maléfice ou aptitude de malédiction"
+          ],
+          "lines": [
+            "Action bonus : téléporte-toi près de la cible de ta malédiction visible à 9 m, dans un espace libre à 1,5 m d’elle."
+          ],
+          "source": "Xanathar · 2014"
+        },
+        {
+          "id": "mask",
+          "title": "Mille visages",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 2",
+            "Alternative : don Adepte occulte si ses conditions sont remplies"
+          ],
+          "lines": [
+            "Déguisement à volonté."
+          ],
+          "source": "Règles D&D 2014"
+        },
+        {
+          "id": "word",
+          "title": "Mot d’effroi",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 7"
+          ],
+          "lines": [
+            "Confusion 1/repos long via emplacement."
+          ],
+          "source": "Règles D&D 2014"
+        },
+        {
+          "id": "grave",
+          "title": "Murmures de la tombe",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 9"
+          ],
+          "lines": [
+            "Communication avec les morts à volonté."
+          ],
+          "source": "Règles D&D 2014"
+        },
+        {
+          "id": "whispers",
+          "title": "Murmures impérieux",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 7"
+          ],
+          "lines": [
+            "Compulsion 1/repos long via emplacement."
+          ],
+          "source": "Règles D&D 2014"
+        },
+        {
+          "id": "runes",
+          "title": "Œil du gardien des runes",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 2",
+            "Alternative : don Adepte occulte si ses conditions sont remplies"
+          ],
+          "lines": [
+            "Lire toute écriture."
+          ],
+          "source": "Règles D&D 2014"
+        },
+        {
+          "id": "air",
+          "title": "Pas aérien",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 9"
+          ],
+          "lines": [
+            "Lévitation personnelle à volonté."
+          ],
+          "source": "Règles D&D 2014"
+        },
+        {
+          "id": "gaze",
+          "title": "Perception transférée",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 2",
+            "Alternative : don Adepte occulte si ses conditions sont remplies"
+          ],
+          "lines": [
+            "Action pour percevoir via les sens d’un humanoïde."
+          ],
+          "source": "Règles D&D 2014"
+        },
+        {
+          "id": "presence",
+          "title": "Présence captivante",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 2",
+            "Alternative : don Adepte occulte si ses conditions sont remplies"
+          ],
+          "lines": [
+            "Maîtrise de Persuasion et Tromperie."
+          ],
+          "source": "Règles D&D 2014"
+        },
+        {
+          "id": "manifestation-occulte-present-des-sauveurs",
+          "title": "Présent des sauveurs",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 9",
+            "Pacte du grimoire"
+          ],
+          "lines": [
+            "Page du grimoire, BM noms : une créature inscrite tombant à 0 PV sans mort immédiate reste à 1 PV ; un sauvetage total/repos long."
+          ],
+          "source": "Tasha · 2014"
+        },
+        {
+          "id": "manifestation-occulte-protection-du-talisman",
+          "title": "Protection du talisman",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 7",
+            "Pacte du talisman"
+          ],
+          "lines": [
+            "Le porteur ajoute 1D4 à une sauvegarde ratée, BM fois/repos long."
+          ],
+          "source": "Tasha · 2014"
+        },
+        {
+          "id": "xanathar-regardfantomatique",
+          "title": "Regard fantomatique",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 7"
+          ],
+          "lines": [
+            "Action : voir à travers les objets solides dans un rayon de 9 m pendant 1 minute (concentration). Repos court ou long."
+          ],
+          "source": "Xanathar · 2014"
+        },
+        {
+          "id": "manifestation-occulte-reprimande-du-talisman",
+          "title": "Réprimande du talisman",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 2",
+            "Pacte du talisman"
+          ],
+          "lines": [
+            "Réaction après attaque touchant le porteur, assaillant visible à 9 m : BM psychiques et recul 3 m."
+          ],
+          "source": "Tasha · 2014"
+        },
+        {
+          "id": "realms",
+          "title": "Royaumes lointains",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 15"
+          ],
+          "lines": [
+            "Œil du mage à volonté."
+          ],
+          "source": "Règles D&D 2014"
+        },
+        {
+          "id": "jump",
+          "title": "Saut d’outre-monde",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 9"
+          ],
+          "lines": [
+            "Saut personnel à volonté."
+          ],
+          "source": "Règles D&D 2014"
+        },
+        {
+          "id": "chaos",
+          "title": "Sbires du chaos",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 9"
+          ],
+          "lines": [
+            "Invocation d’élémentaire 1/repos long via emplacement."
+          ],
+          "source": "Règles D&D 2014"
+        },
+        {
+          "id": "manifestation-occulte-scribe-des-horizons",
+          "title": "Scribe des horizons",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 5",
+            "Pacte du grimoire"
+          ],
+          "lines": [
+            "Page avec BM noms : Communication à distance sans emplacement vers un nom inscrit, en écrivant le message."
+          ],
+          "source": "Tasha · 2014"
+        },
+        {
+          "id": "sculpt",
+          "title": "Sculpteur de chair",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 7"
+          ],
+          "lines": [
+            "Métamorphose 1/repos long via emplacement."
+          ],
+          "source": "Règles D&D 2014"
+        },
+        {
+          "id": "manifestation-occulte-servitude-de-la-tombe",
+          "title": "Servitude de la tombe",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 5"
+          ],
+          "lines": [
+            "Animation des morts sans emplacement une fois/repos long."
+          ],
+          "source": "Tasha · 2014"
+        },
+        {
+          "id": "omen",
+          "title": "Sombre présage",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 5"
+          ],
+          "lines": [
+            "Malédiction 1/repos long via emplacement."
+          ],
+          "source": "Règles D&D 2014"
+        },
+        {
+          "id": "xanathar-tombedelevistus",
+          "title": "Tombe de levistus",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 5"
+          ],
+          "lines": [
+            "Réaction aux dégâts : glace protectrice, 10 PV temporaires par niveau d’occultiste absorbant notamment les dégâts déclencheurs. Vulnérabilité au feu, vitesse 0 et neutralisé jusqu’à la fin du prochain tour. Repos court ou long."
+          ],
+          "source": "Xanathar · 2014"
+        },
+        {
+          "id": "vigor",
+          "title": "Vigueur fiélonne",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 2",
+            "Alternative : don Adepte occulte si ses conditions sont remplies"
+          ],
+          "lines": [
+            "Simulacre de vie personnel à volonté."
+          ],
+          "source": "Règles D&D 2014"
+        },
+        {
+          "id": "devil",
+          "title": "Vision du diable",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 2",
+            "Alternative : don Adepte occulte si ses conditions sont remplies"
+          ],
+          "lines": [
+            "Vision jusqu’à 36 m dans les ténèbres magiques et ordinaires."
+          ],
+          "source": "Règles D&D 2014"
+        },
+        {
+          "id": "sight",
+          "title": "Vision occulte",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 2",
+            "Alternative : don Adepte occulte si ses conditions sont remplies"
+          ],
+          "lines": [
+            "Détection de la magie à volonté."
+          ],
+          "source": "Règles D&D 2014"
+        },
+        {
+          "id": "witch",
+          "title": "Vision sorcière",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 15"
+          ],
+          "lines": [
+            "Vraie forme des créatures à 9 m en vue."
+          ],
+          "source": "Règles D&D 2014"
+        },
+        {
+          "id": "mist",
+          "title": "Visions embrumées",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 2",
+            "Alternative : don Adepte occulte si ses conditions sont remplies"
+          ],
+          "lines": [
+            "Image silencieuse à volonté."
+          ],
+          "source": "Règles D&D 2014"
+        },
+        {
+          "id": "xanathar-voiledombres",
+          "title": "Voile d'ombres",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 15"
+          ],
+          "lines": [
+            "Invisibilité à volonté sans emplacement."
+          ],
+          "source": "Xanathar · 2014"
+        },
+        {
+          "id": "xanathar-voiledemouches",
+          "title": "Voile de mouches",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 5"
+          ],
+          "lines": [
+            "Action bonus : aura de mouches à 1,5 m, dégâts de poison égaux au Charisme aux créatures commençant leur tour dans l’aura ; avantage en Intimidation, désavantage aux autres tests de Charisme. Repos court ou long."
+          ],
+          "source": "Xanathar · 2014"
+        },
+        {
+          "id": "voice",
+          "title": "Voix du maître des chaînes",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 2",
+            "Pacte de la chaîne"
+          ],
+          "lines": [
+            "Télépathie et sens du familier sur le même plan."
+          ],
+          "source": "Règles D&D 2014"
+        },
+        {
+          "id": "fates",
+          "title": "Voleur des cinq destinées",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 2",
+            "Alternative : don Adepte occulte si ses conditions sont remplies"
+          ],
+          "lines": [
+            "Imprécation 1/repos long via emplacement."
+          ],
+          "source": "Règles D&D 2014"
+        }
+      ]
+    },
+    "2024": {
+      "dons": [
+        {
+          "id": "actor24",
+          "title": "Acteur",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4",
+            "Charisme 13"
+          ],
+          "lines": [
+            "Imitation : imite une voix ou un son entendu pendant au moins une minute ; une créature peut le déceler par un test de Sagesse (Intuition). En te faisant passer pour quelqu’un, avantage aux tests de Charisme (Tromperie ou Représentation). +1 Charisme."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "elemental24",
+          "title": "Adepte élémentaire",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4",
+            "Aptitude Sorts ou Magie de pacte"
+          ],
+          "lines": [
+            "Choisis acide, froid, feu, foudre ou tonnerre : tes sorts ignorent la résistance à ce type et leurs dés de dégâts montrant 1 sont considérés comme 2. Don répétable pour un autre type. +1 Intelligence, Sagesse ou Charisme."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "style-archery",
+          "title": "Archerie",
+          "type": "Style de combat",
+          "prerequisites": [
+            "Aptitude Style de combat"
+          ],
+          "lines": [
+            "+2 aux attaques avec armes à distance."
+          ],
+          "source": "Règles D&D 2024"
+        },
+        {
+          "id": "style-great",
+          "title": "Armes à deux mains",
+          "type": "Style de combat",
+          "prerequisites": [
+            "Aptitude Style de combat"
+          ],
+          "lines": [
+            "Pour les dés de dégâts d’une arme de mêlée tenue à deux mains, les 1 et 2 comptent comme des 3."
+          ],
+          "source": "Règles D&D 2024"
+        },
+        {
+          "id": "moderately24",
+          "title": "Armures intermédiaires",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4",
+            "Formation aux armures légères"
+          ],
+          "lines": [
+            "Passif : tu maîtrises les armures intermédiaires. +1 à Force ou Dextérité."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "lightly24",
+          "title": "Armures légères",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4"
+          ],
+          "lines": [
+            "Passif : tu maîtrises les armures légères et les boucliers. +1 à Force ou Dextérité."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "heavily24",
+          "title": "Armures lourdes",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4",
+            "Formation aux armures intermédiaires"
+          ],
+          "lines": [
+            "Passif : tu maîtrises les armures lourdes. Le bonus de caractéristique se choisit séparément. +1 à Force ou Constitution."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "origin-artisan",
+          "title": "Artisan",
+          "type": "Don d’origine",
+          "prerequisites": [
+            "Aucun niveau minimum spécifique"
+          ],
+          "lines": [
+            "Maîtrise de trois outils d’artisan au choix ; 20 % de réduction lors de l’achat d’objets non magiques. À la fin du repos long, fabrique un objet admissible si tu possèdes les outils et leur maîtrise ; l’objet dure jusqu’au prochain repos long."
+          ],
+          "source": "Origines 2024",
+          "sourceUrl": ""
+        },
+        {
+          "id": "athlete24",
+          "title": "Athlète",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4",
+            "Force ou Dextérité 13"
+          ],
+          "lines": [
+            "Vitesse d’escalade égale à la vitesse de déplacement ; se relever du sol coûte seulement 1,5 m. Un élan de 1,5 m suffit pour les sauts courants. +1 Force ou Dextérité."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "origin-bagarreurdetaverne",
+          "title": "Bagarreur de taverne",
+          "type": "Don d’origine",
+          "prerequisites": [
+            "Aucun niveau minimum spécifique"
+          ],
+          "lines": [
+            "Tes attaques à mains nues peuvent infliger 1D4 + Force ; relance une fois les 1 sur leurs dés de dégâts. Maîtrise des armes improvisées. Une fois par tour pendant l’action Attaquer, une touche à mains nues peut aussi repousser la cible de 1,5 m."
+          ],
+          "source": "Origines 2024",
+          "sourceUrl": ""
+        },
+        {
+          "id": "crusher24",
+          "title": "Broyeur",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4"
+          ],
+          "lines": [
+            "Une fois par tour, une attaque contondante peut déplacer la cible de 1,50 m vers un espace libre si elle ne dépasse pas ta taille de plus d’une catégorie. Sur un critique contondant, avantage aux attaques contre elle jusqu’au début de ton prochain tour. +1 à Force ou Constitution."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "origin-chanceux",
+          "title": "Chanceux",
+          "type": "Don d’origine",
+          "prerequisites": [
+            "Aucun niveau minimum spécifique"
+          ],
+          "lines": [
+            "Points de chance égaux au bonus de maîtrise. Dépense 1 point pour obtenir l’avantage à un jet de d20 ou imposer le désavantage à une attaque dirigée contre toi. Tous les points reviennent après un repos long."
+          ],
+          "source": "Origines 2024",
+          "sourceUrl": ""
+        },
+        {
+          "id": "charger24",
+          "title": "Chargeur",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4",
+            "Force ou Dextérité 13"
+          ],
+          "lines": [
+            "Quand tu utilises Foncer, vitesse +3 m. Une fois par tour, si tu parcours au moins 3 m en ligne droite vers une cible avant une touche en mêlée, ajoute 1D8 dégâts ou repousse-la de 3 m si sa taille le permet. +1 Force ou Dextérité."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "chef24",
+          "title": "Chef cuisinier",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4"
+          ],
+          "lines": [
+            "Maîtrise des outils de cuisinier. Repos court : repas pour 4 + bonus de maîtrise créatures, chacune récupère 1D8 PV de plus si elle dépense un dé de vie. En 1 h ou au repos long, prépare un nombre de friandises égal au bonus de maîtrise, chacune donnant autant de PV temporaires en action bonus. +1 Constitution ou Sagesse."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "dual24",
+          "title": "Combat à deux armes",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4",
+            "Force ou Dextérité 13"
+          ],
+          "lines": [
+            "Lorsque tu attaques avec une arme Légère, tu peux utiliser une action bonus pour attaquer avec une autre arme de mêlée, sans propriété À deux mains. Tu peux dégainer ou rengainer deux armes lorsqu’une seule serait normalement permise. +1 Force ou Dextérité."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "style-two",
+          "title": "Combat à deux armes",
+          "type": "Style de combat",
+          "prerequisites": [
+            "Aptitude Style de combat"
+          ],
+          "lines": [
+            "Ajoute le modificateur de caractéristique aux dégâts de l’attaque supplémentaire liée au combat à deux armes."
+          ],
+          "source": "Règles D&D 2024"
+        },
+        {
+          "id": "style-unarmed",
+          "title": "Combat à mains nues",
+          "type": "Style de combat",
+          "prerequisites": [
+            "Aptitude Style de combat"
+          ],
+          "lines": [
+            "Attaques à mains nues : 1D6 + Force, ou 1D8 + Force si tu ne tiens ni arme ni bouclier. Au début de ton tour, inflige 1D4 contondants à une créature que tu agrippes."
+          ],
+          "source": "Règles D&D 2024"
+        },
+        {
+          "id": "style-throw",
+          "title": "Combat avec armes de jet",
+          "type": "Style de combat",
+          "prerequisites": [
+            "Aptitude Style de combat"
+          ],
+          "lines": [
+            "+2 aux dégâts d’une arme lancée."
+          ],
+          "source": "Règles D&D 2024"
+        },
+        {
+          "id": "style-blind",
+          "title": "Combat aveugle",
+          "type": "Style de combat",
+          "prerequisites": [
+            "Aptitude Style de combat"
+          ],
+          "lines": [
+            "Vision aveugle à 3 m."
+          ],
+          "source": "Règles D&D 2024"
+        },
+        {
+          "id": "mounted24",
+          "title": "Combattant monté",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4"
+          ],
+          "lines": [
+            "En selle, avantage aux attaques de mêlée contre une créature à pied plus petite que ta monture. Tu peux rediriger sur toi une attaque visant ta monture ; elle résiste mieux aux effets permettant une sauvegarde de Dextérité (aucun dégât sur réussite, moitié sur échec). +1 Force, Dextérité ou Sagesse."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "style-defense",
+          "title": "Défense",
+          "type": "Style de combat",
+          "prerequisites": [
+            "Aptitude Style de combat"
+          ],
+          "lines": [
+            "+1 CA lorsque tu portes une armure."
+          ],
+          "source": "Règles D&D 2024"
+        },
+        {
+          "id": "origin-doue",
+          "title": "Doué",
+          "type": "Don d’origine",
+          "prerequisites": [
+            "Aucun niveau minimum spécifique"
+          ],
+          "lines": [
+            "Trois maîtrises de compétence ou d’outil au choix (répétable)."
+          ],
+          "source": "SRD 5.2.1",
+          "sourceUrl": ""
+        },
+        {
+          "id": "style-duel",
+          "title": "Duel",
+          "type": "Style de combat",
+          "prerequisites": [
+            "Aptitude Style de combat"
+          ],
+          "lines": [
+            "+2 aux dégâts d’une arme de mêlée à une main, sans autre arme."
+          ],
+          "source": "Règles D&D 2024"
+        },
+        {
+          "id": "duelist24",
+          "title": "Duelliste défensif",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4",
+            "Dextérité 13"
+          ],
+          "lines": [
+            "Réaction : si tu tiens une arme de finesse et es touché en mêlée, ajoute ton bonus de maîtrise à ta CA contre les attaques de mêlée, y compris celle-ci, jusqu’au début de ton prochain tour. +1 à Dextérité."
+          ],
+          "source": "Guide officiel D&D 2024",
+          "sourceUrl": "https://www.dndbeyond.com/posts/1822-12-best-ranger-feats-in-the-2024-players-handbook"
+        },
+        {
+          "id": "grappler",
+          "title": "Empoigneur",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4",
+            "Force ou Dextérité 13"
+          ],
+          "lines": [
+            "FOR ou DEX +1. Une fois par tour, en touchant à mains nues lors de l’action Attaquer, combine dégâts et agrippement. Avantage contre une cible que tu agrippes ; déplacer une créature agrippée de taille égale ou inférieure ne coûte pas de déplacement supplémentaire."
+          ],
+          "source": "SRD 5.2.1 / règles 2024",
+          "sourceUrl": ""
+        },
+        {
+          "id": "poisoner24",
+          "title": "Empoisonneur",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4"
+          ],
+          "lines": [
+            "Ignore la résistance au poison. Maîtrise du kit d’empoisonneur ; crée des doses de poison en 1 heure pour 50 PO (nombre égal au bonus de maîtrise). Application en action bonus ; la cible est exposée aux dégâts de poison et à l’état empoisonné selon sa sauvegarde. +1 Dextérité ou Intelligence."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "durable24",
+          "title": "Endurant",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4"
+          ],
+          "lines": [
+            "Avantage aux jets de sauvegarde contre la mort. Action bonus : dépense un dé de vie, récupère les PV indiqués par le jet. +1 Constitution."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "keen24",
+          "title": "Esprit vif",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4",
+            "Intelligence 13"
+          ],
+          "lines": [
+            "Choisis Arcanes, Histoire, Investigation, Nature ou Religion : maîtrise si absente, expertise si déjà maîtrisée. Tu peux effectuer l’action Étudier en action bonus. +1 Intelligence."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "crossbow24",
+          "title": "Expert en arbalète",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4",
+            "Dextérité 13"
+          ],
+          "lines": [
+            "Ignore la propriété Chargement des arbalètes ; les arbalètes à portée de mêlée ne subissent pas le désavantage correspondant. L’attaque supplémentaire d’arbalète légère issue de la propriété Légère peut bénéficier du modificateur de dégâts si celui-ci n’est pas déjà ajouté. +1 Dextérité."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "skillexpert24",
+          "title": "Expert en compétences",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4"
+          ],
+          "lines": [
+            "Une compétence supplémentaire et une expertise dans une compétence maîtrisée. +1 à Force ou Dextérité ou Constitution ou Intelligence ou Sagesse ou Charisme."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "24-feat-faveurdattaqueirresistible",
+          "title": "Faveur d’attaque irrésistible",
+          "type": "Faveur épique",
+          "prerequisites": [
+            "Niveau 19"
+          ],
+          "lines": [
+            "Tes attaques ignorent les résistances aux dégâts contondants, perforants et tranchants. Sur un 20 naturel à une attaque, dégâts supplémentaires égaux au score augmenté par ce don. +1 Force ou Dextérité (maximum 30)."
+          ],
+          "source": "SRD 5.2.1 / règles 2024",
+          "sourceUrl": ""
+        },
+        {
+          "id": "boonskill24",
+          "title": "Faveur de compétence",
+          "type": "Faveur épique",
+          "prerequisites": [
+            "Niveau 19"
+          ],
+          "lines": [
+            "Passif : maîtrise de toutes les compétences ; une expertise supplémentaire dans une compétence au choix. +1 à une caractéristique, maximum 30."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "24-feat-faveurdedeplacementdimensionnel",
+          "title": "Faveur de déplacement dimensionnel",
+          "type": "Faveur épique",
+          "prerequisites": [
+            "Niveau 19"
+          ],
+          "lines": [
+            "Après l’action Attaquer ou Magie, tu peux te téléporter de 9 m vers un espace libre visible. +1 caractéristique (maximum 30)."
+          ],
+          "source": "SRD 5.2.1 / règles 2024",
+          "sourceUrl": ""
+        },
+        {
+          "id": "24-feat-faveurdelespritnocturne",
+          "title": "Faveur de l’esprit nocturne",
+          "type": "Faveur épique",
+          "prerequisites": [
+            "Niveau 19"
+          ],
+          "lines": [
+            "Dans la pénombre ou l’obscurité, résistance à tous les dégâts sauf psychiques et radiants. Action bonus dans ces conditions : deviens invisible ; prend fin si tu attaques, lances un sort ou entres dans la lumière vive. +1 caractéristique (maximum 30)."
+          ],
+          "source": "SRD 5.2.1 / règles 2024",
+          "sourceUrl": ""
+        },
+        {
+          "id": "24-feat-faveurdememoiremagique",
+          "title": "Faveur de mémoire magique",
+          "type": "Faveur épique",
+          "prerequisites": [
+            "Niveau 19",
+            "Aptitude Sorts ou Magie de pacte"
+          ],
+          "lines": [
+            "Lorsque tu lances un sort avec un emplacement de niveau 1 à 4, lance 1D4 : si le résultat correspond au niveau de l’emplacement, il n’est pas dépensé. +1 Intelligence, Sagesse ou Charisme (maximum 30)."
+          ],
+          "source": "SRD 5.2.1 / règles 2024",
+          "sourceUrl": ""
+        },
+        {
+          "id": "24-feat-faveurdeprouessemartiale",
+          "title": "Faveur de prouesse martiale",
+          "type": "Faveur épique",
+          "prerequisites": [
+            "Niveau 19"
+          ],
+          "lines": [
+            "Une attaque manquée peut devenir une touche; à nouveau au début du prochain tour. +1 à une caractéristique autorisée, maximum 30."
+          ],
+          "source": "SRD 5.2.1 / règles 2024",
+          "sourceUrl": ""
+        },
+        {
+          "id": "boonrecover24",
+          "title": "Faveur de récupération",
+          "type": "Faveur épique",
+          "prerequisites": [
+            "Niveau 19"
+          ],
+          "lines": [
+            "Quand tu tomberais à 0 PV sans mourir, tu peux revenir à la moitié de tes PV maximum ; une fois par repos long. Réserve de 10D10 de soins, à dépenser en action bonus et récupérée au repos long. +1 à une caractéristique, maximum 30."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "boonenergy24",
+          "title": "Faveur de résistance élémentaire",
+          "type": "Faveur épique",
+          "prerequisites": [
+            "Niveau 19"
+          ],
+          "lines": [
+            "Choisis deux résistances parmi acide, froid, feu, foudre, nécrotique, poison, psychique, radiant et tonnerre. Réaction : lorsque tu reçois des dégâts d’un de ces types, redirige une partie des dégâts vers une autre créature à 18 m, selon la règle. +1 à une caractéristique, maximum 30."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "boonfortitude24",
+          "title": "Faveur de robustesse",
+          "type": "Faveur épique",
+          "prerequisites": [
+            "Niveau 19"
+          ],
+          "lines": [
+            "PV maximum +40. Une fois par tour, ajoute ton modificateur de Constitution aux PV récupérés. +1 à une caractéristique, maximum 30."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "24-feat-faveurdevisionlucide",
+          "title": "Faveur de Vision lucide",
+          "type": "Faveur épique",
+          "prerequisites": [
+            "Niveau 19"
+          ],
+          "lines": [
+            "Vision lucide à 18 m. +1 à une caractéristique autorisée, maximum 30."
+          ],
+          "source": "SRD 5.2.1 / règles 2024",
+          "sourceUrl": ""
+        },
+        {
+          "id": "boonspeed24",
+          "title": "Faveur de vitesse",
+          "type": "Faveur épique",
+          "prerequisites": [
+            "Niveau 19"
+          ],
+          "lines": [
+            "Passif : vitesse +9 m. Action bonus : se Désengager ; cette action met aussi fin à l’état agrippé sur toi. +1 à une caractéristique, maximum 30."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "24-feat-faveurdudestin",
+          "title": "Faveur du destin",
+          "type": "Faveur épique",
+          "prerequisites": [
+            "Niveau 19"
+          ],
+          "lines": [
+            "Après qu’une créature visible à 18 m a réussi ou raté un test de D20, lance 2D4 et ajoute ou soustrais le total au résultat. Une fois par initiative ou repos court ou long. +1 caractéristique (maximum 30)."
+          ],
+          "source": "SRD 5.2.1 / règles 2024",
+          "sourceUrl": ""
+        },
+        {
+          "id": "martialtraining24",
+          "title": "Formation aux armes de guerre",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4"
+          ],
+          "lines": [
+            "Passif : tu maîtrises les armes de guerre. +1 à Force ou Dextérité."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "skulker24",
+          "title": "Furtif",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4",
+            "Dextérité 13"
+          ],
+          "lines": [
+            "Vision aveugle à 3 m ; avantage pour se cacher lors d’un combat. Une attaque ratée ne révèle pas ta position si tu étais caché. +1 Dextérité."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "origin-guerisseur",
+          "title": "Guérisseur",
+          "type": "Don d’origine",
+          "prerequisites": [
+            "Aucun niveau minimum spécifique"
+          ],
+          "lines": [
+            "Action Utiliser : dépense une utilisation de trousse de soins pour permettre à une créature à 1,5 m de dépenser un dé de vie. Elle récupère ce jet + ton bonus de maîtrise. Sur certains dés de soins, relance les résultats de 1 et conserve le nouveau jet."
+          ],
+          "source": "Origines 2024",
+          "sourceUrl": ""
+        },
+        {
+          "id": "origin-initiealamagie",
+          "title": "Initié à la magie",
+          "type": "Don d’origine",
+          "prerequisites": [
+            "Aucun niveau minimum spécifique"
+          ],
+          "lines": [
+            "Choisis deux tours et un sort de niveau 1 de clerc, druide ou magicien. Caractéristique d’incantation INT, SAG ou CHA au choix. Le sort de niveau 1 reste préparé, un lancement gratuit par repos long et utilisation possible des emplacements. À chaque nouveau niveau, possibilité de remplacer un sort par un autre du même niveau et de la même liste."
+          ],
+          "source": "SRD 5.2.1",
+          "sourceUrl": ""
+        },
+        {
+          "id": "style-intercept",
+          "title": "Interception",
+          "type": "Style de combat",
+          "prerequisites": [
+            "Aptitude Style de combat"
+          ],
+          "lines": [
+            "Réaction si une créature à 1,5 m de toi est touchée : réduis les dégâts de 1D10 + bonus de maîtrise, si tu tiens un bouclier ou une arme."
+          ],
+          "source": "Règles D&D 2024"
+        },
+        {
+          "id": "ritual24",
+          "title": "Lanceur de rituels",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4",
+            "Intelligence ou Sagesse ou Charisme 13"
+          ],
+          "lines": [
+            "Choisis des sorts de niveau 1 avec le tag rituel (nombre égal à ton bonus de maîtrise), toujours préparés. Une fois par repos long, lance un sort rituel avec son temps d’incantation normal, sans emplacement. +1 à Intelligence ou Sagesse ou Charisme."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "warcaster24",
+          "title": "Mage de guerre",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4",
+            "Aptitude Sorts ou Magie de pacte"
+          ],
+          "lines": [
+            "Avantage aux sauvegardes de Constitution pour conserver la concentration. Tu peux faire les composantes somatiques les mains occupées. En réaction à une attaque d’opportunité provoquée, lance un sort ayant un temps d’incantation d’une action et ciblant uniquement cette créature. +1 à Intelligence ou Sagesse ou Charisme."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "weaponmaster24",
+          "title": "Maître d’armes",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4"
+          ],
+          "lines": [
+            "Choisis une arme courante ou de guerre que tu maîtrises ; tu peux utiliser sa propriété de maîtrise. Change ce choix après un repos long. +1 Force ou Dextérité."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "polearm24",
+          "title": "Maître d’armes d’hast",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4",
+            "Force ou Dextérité 13"
+          ],
+          "lines": [
+            "Après l’action Attaquer avec un bâton, une lance ou une arme avec Allonge et Lourde, frappe avec l’autre extrémité en action bonus (1D4 contondant). Tu peux réagir par une attaque de mêlée contre une créature qui entre dans ton allonge. +1 Force ou Dextérité."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "greatweapon24",
+          "title": "Maître des armes lourdes",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4",
+            "Force 13"
+          ],
+          "lines": [
+            "Quand tu touches avec une arme lourde dans l’action Attaquer de ton tour, ajoute le bonus de maîtrise aux dégâts. Après un critique ou avoir réduit une créature à 0 PV avec une arme de mêlée, une attaque supplémentaire est possible en action bonus. +1 Force."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "mediummaster24",
+          "title": "Maître des armures intermédiaires",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4",
+            "Formation aux armures intermédiaires"
+          ],
+          "lines": [
+            "Passif : en armure intermédiaire, ton bonus de Dextérité à la CA peut atteindre +3 au lieu de +2 si ta Dextérité vaut au moins 16. +1 à Force ou Dextérité."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "heavymaster24",
+          "title": "Maître des armures lourdes",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4",
+            "Formation aux armures lourdes"
+          ],
+          "lines": [
+            "Lorsque tu portes une armure lourde, les dégâts contondants, perforants et tranchants des attaques qui te touchent sont réduits de ton bonus de maîtrise. +1 Force ou Constitution."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "shield24",
+          "title": "Maître des boucliers",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4",
+            "Formation aux boucliers"
+          ],
+          "lines": [
+            "Avec un bouclier équipé, après une touche en mêlée durant l’action Attaquer, tu peux imposer à la cible une sauvegarde de Force pour la pousser ou la mettre à terre, une fois par tour. Réaction : sur réussite d’une sauvegarde de Dextérité qui n’inflige que la moitié des dégâts, ne subis aucun dégât. +1 Force."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "leader24",
+          "title": "Meneur inspirant",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4",
+            "Sagesse ou Charisme 13"
+          ],
+          "lines": [
+            "À la fin d’un repos court ou long, inspire jusqu’à six créatures à 9 m qui te voient ou t’entendent. Chacune obtient des PV temporaires égaux à ton niveau + modificateur de la caractéristique augmentée par le don. +1 Sagesse ou Charisme."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "origin-musicien",
+          "title": "Musicien",
+          "type": "Don d’origine",
+          "prerequisites": [
+            "Aucun niveau minimum spécifique"
+          ],
+          "lines": [
+            "Maîtrise de trois instruments au choix. À la fin d’un repos court ou long, joue pour donner l’Inspiration héroïque à un nombre d’alliés égal à ton bonus de maîtrise."
+          ],
+          "source": "Origines 2024",
+          "sourceUrl": ""
+        },
+        {
+          "id": "observant24",
+          "title": "Observateur",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4",
+            "Intelligence ou Sagesse 13"
+          ],
+          "lines": [
+            "Choisis Intuition, Investigation ou Perception : maîtrise si absente, expertise si déjà maîtrisée. Tu peux effectuer l’action Chercher en action bonus. +1 Intelligence ou Sagesse."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "piercer24",
+          "title": "Perforateur",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4"
+          ],
+          "lines": [
+            "Une fois par tour, relance un dé de dégâts perforants d’une attaque et conserve le nouveau résultat. Sur un critique perforant, ajoute un dé de dégâts. +1 à Force ou Dextérité."
+          ],
+          "source": "Guide officiel D&D 2024",
+          "sourceUrl": "https://www.dndbeyond.com/posts/1822-12-best-ranger-feats-in-the-2024-players-handbook"
+        },
+        {
+          "id": "style-protect",
+          "title": "Protection",
+          "type": "Style de combat",
+          "prerequisites": [
+            "Aptitude Style de combat"
+          ],
+          "lines": [
+            "Réaction avec un bouclier lorsqu’une créature visible attaque une cible autre que toi à 1,5 m de toi : impose le désavantage à l’attaque et aux suivantes contre cette cible jusqu’au début de ton prochain tour tant que tu restes à proximité."
+          ],
+          "source": "Règles D&D 2024"
+        },
+        {
+          "id": "speedy24",
+          "title": "Rapide",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4",
+            "Dextérité ou Constitution 13"
+          ],
+          "lines": [
+            "Passif : vitesse +3 m. Quand tu prends Foncer, le terrain difficile ne coûte pas de déplacement supplémentaire pendant ton tour. Les attaques d’opportunité contre toi sont désavantagées. +1 à Dextérité ou Constitution."
+          ],
+          "source": "Guide officiel D&D 2024",
+          "sourceUrl": "https://www.dndbeyond.com/posts/1822-12-best-ranger-feats-in-the-2024-players-handbook"
+        },
+        {
+          "id": "resilient24",
+          "title": "Résilient",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4"
+          ],
+          "lines": [
+            "Passif : augmente de 1 une caractéristique pour laquelle ta sauvegarde n’est pas maîtrisée, puis maîtrise cette sauvegarde. +1 à Force ou Dextérité ou Constitution ou Intelligence ou Sagesse ou Charisme."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "origin-robuste",
+          "title": "Robuste",
+          "type": "Don d’origine",
+          "prerequisites": [
+            "Aucun niveau minimum spécifique"
+          ],
+          "lines": [
+            "2 PV maximum supplémentaires par niveau."
+          ],
+          "source": "Origines 2024",
+          "sourceUrl": ""
+        },
+        {
+          "id": "origin-sauvageriemartiale",
+          "title": "Sauvagerie martiale",
+          "type": "Don d’origine",
+          "prerequisites": [
+            "Aucun niveau minimum spécifique"
+          ],
+          "lines": [
+            "Une fois par tour lorsque tu touches avec une arme, lance deux fois les dés de dégâts de l’arme et choisis le total à utiliser."
+          ],
+          "source": "SRD 5.2.1",
+          "sourceUrl": ""
+        },
+        {
+          "id": "sentinel24",
+          "title": "Sentinelle",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4",
+            "Force ou Dextérité 13"
+          ],
+          "lines": [
+            "Réaction par attaque d’opportunité contre une créature à 1,5 m qui se Désengage ou touche une autre créature. Une touche d’opportunité ramène sa vitesse à 0 jusqu’à la fin du tour. +1 Force ou Dextérité."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "slasher24",
+          "title": "Tailladeur",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4"
+          ],
+          "lines": [
+            "Une fois par tour, une touche tranchante réduit la vitesse de la cible de 3 m jusqu’au début de ton prochain tour. Après un critique tranchant, ses attaques sont désavantagées jusqu’au début de ton prochain tour. +1 Force ou Dextérité."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "telekinetic24",
+          "title": "Télékinésiste",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4"
+          ],
+          "lines": [
+            "Main du mage sans composantes verbales ni somatiques, invisible ; portée accrue de 9 m si déjà connu. Action bonus : pousse ou attire de 1,5 m une créature visible à 9 m, si elle rate sa sauvegarde de Force ou consent. +1 Intelligence, Sagesse ou Charisme."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "telepathic24",
+          "title": "Télépathe",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4"
+          ],
+          "lines": [
+            "Parole mentale à une créature visible à 18 m dans une langue qu’elle comprend ; elle ne gagne pas la capacité de répondre mentalement. Détection des pensées toujours préparée, lancement gratuit une fois par repos long. +1 Intelligence, Sagesse ou Charisme."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "sharp24",
+          "title": "Tireur d’élite",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4",
+            "Dextérité 13"
+          ],
+          "lines": [
+            "Tes attaques à distance avec une arme ignorent les couverts partiels et importants. Pas de désavantage dû à la longue portée ou à un ennemi à 1,5 m. +1 à Dextérité."
+          ],
+          "source": "Guide officiel D&D 2024",
+          "sourceUrl": "https://www.dndbeyond.com/posts/1822-12-best-ranger-feats-in-the-2024-players-handbook"
+        },
+        {
+          "id": "spellsniper24",
+          "title": "Tireur de sorts",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4",
+            "Aptitude Sorts ou Magie de pacte"
+          ],
+          "lines": [
+            "Les jets d’attaque de sort ignorent les couverts partiels et importants, ainsi que le désavantage dû à un ennemi à 1,5 m. Si le sort demande un jet d’attaque et a une portée d’au moins 3 m, augmente sa portée de 18 m. +1 à Intelligence ou Sagesse ou Charisme."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "fey24",
+          "title": "Touché par les fées",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4"
+          ],
+          "lines": [
+            "Foulée brumeuse et un sort de niveau 1 de divination ou enchantement, toujours préparés. Un lancement gratuit de chacun par repos long ; possibilité d’utiliser tes emplacements. +1 à Intelligence ou Sagesse ou Charisme."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "shadow24",
+          "title": "Touché par les ombres",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4"
+          ],
+          "lines": [
+            "Invisibilité et un sort de niveau 1 d’illusion ou de nécromancie, toujours préparés ; un lancement gratuit de chacun par repos long, ou utilise tes emplacements. +1 Intelligence, Sagesse ou Charisme."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "mageslayer24",
+          "title": "Tueur de mages",
+          "type": "Don général",
+          "prerequisites": [
+            "Niveau 4"
+          ],
+          "lines": [
+            "Quand tu blesses une créature qui maintient un sort, elle a le désavantage à son jet pour garder la concentration. Une fois par repos court ou long, transforme un échec à une sauvegarde d’Intelligence, Sagesse ou Charisme en réussite. +1 Force ou Dextérité."
+          ],
+          "source": "Manuel des joueurs 2024",
+          "sourceUrl": "https://www.dndbeyond.com/feats?filter-source=145"
+        },
+        {
+          "id": "origin-vigilant",
+          "title": "Vigilant",
+          "type": "Don d’origine",
+          "prerequisites": [
+            "Aucun niveau minimum spécifique"
+          ],
+          "lines": [
+            "Ajoute ton bonus de maîtrise à l’initiative. Immédiatement après avoir lancé l’initiative, tu peux échanger ton résultat avec un allié volontaire du même combat (ni lui ni toi ne devez être neutralisés)."
+          ],
+          "source": "SRD 5.2.1",
+          "sourceUrl": ""
+        }
+      ],
+      "manifestations": [
+        {
+          "id": "armor",
+          "title": "Armure d’ombres",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 1"
+          ],
+          "lines": [
+            "Armure du mage personnelle sans emplacement."
+          ],
+          "source": "Règles D&D 2024"
+        },
+        {
+          "id": "life",
+          "title": "Buveuse de vie",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 9",
+            "Manifestation : Pacte de la lame"
+          ],
+          "lines": [
+            "Une fois par tour quand l’arme de pacte touche : 1D6 dégâts nécrotiques, psychiques ou radiants. Tu peux dépenser un dé de vie pour te soigner du résultat + modificateur de Constitution (minimum 1)."
+          ],
+          "source": "Règles D&D 2024"
+        },
+        {
+          "id": "agonizing",
+          "title": "Décharge déchirante",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 2",
+            "Tour de magie d’occultiste infligeant des dégâts"
+          ],
+          "lines": [
+            "Ajoute le Charisme aux dégâts du tour de magie choisi."
+          ],
+          "source": "Règles D&D 2024"
+        },
+        {
+          "id": "repelling",
+          "title": "Décharge répulsive",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 2",
+            "Tour de magie d’occultiste avec jet d’attaque"
+          ],
+          "lines": [
+            "Repousse une cible de taille G ou moins de 3 m via le tour choisi."
+          ],
+          "source": "Règles D&D 2024"
+        },
+        {
+          "id": "masterchain",
+          "title": "Engagement du maître des chaînes",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 5",
+            "Manifestation : Pacte de la chaîne"
+          ],
+          "lines": [
+            "Le familier obtenu par Pacte de la chaîne gagne le vol ou la nage à 12 m ; ordonne son attaque en action bonus. Ses attaques peuvent infliger des dégâts radiants ou nécrotiques au lieu de leur type normal, et ses DD utilisent ton DD de sorts. Réaction : lui accorder la résistance aux dégâts qu’il subit."
+          ],
+          "source": "Règles D&D 2024"
+        },
+        {
+          "id": "lessons",
+          "title": "Enseignement des Premiers-Nés",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 2"
+          ],
+          "lines": [
+            "Un don d’origine distinct."
+          ],
+          "source": "Règles D&D 2024"
+        },
+        {
+          "id": "mind",
+          "title": "Esprit occulte",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 1"
+          ],
+          "lines": [
+            "Avantage aux sauvegardes de Constitution pour concentration."
+          ],
+          "source": "Règles D&D 2024"
+        },
+        {
+          "id": "smite",
+          "title": "Frappe occulte",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 5",
+            "Manifestation : Pacte de la lame"
+          ],
+          "lines": [
+            "Une fois par tour quand ton arme de pacte touche, dépense un emplacement de pacte : dégâts de force supplémentaires de 1D8 + 1D8 par niveau de l’emplacement ; tu peux renverser une cible de taille Très Grande ou inférieure."
+          ],
+          "source": "Règles D&D 2024"
+        },
+        {
+          "id": "thirst",
+          "title": "Lame assoiffée",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 5",
+            "Manifestation : Pacte de la lame"
+          ],
+          "lines": [
+            "Deux attaques par action Attaquer avec l’arme de pacte."
+          ],
+          "source": "Règles D&D 2024"
+        },
+        {
+          "id": "devouring",
+          "title": "Lame dévorante",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 12",
+            "Manifestation : Lame assoiffée"
+          ],
+          "lines": [
+            "Trois attaques par action Attaquer avec l’arme de pacte."
+          ],
+          "source": "Règles D&D 2024"
+        },
+        {
+          "id": "spear",
+          "title": "Lance occulte",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 2",
+            "Tour de magie d’occultiste infligeant des dégâts, portée ≥ 3 m"
+          ],
+          "lines": [
+            "Augmente la portée du tour choisi de 9 m par niveau d’occultiste."
+          ],
+          "source": "Règles D&D 2024"
+        },
+        {
+          "id": "forms",
+          "title": "Maître des formes",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 5"
+          ],
+          "lines": [
+            "Modification d’apparence sans emplacement."
+          ],
+          "source": "Règles D&D 2024"
+        },
+        {
+          "id": "shadows",
+          "title": "Maître des ombres",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 5"
+          ],
+          "lines": [
+            "Invisibilité personnelle sans emplacement en faible lumière/ténèbres."
+          ],
+          "source": "Règles D&D 2024"
+        },
+        {
+          "id": "mask",
+          "title": "Mille visages",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 2"
+          ],
+          "lines": [
+            "Déguisement sans emplacement."
+          ],
+          "source": "Règles D&D 2024"
+        },
+        {
+          "id": "grave",
+          "title": "Murmures de la tombe",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 7"
+          ],
+          "lines": [
+            "Communication avec les morts sans emplacement."
+          ],
+          "source": "Règles D&D 2024"
+        },
+        {
+          "id": "chain",
+          "title": "Pacte de la chaîne",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 1"
+          ],
+          "lines": [
+            "Appel de familier sans emplacement, action Magie."
+          ],
+          "source": "Règles D&D 2024"
+        },
+        {
+          "id": "blade",
+          "title": "Pacte de la lame",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 1"
+          ],
+          "lines": [
+            "Action bonus : conjure une arme de mêlée de pacte ou lie une arme admissible. Tu la maîtrises ; utilise le Charisme pour attaque et dégâts si tu le veux, et choisis le type de dégâts normal, nécrotique, psychique ou radiant. Elle sert de focaliseur."
+          ],
+          "source": "Règles D&D 2024"
+        },
+        {
+          "id": "tome",
+          "title": "Pacte du grimoire",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 1"
+          ],
+          "lines": [
+            "Choisit 3 tours et 2 rituels de niveau 1 à chaque conjuration du livre ; hors quota."
+          ],
+          "source": "Règles D&D 2024"
+        },
+        {
+          "id": "air",
+          "title": "Pas aérien",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 5"
+          ],
+          "lines": [
+            "Lévitation personnelle sans emplacement."
+          ],
+          "source": "Règles D&D 2024"
+        },
+        {
+          "id": "gaze",
+          "title": "Perception transférée",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 5"
+          ],
+          "lines": [
+            "Perception via une créature consentante, et lancer un sort depuis sa position à 18 m."
+          ],
+          "source": "Règles D&D 2024"
+        },
+        {
+          "id": "depths",
+          "title": "Présent des profondeurs",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 5"
+          ],
+          "lines": [
+            "Respiration aquatique, vitesse de nage et sort de respiration aquatique une fois/repos long."
+          ],
+          "source": "Règles D&D 2024"
+        },
+        {
+          "id": "saviors",
+          "title": "Présent des sauveurs",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 9",
+            "Manifestation : Pacte du grimoire"
+          ],
+          "lines": [
+            "Le grimoire accepte des noms (nombre égal au bonus de maîtrise). Lorsqu’une créature inscrite tomberait à 0 PV sans mourir, elle reste à 1 PV. Une seule protection totale par repos long."
+          ],
+          "source": "Règles D&D 2024"
+        },
+        {
+          "id": "realms",
+          "title": "Royaumes lointains",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 9"
+          ],
+          "lines": [
+            "Œil du mage sans emplacement."
+          ],
+          "source": "Règles D&D 2024"
+        },
+        {
+          "id": "jump",
+          "title": "Saut d’outre-monde",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 2"
+          ],
+          "lines": [
+            "Saut personnel sans emplacement."
+          ],
+          "source": "Règles D&D 2024"
+        },
+        {
+          "id": "vigor",
+          "title": "Vigueur fiélonne",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 2"
+          ],
+          "lines": [
+            "Simulacre de vie sur soi, à volonté sans emplacement. Les dés de PV temporaires donnent leur maximum."
+          ],
+          "source": "Règles D&D 2024"
+        },
+        {
+          "id": "devil",
+          "title": "Vision du diable",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 2"
+          ],
+          "lines": [
+            "Vision 36 m en faible lumière et ténèbres, même magiques."
+          ],
+          "source": "Règles D&D 2024"
+        },
+        {
+          "id": "witch",
+          "title": "Vision sorcière",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 15"
+          ],
+          "lines": [
+            "Vision lucide à 9 m."
+          ],
+          "source": "Règles D&D 2024"
+        },
+        {
+          "id": "mist",
+          "title": "Visions embrumées",
+          "type": "Manifestation occulte",
+          "prerequisites": [
+            "Occultiste niveau 2"
+          ],
+          "lines": [
+            "Image silencieuse sans emplacement."
+          ],
+          "source": "Règles D&D 2024"
+        }
+      ]
+    }
+  },
+  "notes": "Catalogue des options indexées dans Mes personnages FDC, résumés français. Les options non indexées nécessitent la source de table.",
+  "sources": {
+    "2014": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/customization-options",
+    "2024": "https://www.dndbeyond.com/sources/dnd/br-2024/feats",
+    "invocations2014": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/classes#EldritchInvocations",
+    "invocations2024": "https://www.dndbeyond.com/sources/dnd/br-2024/character-classes#Warlock"
+  }
+}
