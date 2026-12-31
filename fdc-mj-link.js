@@ -360,7 +360,7 @@ function sharedCardStyle(doc){
 #pjCards>.pj.fdc-unified-mini-card[data-fdc-mj-state=offline]{border-color:#85704d}
 #pjCards>.pj.fdc-unified-mini-card .fdc-card-layout{display:grid;width:100%!important;box-sizing:border-box;justify-self:stretch!important;align-self:stretch!important;grid-template-columns:minmax(40px,43%) minmax(0,1fr);grid-template-rows:28px 72px;gap:2px 6px;min-width:0;height:100%;align-content:center}
 #pjCards>.pj.fdc-unified-mini-card .fdc-card-identity{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) 24px;min-width:0;height:28px;align-items:start;gap:3px}
-#pjCards>.pj.fdc-unified-mini-card .fdc-card-names{display:grid;grid-template-rows:15px 13px;min-width:0;align-items:center;text-align:left}
+#pjCards>.pj.fdc-unified-mini-card .fdc-card-names{display:grid;grid-template-rows:15px 13px;min-width:0;align-items:center;text-align:left;padding-inline-start:5px;box-sizing:border-box}
 #pjCards>.pj.fdc-unified-mini-card .fdc-card-legal,#pjCards>.pj.fdc-unified-mini-card .fdc-card-alias{display:block!important;min-width:0;max-width:100%;width:100%;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;text-align:left!important;line-height:15px!important;padding:0!important;margin:0!important;border:0!important;background:none!important}
 #pjCards>.pj.fdc-unified-mini-card .fdc-card-legal{font-size:clamp(10px,8cqi,13px)!important;font-weight:800;color:#fff;height:15px}
 #pjCards>.pj.fdc-unified-mini-card .fdc-card-alias{font-size:clamp(9px,7cqi,11px)!important;font-weight:500;color:#9ba8b7;line-height:13px!important;height:13px}
