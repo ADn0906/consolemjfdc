@@ -5,13 +5,15 @@ const PREFIX='fdc-encounter-local-v1:',FOLD='fdc-bestiary-fold-v1:';
 const ACTIVE=['mobs','done','current','round','initiativeScores','initiativeMode','encounterLocked'];
 const combatKey=k=>typeof k==='string'&&k.startsWith('fdc-combat-');
 const parse=raw=>{const v=JSON.parse(raw);if(!v||typeof v!=='object'||Array.isArray(v))throw Error('État de combat invalide');return v;};
-function durable(value){const out={...value};for(const k of ACTIVE)delete out[k];return out;}
-function active(value){return Object.fromEntries(ACTIVE.filter(k=>Object.hasOwn(value,k)).map(k=>[k,value[k]]));}
-function replaceActive(target,source){return {...durable(target),...active(source)};}
+const familiarRow=p=>!!p?.fdcEncounterFamiliar;
+function familiarRows(value){return Array.isArray(value.familiars)?value.familiars.filter(familiarRow):(value.pj||[]).filter(familiarRow);}
+function durable(value){const out={...value};for(const k of ACTIVE)delete out[k];delete out.familiars;if(Array.isArray(out.pj))out.pj=out.pj.filter(p=>!familiarRow(p));return out;}
+function active(value){const out=Object.fromEntries(ACTIVE.filter(k=>Object.hasOwn(value,k)).map(k=>[k,value[k]]));const rows=familiarRows(value);if(rows.length)out.familiars=rows;return out;}
+function replaceActive(target,source){const d=durable(target),{familiars=[],...a}=active(source);return {...d,...a,pj:[...(d.pj||[]),...familiars.filter(p=>!(d.pj||[]).some(x=>x.id===p.id))]};}
 const empty=()=>({mobs:[],done:[],current:null,round:1});
 function compatible(target,session){
  const types=new Set((target.bestiary||[]).map(t=>t.id)),mobs=Array.isArray(session.mobs)?session.mobs.filter(m=>m&&types.has(m.type)):[];
- const ids=new Set([...(target.pj||[]).map(p=>p.id),...mobs.map(m=>m.id)]);
+ const ids=new Set([...(target.pj||[]).map(p=>p.id),...familiarRows(session).map(p=>p.id),...mobs.map(m=>m.id)]);
  const out={...empty(),...active(session),mobs,done:Array.isArray(session.done)?session.done.filter(x=>ids.has(x)):[],current:ids.has(session.current)?session.current:null};
  if(Array.isArray(out.initiativeScores))out.initiativeScores=out.initiativeScores.filter(s=>s&&ids.has(s.id));
  return out;
@@ -39,6 +41,15 @@ function runtime(){
   }catch(e){if(wrote){try{if(old===null)localStorage.removeItem(localKey);else localStorage.setItem(localKey,old);}catch{}}throw e;}
  }
  window.fdcPersistCombatState=persist;
+ window.fdcAddEncounterFamiliar=function(profile){
+  if(!rosterAllowed()||!profile||!profile.fdcEncounterFamiliar||!profile.id||!profile.name||!Number.isInteger(profile.ca)||profile.ca<1||!Number.isInteger(profile.sheet?.hpMax)||profile.sheet.hpMax<1||!Number.isInteger(profile.sheet?.hpCurrent)||profile.sheet.hpCurrent<0)return false;
+  if(state.pj.some(p=>p.id===profile.id||p.fdcEncounterFamiliar?.ownerId===profile.fdcEncounterFamiliar.ownerId&&p.fdcEncounterFamiliar?.id===profile.fdcEncounterFamiliar.id))return false;
+  const next={...state,pj:[...state.pj,structuredClone(profile)]};persist(next);state=next;render();notify(profile.name+' ajouté au combat');return true;
+ };
+ window.fdcRemoveEncounterFamiliar=function(pid){
+  if(!rosterAllowed()||!state.pj.some(p=>p.id===pid&&p.fdcEncounterFamiliar))return false;
+  const next={...state,pj:state.pj.filter(p=>p.id!==pid),done:state.done.filter(id=>id!==pid)};persist(next);state=next;render();return true;
+ };
  save=function(){persist(state);render();};
  // The fold state belongs to this UI, not to the world or encounter snapshot.
  const list=document.getElementById('bestiaryPanel'),panel=list?.closest('.panel'),heading=panel?.querySelector('.heading'),title=heading?.querySelector('h3'),actions=heading?.querySelector('.actions');

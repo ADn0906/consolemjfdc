@@ -38,7 +38,7 @@ function current(){
   if(typeof w.fdcExportSnapshot!=='function'||typeof key!=='string'||typeof window.fdcCombatKey!=='function'||key!==window.fdcCombatKey(select.value))return null;
   const snapshot=w.fdcExportSnapshot();
   if(!Array.isArray(snapshot?.pj))return null;
-  const pjs=snapshot.pj.filter(p=>p&&validId(p.id)).map(p=>({id:p.id,isPNJ:!!p.isPNJ,name:String(p.name||(p.isPNJ?'PNJ':'PJ')),nickname:String(p.nickname||'')}));
+  const pjs=snapshot.pj.filter(p=>p&&validId(p.id)&&!p.fdcEncounterFamiliar).map(p=>({id:p.id,isPNJ:!!p.isPNJ,name:String(p.name||(p.isPNJ?'PNJ':'PJ')),nickname:String(p.nickname||'')}));
   return {key,title:select.selectedOptions[0]?.textContent?.trim()||select.value,name:select.value,pjs,frame,combat:snapshot};
  }catch{return null;}
 }
@@ -49,7 +49,7 @@ function campaignMatches(ctx,r){const v=norm(r.campaign);return !!v&&(v===norm(c
 function record(r){
  if(!r||!validId(String(r.ownerId||''))||!validId(String(r.id||'')))return null;
  const n=v=>typeof v==='number'&&Number.isFinite(v)?v:null;
- const clean={ownerId:String(r.ownerId),id:String(r.id),username:String(r.username||'').slice(0,100),name:String(r.name||'Sans nom').slice(0,150),campaign:String(r.campaign||'').slice(0,200),mode:String(r.mode||'').slice(0,80),kind:r.kind==='PNJ'?'PNJ':'PJ',level:n(r.level),hp:n(r.hp),maxHp:n(r.maxHp),ac:n(r.ac),passivePerception:n(r.passivePerception),stats:{},updatedAt:r.updatedAt};
+ const clean={ownerId:String(r.ownerId),id:String(r.id),username:String(r.username||'').slice(0,100),name:String(r.name||'Sans nom').slice(0,150),campaign:String(r.campaign||'').slice(0,200),mode:String(r.mode||'').slice(0,80),kind:r.fdcSheetType==='familiar'||r.kind==='Familier'?'Familier':r.kind==='PNJ'?'PNJ':'PJ',fdcSheetType:r.fdcSheetType==='familiar'?'familiar':'',fdcFamiliarIds:Array.isArray(r.fdcFamiliarIds)?[...new Set(r.fdcFamiliarIds.filter(validId))].slice(0,100):[],level:n(r.level),hp:n(r.hp),maxHp:n(r.maxHp),ac:n(r.ac),passivePerception:n(r.passivePerception),stats:{},updatedAt:r.updatedAt};
  for(const k of ['species','speciesVariant','background','className','subclass'])clean[k]=typeof r[k]==='string'?r[k].trim().slice(0,200):'';
  clean.derived=r.derived===true; const keys=new Set(['str','strength','force','dex','dexterity','dexterite','adresse','con','constitution','int','intelligence','wis','wisdom','sagesse','cha','charisma','charisme','esprit','for','sag']);
  if(r.stats&&typeof r.stats==='object')for(const [k,v] of Object.entries(r.stats))if(keys.has(norm(k))&&n(v)!==null)clean.stats[k]=v;
@@ -119,6 +119,7 @@ function setMessage(s){const n=dialog?.querySelector('#fdcMjLinkStatus');if(n)n.
 function putLink(ctx,p,remote){
  if(current()?.key!==ctx.key||!current()?.pjs.some(x=>x.id===p.id))throw Error('La campagne a changé. Rouvre la liaison.');
  if(!connected())throw Error('Session expirée.');
+ if(remote.kind==='Familier')throw Error('Ajoute un familier depuis la rubrique Familiers.');
  if(!p.isPNJ&&remote.kind==='PNJ')throw Error('Choisis une fiche joueur pour ce PJ.');
  const rows=allMappings(), already=rows.find(x=>x.campaignKey===ctx.key&&x.pjId!==p.id&&pair(x.ownerId,x.id)===pair(remote.ownerId,remote.id)&&ctx.pjs.some(p=>p.id===x.pjId));
  if(already)throw Error('Cette fiche est déjà rattachée à un autre PJ de cette campagne.');
@@ -295,7 +296,7 @@ function encounterRating(players,monsters,edition,home){const n=players.length,k
 // Nolrag Tales encounter balance is left to the MJ. Remove stale D&D UI when switching campaigns.
 function clearHomebrewEncounterGauge(){if(!window.fdcIsHomebrew())return false;document.getElementById('fdcCombatDifficulty')?.remove();document.getElementById('fdcDifficultyInfo')?.remove();return true;}
 function updateEncounterGauge(ctx){if(clearHomebrewEncounterGauge())return;const host=document.querySelector('#combat > .head .actions');if(!host||!ctx)return;let gauge=host.querySelector('#fdcCombatDifficulty');if(!gauge){gauge=el('button',{id:'fdcCombatDifficulty',type:'button',class:'small',style:'display:inline-flex;align-items:center;gap:6px;max-width:225px;padding:4px 7px;min-height:28px;white-space:normal;text-align:left;line-height:1.15'});const track=el('span',{style:'display:block;position:relative;width:65px;height:7px;flex-shrink:0;border-radius:4px;background:linear-gradient(90deg,#4cbe88 0 25%,#dbb85c 25% 50%,#e37f4c 50% 75%,#d64c63 75% 100%)','aria-hidden':'true'});track.append(el('span',{class:'fdc-difficulty-marker',style:'position:absolute;width:3px;height:11px;top:-2px;background:#fff;border-radius:2px;box-shadow:0 0 2px #111'}));gauge.append(track,el('span',{class:'fdc-difficulty-label',style:'font-size:11px;font-weight:750'}));gauge.onclick=()=>{const old=document.getElementById('fdcDifficultyInfo');old?.remove();const d=el('dialog',{id:'fdcDifficultyInfo',style:'max-width:min(90vw,480px);color:#e9edf4;background:#1a2530;border:1px solid #536576;border-radius:12px;padding:15px'});const h=el('h3',{},'Difficulté du combat');d.append(h,el('p',{},gauge.title),button('Fermer',()=>d.close()));d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);d.showModal();};host.prepend(gauge);}
- const snap=ctx.combat,home=window.fdcIsHomebrew();if(!home)refreshEncounterCatalog();const pjs=(snap.pj||[]).filter(p=>!(p.outOfCombat??!!p.isPNJ)),players=pjs.map(p=>{const link=linkFor(ctx,p.id),d=link&&connected()&&(live.get(pair(link.ownerId,link.id))?.data||directory.find(x=>pair(x.ownerId,x.id)===pair(link.ownerId,link.id)));return {name:p.nickname||p.name,level:firstEncounterNum(d?.level,p.sheet?.level,p.level,p.niveau),hpMax:firstEncounterNum(d?.maxHp,p.sheet?.hpMax,p.sheet?.maxHp,p.maxHp,p.hpMax,p.pvMax),edition:dndSheetEdition(d)||dndSheetEdition(p.sheet)||dndSheetEdition(p)};});const monsters=(snap.mobs||[]).map(m=>{const t=snap.bestiary?.find(t=>t.id===m.type);return {name:m.name||t?.name,type:home?t:encounterProfile(t),hpMax:firstEncounterNum(t?.hp,t?.hpMax,t?.maxHp,t?.pvMax)};});const edition=initialDndLootEdition(ctx,players.map(p=>({remote:{mode:p.edition}})));const modes=new Set(players.map(p=>p.edition).filter(Boolean));const r=encounterRating(players,monsters,edition,home),marker=gauge.querySelector('.fdc-difficulty-marker');marker.hidden=r.score===null;marker.style.left=(r.label.startsWith('Facile')?12:r.label.startsWith('Équilibré')?37:r.label.startsWith('Difficile')?62:r.label.startsWith('Mortel')?84:r.label.startsWith('Très au-delà')?96:0)+'%';gauge.querySelector('.fdc-difficulty-label').textContent=r.label;const missingLevels=players.filter(p=>!Number.isInteger(p.level)||p.level<1||p.level>20),missingXP=monsters.filter(m=>encounterXP(m.type)===null),missingHP=players.filter(p=>!p.hpMax).concat(monsters.filter(m=>!m.hpMax));gauge.title=r.detail+(!home&&missingLevels.length?' Niveaux absents : '+missingLevels.map(x=>x.name).join(', ')+'.':'')+(!home&&missingXP.length?' FP/XP absents : '+missingXP.map(x=>x.name).join(', ')+'.':'')+(missingHP.length?' PV max absents : '+missingHP.map(x=>x.name).join(', ')+'.':'')+(!home&&modes.size>1?' Éditions mixtes : référence 2014 par défaut.':!home&&!modes.size?' Édition de référence 2014 sauf préférence de campagne.':'');gauge.setAttribute('aria-label','Difficulté : '+r.label+'. '+r.detail);
+ const snap=ctx.combat,home=window.fdcIsHomebrew();if(!home)refreshEncounterCatalog();const pjs=(snap.pj||[]).filter(p=>!p.fdcEncounterFamiliar&&!(p.outOfCombat??!!p.isPNJ)),players=pjs.map(p=>{const link=linkFor(ctx,p.id),d=link&&connected()&&(live.get(pair(link.ownerId,link.id))?.data||directory.find(x=>pair(x.ownerId,x.id)===pair(link.ownerId,link.id)));return {name:p.nickname||p.name,level:firstEncounterNum(d?.level,p.sheet?.level,p.level,p.niveau),hpMax:firstEncounterNum(d?.maxHp,p.sheet?.hpMax,p.sheet?.maxHp,p.maxHp,p.hpMax,p.pvMax),edition:dndSheetEdition(d)||dndSheetEdition(p.sheet)||dndSheetEdition(p)};});const monsters=(snap.mobs||[]).map(m=>{const t=snap.bestiary?.find(t=>t.id===m.type);return {name:m.name||t?.name,type:home?t:encounterProfile(t),hpMax:firstEncounterNum(t?.hp,t?.hpMax,t?.maxHp,t?.pvMax)};});const edition=initialDndLootEdition(ctx,players.map(p=>({remote:{mode:p.edition}})));const modes=new Set(players.map(p=>p.edition).filter(Boolean));const r=encounterRating(players,monsters,edition,home),marker=gauge.querySelector('.fdc-difficulty-marker');marker.hidden=r.score===null;marker.style.left=(r.label.startsWith('Facile')?12:r.label.startsWith('Équilibré')?37:r.label.startsWith('Difficile')?62:r.label.startsWith('Mortel')?84:r.label.startsWith('Très au-delà')?96:0)+'%';gauge.querySelector('.fdc-difficulty-label').textContent=r.label;const missingLevels=players.filter(p=>!Number.isInteger(p.level)||p.level<1||p.level>20),missingXP=monsters.filter(m=>encounterXP(m.type)===null),missingHP=players.filter(p=>!p.hpMax).concat(monsters.filter(m=>!m.hpMax));gauge.title=r.detail+(!home&&missingLevels.length?' Niveaux absents : '+missingLevels.map(x=>x.name).join(', ')+'.':'')+(!home&&missingXP.length?' FP/XP absents : '+missingXP.map(x=>x.name).join(', ')+'.':'')+(missingHP.length?' PV max absents : '+missingHP.map(x=>x.name).join(', ')+'.':'')+(!home&&modes.size>1?' Éditions mixtes : référence 2014 par défaut.':!home&&!modes.size?' Édition de référence 2014 sauf préférence de campagne.':'');gauge.setAttribute('aria-label','Difficulté : '+r.label+'. '+r.detail);
 }
 
 function renderBadges(){
@@ -345,11 +346,56 @@ function showAuth(body){
  const submit=el('button',{type:'submit',class:'blue'},'Se connecter');
  form.append(lab1,lab2,submit);form.addEventListener('submit',signIn);body.append(form);
 }
+function campaignFamiliars(ctx){
+ if(window.fdcIsHomebrew())return [];
+ const parents=new Map();
+ for(const l of mappings(ctx)){
+  const r=directory.find(d=>pair(d.ownerId,d.id)===pair(l.ownerId,l.id));
+  if(!r||r.kind==='Familier')continue;
+  for(const id of r.fdcFamiliarIds)parents.set(pair(r.ownerId,id),r.name);
+ }
+ return directory.filter(r=>r.kind==='Familier'&&r.fdcSheetType==='familiar'&&dndSheetEdition(r)&&(campaignMatches(ctx,r)||parents.has(pair(r.ownerId,r.id))))
+ .map(r=>({r,parent:parents.get(pair(r.ownerId,r.id))||''}));
+}
+function familiarInCombat(ctx,r){return (ctx.combat.pj||[]).find(p=>p.fdcEncounterFamiliar?.ownerId===r.ownerId&&p.fdcEncounterFamiliar?.id===r.id);}
+function familiarReady(r){return Number.isInteger(r.hp)&&r.hp>=0&&Number.isInteger(r.maxHp)&&r.maxHp>=1&&r.hp<=r.maxHp&&Number.isInteger(r.ac)&&r.ac>=1;}
+function combatLocked(ctx){return !!(ctx.combat.encounterLocked||ctx.combat.current||ctx.combat.done?.length||ctx.combat.round>1||Array.isArray(ctx.combat.initiativeScores));}
+function familiarProfile(r,parent){
+ const stats={};for(const k of ['FOR','DEX','CON','INT','SAG','CHA']){const labels={FOR:'Force',DEX:'Dextérité',CON:'Constitution',INT:'Intelligence',SAG:'Sagesse',CHA:'Charisme'};const n=remoteStat(r,labels[k]);if(n!==null)stats[k]=n;}
+ return {id:crypto.randomUUID(),fdcEncounterFamiliar:{ownerId:r.ownerId,id:r.id},identityVersion:1,name:r.name,nickname:'',photo:'',crop:{},ca:r.ac,isPNJ:true,outOfCombat:false,sheet:{race:r.species||'',className:'Familier',hpMax:r.maxHp,hpCurrent:r.hp,stats,passive:r.passivePerception,controller:parent}};
+}
+function familiarArea(ctx){
+ const box=el('section',{class:'fdc-mj-pj-row','aria-label':'Familiers'});
+ box.append(el('strong',{},'Familiers'),el('small',{class:'fdc-mj-dim'},'Seuls les familiers rattachés ou inscrits dans cette campagne. Ajout local, sans modifier la fiche du joueur.'));
+ const choices=campaignFamiliars(ctx);if(!choices.length)box.append(el('p',{class:'fdc-mj-dim'},'Aucun familier disponible.'));
+ for(const {r,parent} of choices){
+  const row=el('div',{class:'fdc-mj-actions'}),added=familiarInCombat(ctx,r);row.append(el('span',{},r.name+(parent?' · '+parent:'')+' · PV '+fmt(r.hp)+'/'+fmt(r.maxHp)+' · CA '+fmt(r.ac)));
+  const action=button(added?'Retirer du combat':'Ajouter au combat',async()=>{
+   action.disabled=true;
+   try{
+    if(!connected()||!navigator.onLine)throw Error('Connexion requise pour actualiser les familiers.');
+    const admin=owner;
+    await fetchDirectory();
+    const now=current();if(!connected()||owner!==admin||!now||now.key!==ctx.key||combatLocked(now))throw Error('Le combat est en cours ou la campagne a changé.');
+    const choice=campaignFamiliars(now).find(x=>pair(x.r.ownerId,x.r.id)===pair(r.ownerId,r.id));
+    if(!choice)throw Error('Ce familier ne figure plus dans cette campagne.');
+    const existing=familiarInCombat(now,choice.r),w=now.frame.contentWindow;
+    if(added){if(existing&&!w.fdcRemoveEncounterFamiliar?.(existing.id))throw Error('Retrait impossible.');}
+    else if(!existing){if(!familiarReady(choice.r)||!w.fdcAddEncounterFamiliar?.(familiarProfile(choice.r,choice.parent)))throw Error('PV ou CA manquants, ou ajout impossible.');}
+    errorText=added?'Familier retiré du combat.':'Familier ajouté au combat.';
+    render();scheduleBadges();
+   }catch(e){setMessage(e.message);action.disabled=false;}
+  },'small');
+  action.disabled=combatLocked(ctx)||(!added&&!familiarReady(r));row.append(action);box.append(row);
+ }
+ if(combatLocked(ctx))box.append(el('small',{class:'fdc-mj-dim'},'Termine le combat avant de modifier les participants.'));
+ return box;
+}
 function rowFor(ctx,p){
  const row=el('section',{class:'fdc-mj-pj-row'});
  const title=el('div',{class:'fdc-mj-pj-title'}),alias=p.nickname.trim()&&p.nickname.trim()!==p.name.trim()?p.nickname.trim():'';title.append(el('strong',{},alias||p.name),el('small',{class:'fdc-mj-dim'},(alias?p.name+' · ':'')+(p.isPNJ?'PNJ':'PJ')));row.append(title);
  const linked=linkFor(ctx,p.id), info=el('div',{'data-fdc-mj-pj-live':p.id});info.append(statNode(linked));row.append(info);
- const options=directory.filter(d=>(p.isPNJ||d.kind!=='PNJ')&&(showAll||campaignMatches(ctx,d)));
+ const options=directory.filter(d=>d.kind!=='Familier'&&(p.isPNJ||d.kind!=='PNJ')&&(showAll||campaignMatches(ctx,d)));
  const choose=el('select',{'aria-label':'Choisir la fiche de '+p.name});
  choose.append(el('option',{value:''},linked?'Changer la fiche…':'Choisir la fiche…'));
  options.forEach((d,i)=>choose.append(el('option',{value:String(i)},d.name+' — '+d.username+' · '+(d.campaign||'Sans campagne'))));
@@ -729,6 +775,7 @@ function render(){
  const filters=el('label',{class:'fdc-mj-filter'});const toggle=el('input',{type:'checkbox'});toggle.checked=showAll;toggle.addEventListener('change',()=>{showAll=toggle.checked;render();});filters.append(toggle,el('span',{},'Voir toutes les fiches (autres campagnes comprises)'));body.append(filters);
  if(!ctx.pjs.length)body.append(el('p',{},'Aucun PJ ni PNJ dans cette campagne.'));
  else ctx.pjs.forEach(p=>body.append(rowFor(ctx,p)));
+ if(!window.fdcIsHomebrew())body.append(familiarArea(ctx));
  if(!directory.some(d=>showAll||campaignMatches(ctx,d)))body.append(el('p',{class:'fdc-mj-dim'},'Aucune fiche correspondante. Tu peux afficher toutes les fiches et choisir manuellement.'));
 }
 async function open({initialView='links',file=null,source=''}={}){
