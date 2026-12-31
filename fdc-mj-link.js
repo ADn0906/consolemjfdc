@@ -321,21 +321,67 @@ function familiarDetail(ctx,r,parent){
  }root.append(stats);
  w.openModal('Fiche MJ · '+r.name,root.innerHTML,w.closeModal);d.getElementById('modalSave').textContent='Fermer';
 }
-// Exactly one compact card presentation for all linked actor types.
-function sharedCardLabel(card,type){
- const doc=card.ownerDocument,info=card.querySelector('.pj-info');if(!info)return;
- let badges=info.querySelector('.fdc-pj-preview-badges');
- if(!badges){badges=doc.createElement('div');badges.className='fdc-pj-preview-badges';(info.querySelector('.pj-nickname')||info.querySelector('.pj-card-name')).after(badges);}
- let badge=badges.querySelector('.pj-npc-badge:not([data-fdc-out])');
- if(!badge||badge.textContent==='Hors combat'){badge=doc.createElement('span');badge.className='pj-npc-badge';badges.prepend(badge);}
- badge.textContent=type;badge.dataset.fdcActorType=type;
- // The old CA line contains duplicated identity/vitals; keep original markup for unlinked cards, hide it for synchronized cards.
- card.classList.add('fdc-shared-compact-card');
+// One shared, fixed-row identity / portrait / vitals layout. No data writes.
+function sharedCardLayout(card,p,type,mini,linked){
+ const d=card.ownerDocument;
+ let layout=card.querySelector('.fdc-card-layout');
+ if(!layout){
+  const photo=card.querySelector('.pj-edit-photo'),name=card.querySelector('.pj-open-sheet'),pencil=card.querySelector('.pj-pencil');
+  if(!photo||!name)return;
+  layout=d.createElement('div');layout.className='fdc-card-layout';
+  const identity=d.createElement('div');identity.className='fdc-card-identity';
+  const names=d.createElement('div');names.className='fdc-card-names';
+  name.classList.add('fdc-card-legal');const alias=d.createElement('span');alias.className='fdc-card-alias';names.append(name,alias);identity.append(names);
+  const edit=d.createElement('div');edit.className='fdc-card-edit';if(pencil)edit.append(pencil);identity.append(edit);
+  const media=d.createElement('div');media.className='fdc-card-media';const badge=d.createElement('span');badge.className='pj-npc-badge';badge.dataset.fdcActorType=type;media.append(photo,badge);
+  const stats=d.createElement('div');stats.className='fdc-card-stats';layout.append(identity,media,stats);card.replaceChildren(layout);
+ }
+ card.classList.remove('fdc-mj-linked-card','fdc-shared-compact-card');card.classList.add('fdc-unified-mini-card');
+ const name=layout.querySelector('.fdc-card-legal'),alias=layout.querySelector('.fdc-card-alias');
+ const legal=String(p.name||'').trim(),nick=String(p.nickname||'').trim(),distinct=nick&&nick!==legal;
+ name.textContent=legal||(!distinct?'Sans nom':'');name.title=legal||nick||'Consulter la fiche';name.setAttribute('aria-label','Consulter '+(legal||nick||'la fiche'));
+ alias.textContent=distinct?nick:'';alias.title=distinct?nick:'';
+ const badge=layout.querySelector('[data-fdc-actor-type]');badge.textContent=type;badge.dataset.fdcActorType=type;
+ const stats=layout.querySelector('.fdc-card-stats');stats.replaceChildren();
+ const data=mini.querySelector('.fdc-mj-preview-vitals'),values=data?Array.from(data.children):[];
+ const slot=(cls,node)=>{const box=d.createElement('div');box.className=cls;if(node)box.append(node);stats.append(box);return box;};
+ slot('fdc-card-ca',values[0]);
+ slot('fdc-card-pv',linked?values[1]:null);
+ slot('fdc-card-gauge',linked?mini.querySelector('.fdc-mj-bar'):null);
+ slot('fdc-card-time',linked?mini.querySelector('small'):null);
+ const nrt=mini.querySelector('.fdc-mj-preview-stats');if(nrt&&linked){let row=layout.querySelector('.fdc-card-extra');if(!row){row=d.createElement('div');row.className='fdc-card-extra';layout.append(row);}row.replaceChildren(...nrt.children);}else layout.querySelector('.fdc-card-extra')?.remove();
+ card.dataset.fdcMjState=linked?mini.dataset.state:'local';
 }
 function sharedCardStyle(doc){
  if(doc.getElementById('fdc-shared-compact-style'))return;
  const style=doc.createElement('style');style.id='fdc-shared-compact-style';
- style.textContent='.fdc-shared-compact-card .pj-info>.ca{display:none!important}.fdc-shared-compact-card .fdc-pj-preview-badges{display:flex!important;justify-content:center;align-items:center;gap:3px;max-width:100%;margin:2px 0 0}.fdc-shared-compact-card .fdc-pj-preview-badges .pj-npc-badge{font-size:9px;padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fdc-shared-compact-card .fdc-mj-live.compact:has(.fdc-mj-preview-vitals)>.fdc-mj-live-line{display:none!important}.fdc-shared-compact-card .fdc-mj-preview-vitals{display:grid!important;gap:2px;min-width:0;font-size:clamp(10px,7cqi,13px);line-height:1.14;font-weight:700;color:#e5f7f0}.fdc-shared-compact-card .fdc-mj-preview-vitals>span{display:flex;align-items:baseline;gap:4px;min-width:0;white-space:nowrap}.fdc-shared-compact-card .fdc-mj-preview-vitals b{font-size:11px;color:#adcbc1}.fdc-shared-compact-card .fdc-mj-preview-vitals>span:last-child b{color:#e5797f}body.fdc-combat-preview #pjCards>.pj.fdc-mj-linked-card.fdc-shared-compact-card:has(.fdc-mj-live-line) .fdc-mj-preview-vitals{display:contents!important}body.fdc-combat-preview #pjCards>.pj.fdc-mj-linked-card.fdc-shared-compact-card .fdc-mj-preview-vitals>span:first-child{grid-row:5;grid-column:2}body.fdc-combat-preview #pjCards>.pj.fdc-mj-linked-card.fdc-shared-compact-card .fdc-mj-preview-vitals>span:last-child{grid-row:6;grid-column:2}body.fdc-combat-preview #pjCards>.pj.fdc-mj-linked-card.fdc-shared-compact-card .fdc-mj-live.compact>.fdc-mj-bar{grid-row:7!important;grid-column:2}body.fdc-combat-preview #pjCards>.pj.fdc-mj-linked-card.fdc-shared-compact-card .fdc-mj-live.compact>small{grid-row:8!important;grid-column:2}';
+ style.textContent=`
+#pjCards>.pj.fdc-unified-mini-card{container-type:inline-size;display:block!important;width:100%!important;box-sizing:border-box;min-width:0!important;height:114px!important;min-height:114px!important;padding:4px 5px!important;border-color:#498b7e;text-align:left!important;align-content:stretch!important;overflow:hidden!important}
+#pjCards>.pj.fdc-unified-mini-card[data-fdc-mj-state=offline]{border-color:#85704d}
+#pjCards>.pj.fdc-unified-mini-card .fdc-card-layout{display:grid;width:100%!important;box-sizing:border-box;justify-self:stretch!important;align-self:stretch!important;grid-template-columns:minmax(40px,43%) minmax(0,1fr);grid-template-rows:28px 72px;gap:2px 6px;min-width:0;height:100%;align-content:center}
+#pjCards>.pj.fdc-unified-mini-card .fdc-card-identity{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) 24px;min-width:0;height:28px;align-items:start;gap:3px}
+#pjCards>.pj.fdc-unified-mini-card .fdc-card-names{display:grid;grid-template-rows:15px 13px;min-width:0;align-items:center;text-align:left}
+#pjCards>.pj.fdc-unified-mini-card .fdc-card-legal,#pjCards>.pj.fdc-unified-mini-card .fdc-card-alias{display:block!important;min-width:0;max-width:100%;width:100%;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;text-align:left!important;line-height:15px!important;padding:0!important;margin:0!important;border:0!important;background:none!important}
+#pjCards>.pj.fdc-unified-mini-card .fdc-card-legal{font-size:clamp(10px,8cqi,13px)!important;font-weight:800;color:#fff;height:15px}
+#pjCards>.pj.fdc-unified-mini-card .fdc-card-alias{font-size:clamp(9px,7cqi,11px)!important;font-weight:500;color:#9ba8b7;line-height:13px!important;height:13px}
+#pjCards>.pj.fdc-unified-mini-card .fdc-card-edit{width:24px;height:28px;display:grid;place-items:start center;min-width:0}
+#pjCards>.pj.fdc-unified-mini-card .fdc-card-edit .pj-pencil{display:grid!important;place-items:center;position:static!important;width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;padding:1px!important;margin:0!important}
+#pjCards>.pj.fdc-unified-mini-card .fdc-card-media{display:grid;grid-template-rows:56px 14px;align-items:center;justify-items:center;min-width:0;gap:2px}
+#pjCards>.pj.fdc-unified-mini-card .fdc-card-media .pj-edit-photo{position:relative;width:min(100%,56px)!important;height:auto!important;max-width:56px!important;max-height:56px!important;min-height:0!important;min-width:0!important;aspect-ratio:1;border-radius:10px;margin:0!important;padding:0!important;align-self:center}
+#pjCards>.pj.fdc-unified-mini-card .fdc-card-media .pj-npc-badge{font-size:9px!important;line-height:10px!important;padding:2px 4px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;box-sizing:border-box}
+#pjCards>.pj.fdc-unified-mini-card .fdc-card-stats{display:grid;grid-template-rows:14px 14px 6px 12px;gap:2px;align-content:center;min-width:0;height:72px}
+#pjCards>.pj.fdc-unified-mini-card .fdc-card-ca,#pjCards>.pj.fdc-unified-mini-card .fdc-card-pv{display:flex;align-items:center;min-width:0;overflow:hidden;height:14px}
+#pjCards>.pj.fdc-unified-mini-card .fdc-card-ca>span,#pjCards>.pj.fdc-unified-mini-card .fdc-card-pv>span{display:flex;align-items:baseline;gap:4px;white-space:nowrap;min-width:0;max-width:100%;font-size:clamp(10px,7cqi,13px);line-height:14px;font-weight:700;color:#e5f7f0}
+#pjCards>.pj.fdc-unified-mini-card .fdc-card-ca b{font-size:11px;color:#adcbc1}#pjCards>.pj.fdc-unified-mini-card .fdc-card-pv b{font-size:11px;color:#e5797f}
+#pjCards>.pj.fdc-unified-mini-card .fdc-card-gauge{height:6px;min-width:0;display:flex;align-items:center}
+#pjCards>.pj.fdc-unified-mini-card .fdc-card-gauge .fdc-mj-bar{width:100%;height:5px;background:#17242b;border-radius:5px;overflow:hidden;margin:0!important}
+#pjCards>.pj.fdc-unified-mini-card .fdc-card-gauge .fdc-mj-bar span{display:block;height:100%}
+#pjCards>.pj.fdc-unified-mini-card .fdc-card-time{height:12px;min-width:0;display:flex;align-items:center}
+#pjCards>.pj.fdc-unified-mini-card .fdc-card-time small{font-size:8px;line-height:10px;color:#b1c3ba;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#pjCards>.pj.fdc-unified-mini-card:has(.fdc-card-extra){height:132px!important;min-height:132px!important}#pjCards>.pj.fdc-unified-mini-card .fdc-card-extra{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+#pjCards>.pj.fdc-unified-mini-card .fdc-card-extra>span{display:flex;justify-content:center;gap:3px;font-size:10px;color:#edf9f1;background:#1a3033;border-radius:4px;padding:2px}
+body:not(.fdc-combat-preview) #pjCards>.pj.fdc-unified-mini-card.fdc-participation-inactive:not([data-fdc-campaign-familiar]){display:none!important}
+`;
  doc.head.append(style);
 }
 function renderFamiliarCards(ctx){
@@ -354,8 +400,7 @@ function renderFamiliarCards(ctx){
   card.dataset.fdcCampaignFamiliar=key;card.dataset.fdcSignature=sig;card.classList.remove('fdc-participation-inactive');card.classList.add('fdc-mj-linked-card','fdc-familiar-card');
   card.querySelector('.pj-pencil')?.remove();
   for(const b of card.querySelectorAll('button')){b.removeAttribute('onclick');b.onclick=()=>familiarDetail(ctx,r,name);}
-  card.querySelectorAll('.fdc-pj-preview-badges .pj-npc-badge').forEach(x=>{if(x.textContent==='Hors combat')x.remove();});sharedCardLabel(card,'Familier');
-  const mini=statNode(r,{compact:true});card.append(mini);
+  const mini=statNode(r,{compact:true});sharedCardLayout(card,fake,'Familier',mini,true);
   if(r.familiarPortrait){const portrait=card.querySelector('.pj-edit-photo');portrait.replaceChildren();const img=doc.createElement('img');img.src=r.familiarPortrait;img.alt='Portrait de '+r.name;portrait.append(img);}
   host.append(card);
  }
@@ -365,10 +410,8 @@ function renderFamiliarCards(ctx){
   const card=[...host.querySelectorAll('.pj')].find(x=>x.querySelector('.pj-open-sheet')?.getAttribute('onclick')==="fdcPJSheet('"+p.id+"')");
   if(!card)continue;
   card.dataset.fdcFamiliarEnhanced='1';card.classList.add('fdc-mj-linked-card','fdc-familiar-card');
-  sharedCardLabel(card,'Familier');
   const current=p.sheet?.hpCurrent,max=p.sheet?.hpMax;
-  const mini=statNode(p.fdcEncounterFamiliar,{compact:true,override:{hp:current,maxHp:max,ac:p.ca}});
-  card.querySelector('.fdc-mj-live.compact')?.remove();card.append(mini);
+  const mini=statNode(p.fdcEncounterFamiliar,{compact:true,override:{hp:current,maxHp:max,ac:p.ca}});sharedCardLayout(card,p,'Familier',mini,true);
  }
  sharedCardStyle(doc);
 }
@@ -381,14 +424,14 @@ function renderBadges(){
   const doc=ctx.frame.contentDocument, rows=mappings(ctx);
   doc.querySelectorAll('#pjCards .pj').forEach(card=>{
    const match=card.querySelector('.pj-open-sheet[onclick]')?.getAttribute('onclick')?.match(/^fdcPJSheet\('([A-Za-z0-9_-]+)'\)$/);
-   const id=match?.[1], info=card.querySelector('.pj-info');if(!info)return;
-   const prev=card.querySelector('.fdc-mj-live.compact'), link=id&&rows.find(x=>x.pjId===id);
+   const id=match?.[1];if(!id)return;
+   const link=id&&rows.find(x=>x.pjId===id);
    if(card.dataset.fdcCampaignFamiliar||ctx.combat.pj.some(p=>p.id===id&&p.fdcEncounterFamiliar))return;
-   const p=ctx.combat.pj.find(p=>p.id===id);if(!p)return;if(prev)prev.remove();card.classList.add('fdc-mj-linked-card');
+   const p=ctx.combat.pj.find(p=>p.id===id);if(!p)return;
    const cached=link&&connected()&&live.get(pair(link.ownerId,link.id))?.data;
    const a=ctx.frame.contentWindow.fdcPJViewData(p),local={hp:a.hpCurrent,maxHp:a.hpMax,ac:p.ca,stats:a.stats||{},mode:window.fdcIsHomebrew()?'Nolrag Tales':'D&D'};
    const mini=statNode(link||{ownerId:'',id:''},{compact:true,override:cached?null:local});
-   card.dataset.fdcMjState=mini.dataset.state;card.append(mini);sharedCardLabel(card,p.isPNJ?'PNJ':'PJ');
+   sharedCardLayout(card,p,p.isPNJ?'PNJ':'PJ',mini,!!link);
   });
   renderFamiliarCards(ctx);
  }catch{}
