@@ -3,6 +3,15 @@ const EMERAUDE={
   "notes": "LE SOUFFLE DE LA FORÊT D’ÉMERAUDE — MÉMO MJ\nLes Contes de Nolrag · Console : Le Souffle d’Émeraude\nMode maison · Force / Adresse / Esprit · Initiative dynamique\n\nPOINT DE REPRISE — FIN DE LA DERNIÈRE SÉANCE\nLes héros ont vécu toute la partie de Rivesonge, la rencontre avec Marianne et le château, jusqu’au combat contre Wispi. Après ce combat, ils ont été téléportés : arrêt de la séance immédiatement après la téléportation. Reprendre à leur arrivée, puis préparer la découverte de Valperion et la rencontre avec Ka. Ces rencontres de la suite ne sont pas encore jouées.\n\nHÉROS ET FICHES\nRose, elfe druide et archère, et Ralph, chasseur à l’épée lunaire. Ils ont des origines séparées et se rencontrent à Rivesonge ; ils ne sont pas frère et sœur dans la fiction. Rose est guidée par l’appel de la nature et Ralph par les nouvelles d’événements étranges.\nLes fiches PJ actuelles du Drive font référence : niveau 1, 30 PV, CA 11 chacun. Capacités et portraits accessibles par Fiche dans Combat.\n\nSECRET MJ — ARDRALITHE ET YCIEN\nArdralithe a été façonnée par les souffles des Dragons-Gemmes : Rubis (feu et force), Saphir (océans et froid), Citrine (lumière), Obsidienne (ombres et terre), Améthyste (esprit et illusions), Émeraude (nature et vie). Leur magie habite les pierres de l’île, les Lithes Draconiques.\nYcien est le Dragon d’Émeraude, vert, dernier dragon encore vivant sur l’île. Sous la forme du Mage Ycien, il contrôle sa magie globale et maintient une protection contre les créatures du monde extérieur : orques, gobelins, morts-vivants…\nIl rêvait d’un refuge où humanoïdes, animaux et nature vivraient en harmonie. Les humains ont maltraité les bêtes et dégradé la nature. Déçu, il commence à éveiller certains animaux : intelligence, force, dons magiques, pour punir les humains et leur imposer le respect.\nAu début de l’aventure, aucune armée : quelques créations rares, instables et expérimentales. Sa vengeance commence à peine. Ycien agit dans l’ombre ; son identité et son rôle final sont des secrets de MJ à dévoiler progressivement.\n\nARC 1 — LE GUERRIER DU REFLET\n1. Rencontre Bondissante\nLes héros arrivent à Rivesonge pendant l’attaque de lapins guerriers. Une maison est légèrement détruite, fumée et ciel chargé. Un lapin survivant peut être capturé et interrogé pour remonter vers le responsable.\n2. L’Énigme du Marais\nTraversée de la forêt puis marais d’Esmaril. Marianne, grenouille mage, est la sœur du Guerrier Grenouille. Transformée mais libre de l’emprise du responsable, elle souhaite arrêter son frère et peut aider les héros.\nÉnigme de Marianne : « Je ne parle pas, mais je répète tout. Je n’ai pas d’yeux, mais je te montre ton visage. Quand tu souris, je souris aussi ; quand tu fais une grimace, je la fais aussi. Qui suis-je ? »\nRéponse : MIROIR. Indice si nécessaire : on en trouve dans la salle de bain. L’ancienne idée du reflet de lune dans l’eau a été abandonnée.\n3. Le Château des Reflets\nPetit château abandonné, apparemment vide mais parcouru de bruits. Deux escaliers, dont un mène à la bibliothèque. Des souris guerrières sont cachées ; leur intervention dépend de l’exploration et du bruit des héros. Capture et emprisonnement restent possibles si la situation tourne mal. Marianne peut intervenir si les enfants sont dépassés.\nConfrontation avec Wispi, le Guerrier Grenouille, et première victoire prévue pour clore cette partie.\nConfirmé par le MJ : cet arc a été vécu jusqu’au combat contre Wispi, suivi de la téléportation. La partie s’est arrêtée à cet instant.\n\nSUITE VALIDÉE À PRÉPARER — ACTE 2, VALPERION ET KA\nAprès la première victoire, Marianne accompagne les héros pendant une partie de la suite. Elle peut les conduire vers quelqu’un qui connaît celui qui leur a donné vie.\nTransition prévue : elle leur prend les mains, annonce « Accrochez-vous, ça va secouer ! », lève son bâton vers le soleil et les téléporte. C’est la mage qui réalise ce transport.\nValperion est la grande cité retenue pour l’acte 2. Les héros y suivent la piste de Ka, guerrier serpent, et le trouvent dans une boutique.\nKa utilise des illusions : les héros se retrouvent dans un fast-food vide et affrontent un hot-dog, une frite et un doughnut géants. L’épreuve est ludique. Ka explique ensuite qu’il n’est pas mauvais et les oriente vers le véritable responsable.\nL’ancien résumé évoquait un « Maître des Ombres » : le lore ultérieur fixe Ycien comme antagoniste final. Ne pas en faire un second grand méchant sans nouvelle décision.\nLa téléportation est déjà jouée. L’arrivée, Valperion et la séquence de Ka constituent la suite approuvée à préparer. Le rythme initial envisagé était de trois à quatre sessions. Les actes suivants et la scène finale ne sont pas encore détaillés dans la source.\n\nREPÈRES GÉOGRAPHIQUES VALIDÉS\nÎle : Ardralithe.\nVilles : Rivesonge (départ, sud-est), Valperion (grande cité de l’acte 2), Nacreval (village côtier du sud-ouest), Vireclair (village de l’ouest).\nForêts : Forêt d’Émeraude, Forêt de Sylve, Sylve-Marine (côte près de Nacreval).\nMontagnes : Monts Haute-Roches (chaîne centrale), Monts d’Aiguebrume (sud-ouest).\nMarais : marais d’Esmaril.\nLittoral : baie de Nacreval, falaises de Haute-Roches.\nAucun lieu légendaire ni repaire final n’a été défini : les propositions de lieux anciens et magiques ont été supprimées à la demande du MJ.\n\nPROFILS ET VISUELS\nRoger : lapin guerrier. Mickey : souris guerrière. Marianne : grenouille mage. Wispi : grenouille guerrier.\nStatistiques transcrites des fiches du Drive ; garder les dégâts propres à chaque fiche, y compris les variantes de sorts de Marianne.\nMarianne conserve son apparence validée : cape à petites étoiles, chapeau dans les violets foncés.\nLes anciennes mentions de caméléons sont remplacées par des grenouilles. La campagne d’Halloween reste distincte.\n\nRÈGLES DE RÉFÉRENCE\nJet pour toucher : 1D20 + Force au contact, Adresse pour les projectiles ou Esprit pour la magie, contre la CA adverse. Puis dégâts de l’attaque. Repos court et long. Difficultés 5 / 10 / 15 / 20 / 25 / 30.\n\nSOURCE MJ\nDiscussion partagée « Créer une histoire D&D » : https://chatgpt.com/share/6aee3a8c-3668-83ed-b645-427cd75b652e\nLes corrections les plus récentes du MJ priment sur les anciennes propositions.\n",
   "visuals": [
     {
+      "id": "emeraude-ka-fiche",
+      "campaign": "Le Souffle d’Émeraude",
+      "tab": "PNJ",
+      "name": "Fiche perso Ka — Maître des illusions",
+      "url": "assets/emeraude/ka-fiche.webp",
+      "fileName": "ka-fiche.webp",
+      "mime": "image/webp"
+    },
+    {
       "id": "emeraude-1fn50VdrTIEiLtmv2CgS47aXrjRJXClHF",
       "campaign": "Le Souffle d’Émeraude",
       "tab": "Lieux",
@@ -223,6 +232,22 @@ const EMERAUDE={
       }
     ],
     "bestiary": [
+      {
+        "id": "maison-emeraude-ka",
+        "name": "Ka — Maître des illusions",
+        "hp": 30,
+        "ca": 17,
+        "force": 3,
+        "adresse": 5,
+        "esprit": 7,
+        "description": "Le Souffle d’Émeraude · niveau 7 · Homme-serpent illusionniste",
+        "abilities": "FOR 3 | ADR 5 | ESP 7\nIllusion Parfaite : crée un double illusoire ou rend un monstre invisible (1D12 + Esprit).\nChangement de Monde : transforme entièrement le décor (forêt, glace, feu, ruines…) et repositionne les héros.\nAppel des Chimères : fait apparaître des créatures illusoires (1 à 3, 15 PV chacune).\nMiroirs Trompeurs : enferme une cible dans une illusion (Esprit DD 15). La cible joue son prochain tour comme si le décor était réel (piège, faux allié, etc.).\nÉtreinte Illusoire : des serpents d’illusion entravent la cible (1D10 + Esprit) et réduisent son déplacement de moitié pendant 1 tour.\nÉclat de Réalité : brise une illusion en zone (1D10 + Esprit) et disperse les effets illusoires adverses.\nCœur du Mirage (faiblesse) : un artefact ou symbole magique maintient ses illusions. S’il est découvert et détruit, Ka perd le contrôle de ses pouvoirs (−3 Esprit et fin des changements de monde).",
+        "sourceImage": "assets/emeraude/ka-fiche.webp",
+        "source": {
+          "title": "Fiche illustrée de Ka — Maître des illusions",
+          "file": "Ka, Maître des Illusions nkar.png"
+        }
+      },
       {
         "id": "maison-emeraude-roger",
         "name": "Roger — Lapin guerrier",
@@ -506,6 +531,8 @@ function fdcSpiesCombat(){
  if(campaign)doc=doc.replaceAll('La Nuit des Morts-Vivants',campaign.name);
  doc=doc.replace('Les fiches du PDF fourni et les fiches de campagne sont partagées entre tes campagnes.','Les fiches de ton mode maison sont partagées entre ses campagnes.');
  const extra=`<script>
+ const kaProfile=${JSON.stringify(campaign===EMERAUDE?EMERAUDE.combat.bestiary.find(p=>p.id==='maison-emeraude-ka'):null)};
+ if(kaProfile&&!state.bestiary.some(p=>p.id===kaProfile.id||/^ka(?:\\s|$)/i.test(String(p.name||''))))state.bestiary.push(structuredClone(kaProfile));
  for(const portrait of ${JSON.stringify(campaign&&campaign!==SPIES?campaign.combat.pj.map(({id,photo})=>({id,photo})):[])}){
   const player=state.pj.find(p=>p.id===portrait.id);
   if(player&&!player.photo)player.photo=portrait.photo;
