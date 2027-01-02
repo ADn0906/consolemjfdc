@@ -240,7 +240,7 @@ const EMERAUDE={
         "force": 3,
         "adresse": 5,
         "esprit": 7,
-        "description": "Le Souffle d’Émeraude · niveau 7 · Homme-serpent illusionniste",
+        "description": "Le Souffle d’Émeraude · niveau 3 · Homme-serpent illusionniste",
         "abilities": "FOR 3 | ADR 5 | ESP 7\nIllusion Parfaite : crée un double illusoire ou rend un monstre invisible (1D12 + Esprit).\nChangement de Monde : transforme entièrement le décor (forêt, glace, feu, ruines…) et repositionne les héros.\nAppel des Chimères : fait apparaître des créatures illusoires (1 à 3, 15 PV chacune).\nMiroirs Trompeurs : enferme une cible dans une illusion (Esprit DD 15). La cible joue son prochain tour comme si le décor était réel (piège, faux allié, etc.).\nÉtreinte Illusoire : des serpents d’illusion entravent la cible (1D10 + Esprit) et réduisent son déplacement de moitié pendant 1 tour.\nÉclat de Réalité : brise une illusion en zone (1D10 + Esprit) et disperse les effets illusoires adverses.\nCœur du Mirage (faiblesse) : un artefact ou symbole magique maintient ses illusions. S’il est découvert et détruit, Ka perd le contrôle de ses pouvoirs (−3 Esprit et fin des changements de monde).",
         "sourceImage": "assets/emeraude/ka-fiche.webp",
         "source": {
@@ -533,6 +533,7 @@ function fdcSpiesCombat(){
  const extra=`<script>
  const kaProfile=${JSON.stringify(campaign===EMERAUDE?EMERAUDE.combat.bestiary.find(p=>p.id==='maison-emeraude-ka'):null)};
  if(kaProfile&&!state.bestiary.some(p=>p.id===kaProfile.id||/^ka(?:\\s|$)/i.test(String(p.name||''))))state.bestiary.push(structuredClone(kaProfile));
+ if(kaProfile)for(const p of state.bestiary){if(p.id===kaProfile.id||p.sourceImage===kaProfile.sourceImage){p.description=String(p.description||'').replace('niveau 7','niveau 3');}}
  for(const portrait of ${JSON.stringify(campaign&&campaign!==SPIES?campaign.combat.pj.map(({id,photo})=>({id,photo})):[])}){
   const player=state.pj.find(p=>p.id===portrait.id);
   if(player&&!player.photo)player.photo=portrait.photo;
@@ -616,6 +617,7 @@ function fdcHomeMonsterLibrary(){
  for(const profile of FDC_HOME_MONSTERS){
   const existing=entries.find(x=>x.id===profile.id);
   if(!existing){entries.push(structuredClone(profile));continue;}
+  if(profile.id==='maison-emeraude-ka')existing.description=String(existing.description||'').replace('niveau 7','niveau 3');
   if(profile.id==='maison-heritage-gobelin-chaman' && (String(existing.abilities||'').includes('Sort mineur : malédiction légère (désavantage narratif 1 tour).') || (String(existing.abilities||'').includes('Malédiction du mauvais œil (1/combat') && String(existing.abilities||'').includes('Fumée protectrice (1/combat'))))Object.assign(existing,structuredClone(profile));
   if(profile.id==='maison-heritage-reine-araignees' && (existing.name==='Reine des araignées' || existing.name==='Matriarche des étoiles'))Object.assign(existing,structuredClone(profile));
  }
